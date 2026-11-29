@@ -99,7 +99,7 @@ function placeholderSvg(w, h, label, sub, hue = 0) {
 
 async function main() {
   console.log("Generating invitation artwork…");
-  const flap = await render("invitation flap", art.invitationFlap(), pub("assets/invitation/flap.webp"), { width: 640, quality: 78 });
+  await render("invitation flap", art.invitationFlap(), pub("assets/invitation/flap.webp"), { width: 640, quality: 78 });
   await render("invitation flap (sm)", art.invitationFlap(), pub("assets/invitation/flap-sm.webp"), { width: 400, quality: 74 });
   // mirrored right flap (CSS mirroring would break 3D backface culling)
   for (const [src, out] of [["flap.webp", "flap-r.webp"], ["flap-sm.webp", "flap-r-sm.webp"]]) {

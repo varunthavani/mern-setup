@@ -118,7 +118,7 @@ async function tight(buf, rect) {
    Golden arch & altar
    ========================================================================== */
 {
-  const { data, W, H } = await raw(src("golden-arch-altar"));
+  const { data, W } = await raw(src("golden-arch-altar"));
   deHalo(data, { drop: 14, soft: 90 });
 
   // Pillar columns: opaque runs along a clean row of the shafts.

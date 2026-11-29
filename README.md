@@ -21,6 +21,7 @@ npm run dev        # start the dev server → http://localhost:5174
 ```bash
 npm run build      # outputs the static site to dist/
 npm run preview    # serve dist/ locally to check it → http://localhost:4173
+npm run lint       # check the code with ESLint
 ```
 
 `dist/` contains plain HTML, CSS, JS and assets. Upload that folder to any static host.

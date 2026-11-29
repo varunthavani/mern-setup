@@ -56,7 +56,7 @@ export default function SaveTheDate() {
       startTime: config.wedding.time,
       endTime: config.wedding.endTime,
     };
-  }, [config, lang, tx, a, b]);
+  }, [config, lang, t, tx, a, b]);
   const all = useMemo(() => confirmedCeremonies(config).map((c) => toCalendarEvent(c, config, lang)), [config, lang]);
 
   const start = useMemo(() => zonedToDate(main.date, main.startTime, tz), [main.date, main.startTime, tz]);

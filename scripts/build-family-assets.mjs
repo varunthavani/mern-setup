@@ -124,7 +124,6 @@ const sat = (r, g, b) => {
 const isGreen = (r, g, b) => g > r + 6 && g > b - 4 && sat(r, g, b) > 0.18;
 const isPink = (r, g, b) => r > 140 && r - g > 50 && b > g - 10;
 const isBlueTeal = (r, g, b) => b > r + 25 && sat(r, g, b) > 0.3;
-const isBlossom = (r, g, b) => Math.min(r, g, b) > 185 && sat(r, g, b) < 0.2;
 
 /** Piecewise-linear function through [x, y] points. */
 const lerpPts = (pts) => (v) => {
@@ -374,7 +373,7 @@ async function layer(side, name, piece, { k, outer, groupTop, sm = true, pad = 0
   const TIP_END = 246;
   const box = alphaBox(m.data, m.W, m.H);
   const flameRect = { left: 800, top: 0, width: 190, height: TIP_END };
-  const flame = tight(cut(m, flameRect, (x, y, r, g, b) => y < TIP_END && Math.abs(x - 893) < 70), flameRect);
+  const flame = tight(cut(m, flameRect, (x, y) => y < TIP_END && Math.abs(x - 893) < 70), flameRect);
   const body = fromRaw(cut(m, { left: 0, top: 0, width: m.W, height: m.H }), m.W, m.H).extract(box);
   await emit("lotus", body, [["", 560], ["-sm", 280]]);
   const scale = 560 / box.width;

@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "lint": "eslint .",
     "assets": "node scripts/build-assets.mjs",
     "assets:hero": "node scripts/build-hero-assets.mjs",
     "assets:blessings": "node scripts/build-blessing-assets.mjs",
@@ -33,7 +34,13 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "globals": "^17.14.0",
     "opentype.js": "^2.0.0",
     "sharp": "^0.35.5",
     "vite": "^6.0.11"
