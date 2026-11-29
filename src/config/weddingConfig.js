@@ -117,7 +117,6 @@ const weddingConfig = {
     allowSkipIntro: true,
     petals: true,
     goldParticles: true,
-    confetti: true,
     // "auto" lowers particle counts on low-powered devices; "full" / "lite"
     // force a level.
     quality: "auto",

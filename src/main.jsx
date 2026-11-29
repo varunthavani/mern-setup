@@ -22,6 +22,7 @@ import "./styles/hero.css";
 import "./styles/blessings.css";
 import "./styles/couple.css";
 import "./styles/family.css";
+import "./styles/reveal.css";
 import "./styles/ceremonies.css";
 
 import config from "./config/weddingConfig.js";

@@ -63,7 +63,7 @@ Everything lives in **`src/config/weddingConfig.js`**:
 | Invitee groups (નિમંત્રક, દર્શનાભિલાષી …) | `invitees` |
 | Music file & volume | `music` |
 | Colour palette | `theme` |
-| Animation options (intro, petals, confetti, quality) | `animation` |
+| Animation options (intro, petals, quality) | `animation` |
 | Page title, description, share text, site URL | `share` |
 
 Every text field accepts a plain string or `{ en: "…", gu: "…" }`. Interface labels such as buttons and headings live in `src/config/translations.js`.
@@ -86,11 +86,11 @@ Run `npm run assets` once. This regenerates the WhatsApp / Open Graph preview im
 
 * **Intro.** Scene 01: the card is built from separate layers (two flaps with ivory backs, a split gold seal, the light inside) and opens in 3D with GSAP. Scene 02: two silk curtain panels part over the Welcome stage, which is already mounted underneath. Guests can skip the intro (button or `Esc`). With *prefers‑reduced‑motion* the intro becomes simple fades.
 * **Music** starts only from the "Tap to open" gesture. It uses Howler (Web Audio), so fades also work on iOS. It pauses in background tabs, and the on/off choice is remembered for the session.
-* **Scratch card.** HTML canvas with pointer and touch support. It completes automatically once `reveal.revealPercent` is scratched, then fires confetti. A "Tap to reveal" button is the accessible alternative.
+* **Scratch card.** HTML canvas with pointer and touch support. Only the green surface inside the gold border can be scratched. It completes automatically once `reveal.revealPercent` is scratched, then the date glows in and rose petals drift out. Keyboard users can focus the heart and press Enter or Space to reveal it.
 * **Countdown** uses `wedding.date`, `wedding.time` and `wedding.timezone`. After the moment passes it shows the celebration message instead of negative numbers.
 * **Calendar.** Google and Outlook links plus downloadable `.ics` files, for the main event or every confirmed event. Times are converted to UTC from the configured timezone.
 * **RSVP & wishes** open WhatsApp with a pre‑written message. Nothing is stored on a server, and the page says so. `rsvp.externalFormUrl` can point to a Google Form or similar.
-* **Performance.** The cover artwork is preloaded. The rest of the site loads in the background while the card is closed. The gallery, confetti and audio code load on demand. Particles pause off‑screen and are reduced on low‑power devices. Images are WebP with `srcset`.
+* **Performance.** The cover artwork is preloaded. The rest of the site loads in the background while the card is closed. The gallery and audio code load on demand. Particles pause off‑screen and are reduced on low‑power devices. Images are WebP with `srcset`.
 
 ## Project structure
 
@@ -116,7 +116,7 @@ src/
                              SplitText, art/ (ceremony illustrations, divine elements, couple)
   animations/                GSAP setup + scroll-reveal hook
   hooks/                     countdown, music, in-view, reduced motion
-  utils/                     time zones, calendar (ICS/Google/Outlook), links, confetti
+  utils/                     time zones, calendar (ICS/Google/Outlook), links
   styles/                    base, intro, sections, ceremonies
 ```
 
