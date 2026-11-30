@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Ceremony themes — each ritual has its own palette & background motif.
-   Add a theme: define --accent / --tint / --deep / --motif under .theme-NAME
+   Ceremony themes, each ritual has its own palette and background motif
+   (used by the Timeline). Add a theme: define --accent / --tint / --deep /
+   --motif under .theme-NAME
    ========================================================================== */
 .theme-kumkum {
   --accent: #b4302e;
@@ -69,315 +70,951 @@
   --motif: linear-gradient(180deg, rgba(138, 106, 142, 0.18), rgba(221, 165, 164, 0.2));
 }
 
-/* ==========================================================================
-   Journey map
-   ========================================================================== */
-.journey {
-  list-style: none;
-  margin: 0 auto 30px;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 10px;
-  max-width: 980px;
-}
-@media (max-width: 700px) {
-  .journey {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 6px var(--gutter) 12px;
-    scrollbar-width: none;
-  }
-  .journey::-webkit-scrollbar {
-    display: none;
-  }
-  .journey li {
-    flex: 0 0 96px;
-    scroll-snap-align: start;
-  }
-}
-.journey__item {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 10px 4px 8px;
-  border: 1px solid rgba(181, 138, 69, 0.35);
-  border-radius: 999px 999px 10px 10px / 60px 60px 10px 10px;
-  background: rgba(255, 252, 245, 0.75);
-  transition: transform 0.3s var(--ease), background 0.3s, border-color 0.3s;
-}
-.journey__item:hover,
-.journey__item.is-active {
-  transform: translateY(-3px);
-  background: var(--tint);
-  border-color: var(--accent);
-}
-.journey__icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff, var(--tint));
-  box-shadow: 0 0 0 1px rgba(181, 138, 69, 0.5);
-  padding: 4px;
-}
-.journey__name {
-  font-size: 0.82rem;
-  line-height: 1.25;
-  color: var(--deep);
-  font-weight: 600;
-  min-height: 2.5em;
-  display: flex;
-  align-items: center;
-}
-.journey__date {
-  font-size: 0.75rem;
-  color: var(--text-soft);
-}
 
 /* ==========================================================================
-   Carousel of ceremony chapters
+   Wedding rituals: "લગ્નની વિધિઓ"
+   Cream and gold royal backdrop with hanging bells, faded palaces, mandalas,
+   floral corners and banana leaves. Eight cusped arch cards (4 × 2, 2 × 4 on
+   phones) drive a slider of detail slides in the same frame.
    ========================================================================== */
-.carousel {
+/* Hind Vadodara bold + Latin, registered privately so the other sections
+   (which use "Hind Vadodara" as a fallback) keep rendering exactly as before. */
+@font-face {
+  font-family: "Vidhi Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../../node_modules/@fontsource/hind-vadodara/files/hind-vadodara-gujarati-700-normal.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+@font-face {
+  font-family: "Vidhi Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("../../node_modules/@fontsource/hind-vadodara/files/hind-vadodara-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Vidhi Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("../../node_modules/@fontsource/hind-vadodara/files/hind-vadodara-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+.vidhi {
+  --maroon: #7e1422;
+  --maroon-deep: #5e0c18;
+  --gold: #c99635;
+  --gold-line: #dcb76b;
+  --ink: #3e2418;
+  --soft: #6b4a33;
+  --gu-sans: "Vidhi Sans", "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+
+  /* viewport fit: the heading and both card rows share the screen above the
+     fixed bottom nav (+10px: the nav renders a little taller than --nav-h) */
+  --fit: calc(100svh - var(--nav-h) - 10px - var(--safe-b));
+  --pad-top: clamp(10px, 2.2svh, 26px);
+  --title: clamp(1.9rem, min(1.05rem + 2.3vw, 6.2svh), 3.3rem);
+  --head: calc(var(--title) * 1.1 + clamp(0.92rem, min(0.76rem + 0.55vw, 2.5svh), 1.3rem) * 1.5 + var(--divider-w) * 0.171 + clamp(6px, 1.4svh, 16px) + 8px);
+  --divider-w: clamp(170px, min(22vw, 36svh), 320px);
+  --head-gap: clamp(10px, 2.2svh, 24px);
+  --cg: clamp(12px, 1.8vw, 28px); /* card column gap */
+  --rg: clamp(16px, 2.6svh, 30px); /* card row gap */
+
   position: relative;
-  margin: 0 calc(-1 * max(var(--gutter), calc((100vw - var(--content)) / 2)));
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--pad-top) var(--gutter) calc(clamp(40px, 5vw, 80px) + var(--safe-b));
+  text-align: center;
+  background: #fbf1e1;
 }
-.carousel__track {
-  display: flex;
-  gap: clamp(12px, 3vw, 26px);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  padding: 10px max(7vw, calc((100% - 760px) / 2)) 30px;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.carousel__track::-webkit-scrollbar {
-  display: none;
-}
-.carousel__track:focus-visible {
-  outline-offset: -4px;
-}
-.carousel__nav {
-  position: absolute;
-  top: 40%;
-  z-index: 3;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(181, 138, 69, 0.7);
-  background: rgba(255, 250, 240, 0.92);
-  color: var(--c-heritage);
-  box-shadow: 0 8px 18px -10px rgba(60, 45, 30, 0.6);
-  transition: opacity 0.3s;
-}
-.carousel__nav:disabled {
-  opacity: 0;
+.vidhi img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
   pointer-events: none;
 }
-.carousel__nav--prev {
-  left: max(6px, calc((100% - 860px) / 2));
-}
-.carousel__nav--next {
-  right: max(6px, calc((100% - 860px) / 2));
-}
-@media (max-width: 560px) {
-  .carousel__nav {
-    top: 22%;
-    width: 38px;
-    height: 38px;
-  }
-}
-.carousel__progress {
-  width: min(70%, 320px);
-  height: 3px;
-  margin: 0 auto;
-  background: rgba(181, 138, 69, 0.2);
-  border-radius: 3px;
+.vidhi__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
   overflow: hidden;
 }
-.carousel__progress span {
-  display: block;
-  height: 100%;
-  background: var(--gold-grad);
-  transition: width 0.4s var(--ease);
-}
-.carousel__count {
-  margin-top: 8px;
-  font-family: var(--f-display);
-  letter-spacing: 0.18em;
-  font-size: 0.75rem;
-  color: var(--c-gold);
-}
-html[data-lang="gu"] .carousel__count {
-  font-family: var(--f-gu);
-  letter-spacing: 0;
-  font-size: 0.9rem;
+/* Continuous ambience runs only while the section is on screen. */
+.vidhi:not(.is-live) *,
+.vidhi:not(.is-live) *::before,
+.vidhi:not(.is-live) *::after {
+  animation-play-state: paused !important;
 }
 
-.chapter {
-  flex: 0 0 min(86vw, 760px);
-  scroll-snap-align: center;
-  display: grid;
-  background: #fffcf6;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  outline: 1px solid rgba(181, 138, 69, 0.35);
-  outline-offset: -8px;
-  box-shadow: 0 30px 40px -30px rgba(60, 45, 30, 0.55);
-  text-align: center;
-  transition: transform 0.6s var(--ease), opacity 0.6s var(--ease);
-  opacity: 0.6;
-  transform: scale(0.95);
-}
-.chapter.is-current {
-  opacity: 1;
-  transform: none;
-}
-@media (min-width: 760px) {
-  .chapter {
-    grid-template-columns: 0.9fr 1.1fr;
-    text-align: left;
-  }
-}
-.chapter__window {
-  position: relative;
-  margin: 14px 14px 0;
-  min-height: 220px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px 999px 0 0 / 120px 120px 0 0;
-  background: var(--tint);
-  overflow: hidden;
-}
-@media (min-width: 760px) {
-  .chapter__window {
-    margin: 14px 0 14px 14px;
-  }
-}
-.chapter__pattern {
+/* ---------- backdrop ---------- */
+.vidhi__bg {
   position: absolute;
   inset: 0;
-  background: var(--motif);
-  opacity: 0.9;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 8%, #fffaf2 0%, rgba(255, 250, 242, 0) 70%),
+    radial-gradient(ellipse 90% 70% at 50% 50%, #fdf5e8 0%, #fbf0de 60%, #f5e3c6 100%);
 }
-.chapter__window::after {
-  content: "";
+.vidhi__light {
   position: absolute;
-  inset: 8px;
-  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
-  border-radius: inherit;
+  left: 50%;
+  top: 42%;
+  width: min(110vw, 1300px);
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at center, rgba(255, 236, 196, 0.55), transparent 65%);
+}
+.vidhi__palace {
+  position: absolute;
+  top: clamp(40px, 6svh, 90px);
+  width: clamp(200px, 22vw, 360px);
+  height: auto;
+  opacity: 0.32;
+  filter: saturate(0.55) brightness(1.1);
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 95%);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 95%);
+}
+.vidhi__palace--l {
+  left: clamp(-150px, -9vw, -60px);
+}
+.vidhi__palace--r {
+  right: clamp(-150px, -9vw, -60px);
+  scale: -1 1;
+}
+.vidhi__mandala {
+  position: absolute;
+  top: 46%;
+  width: clamp(150px, 17vw, 270px);
+  height: auto;
+  opacity: 0.16;
+}
+.vidhi__mandala--l {
+  left: clamp(-90px, -4vw, -30px);
+}
+.vidhi__mandala--r {
+  right: clamp(-90px, -4vw, -30px);
+}
+.vidhi__flowers {
+  position: absolute;
+  top: -6px;
+  width: clamp(80px, min(9vw, 17svh), 160px);
+  height: auto;
+}
+.vidhi__flowers--l {
+  left: -8px;
+}
+.vidhi__flowers--r {
+  right: -8px;
+  scale: -1 1;
+}
+.vidhi__leaves {
+  position: absolute;
+  bottom: -18px;
+  width: clamp(90px, 10vw, 170px);
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: vidhi-sway 9s ease-in-out infinite;
+}
+.vidhi__leaves--l {
+  left: -24px;
+}
+.vidhi__leaves--r {
+  right: -24px;
+  animation-delay: -4s;
+}
+
+/* ---------- hanging bells ---------- */
+.vidhi__bell {
+  --bw: clamp(18px, min(1.8vw, 3.6svh), 32px);
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: var(--bw);
+  height: calc(var(--bw) * 2.03 + var(--extra, 0px));
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 0;
+  animation: vidhi-swing 7s ease-in-out infinite;
+}
+.vidhi__bell::before {
+  content: "";
+  flex: 1 1 auto;
+  width: max(2px, calc(var(--bw) * 0.07));
+  margin: 0 auto -2px;
+  background: repeating-linear-gradient(180deg, #e2bd6a 0 3px, #9c7128 3px 4px, #f3d995 4px 6px);
+  border-radius: 1px;
+}
+.vidhi__bell img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 5px rgba(110, 72, 20, 0.22));
+}
+.vidhi__bell--l1,
+.vidhi__bell--r1 {
+  --extra: clamp(10px, min(2.2vw, 4.4svh), 36px);
+}
+.vidhi__bell--l1 {
+  left: 12%;
+}
+.vidhi__bell--l2 {
+  left: 16.5%;
+  animation-duration: 8.2s;
+  animation-delay: -3s;
+}
+.vidhi__bell--r1 {
+  right: 12%;
+  animation-duration: 7.6s;
+  animation-delay: -1.4s;
+}
+.vidhi__bell--r2 {
+  right: 16.5%;
+  animation-duration: 6.6s;
+  animation-delay: -4.6s;
+}
+
+/* ---------- content ---------- */
+.vidhi__inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* ---------- cusped arch frame (drawn by <ArchFrame>) ---------- */
+.arch-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
   pointer-events: none;
 }
-.chapter__art {
+.arch-frame svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- heading ---------- */
+.vidhi__head {
   position: relative;
-  width: min(72%, 240px);
-  height: auto;
-  filter: drop-shadow(0 10px 12px rgba(60, 45, 30, 0.2));
+  padding: clamp(6px, 1.4svh, 16px) 0 0;
+  margin-bottom: var(--head-gap);
 }
-.chapter.is-current .chapter__art {
-  animation: art-in 1s var(--ease) both;
+.vidhi__halo {
+  inset: -6px auto clamp(-40px, -3svh, -16px) 50%;
+  width: min(100vw, 1180px);
+  translate: -50% 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
-@keyframes art-in {
-  from {
-    transform: translateY(14px) scale(0.94);
-    opacity: 0.4;
-  }
-}
-.chapter__body {
-  padding: 18px clamp(18px, 4vw, 30px) 26px;
-  display: grid;
-  gap: 8px;
-  align-content: center;
-}
-.chapter__body .divider {
-  margin-inline: auto;
-}
-@media (min-width: 760px) {
-  .chapter__body .divider {
-    margin-inline: 0;
-  }
-}
-.chapter__count {
-  font-family: var(--f-display);
-  font-size: 0.8rem;
-  letter-spacing: 0.3em;
-  color: var(--accent);
-}
-.chapter__title {
-  display: grid;
-  gap: 2px;
-  line-height: 1.25;
-}
-.chapter__title .gu {
-  font-size: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-  font-weight: 600;
-  color: var(--deep);
-}
-.chapter__title-en {
-  font-family: var(--f-script);
-  font-size: clamp(1.6rem, 1.4rem + 1vw, 2.1rem);
-  color: var(--accent);
-}
-.chapter__facts {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 4px;
-}
-.chapter__facts li,
-.chapter__venue,
-.chapter__dress {
+.vidhi__title-row {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--c-brown);
+  justify-content: center;
+  gap: clamp(6px, 1.4vw, 18px);
+}
+.vidhi__title {
+  margin: 0;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: var(--title);
+  line-height: 1.1;
+  color: var(--maroon);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 22px rgba(126, 20, 34, 0.14);
+}
+html[data-lang="en"] .vidhi__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: calc(var(--title) * 0.74);
+}
+.vidhi__sprig {
+  flex: none;
+  width: clamp(34px, 5.4vw, 92px);
+  height: auto;
+}
+.vidhi__sprig--r {
+  scale: -1 1;
+}
+.vidhi__sub {
+  position: relative;
+  margin: 0;
+  font-family: var(--gu-sans);
+  font-weight: 500;
+  font-size: clamp(0.92rem, min(0.76rem + 0.55vw, 2.5svh), 1.3rem);
+  line-height: 1.5;
+  color: #5a261c;
+}
+html[data-lang="en"] .vidhi__sub {
+  font-family: var(--f-serif);
+  font-style: italic;
+}
+.vidhi__divider {
+  position: relative;
+  display: block;
+  width: var(--divider-w);
+  height: auto;
+  margin: clamp(2px, 0.6svh, 8px) auto 0;
+}
+
+/* ---------- ritual cards ---------- */
+.vidhi__grid {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: min(1120px, max(600px, calc(2.4 * (var(--fit) - var(--pad-top) - var(--head) - var(--head-gap) - var(--rg) - 24px) + 3 * var(--cg))));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--rg) var(--cg);
+}
+.vidhi__grid > li {
+  display: flex;
+}
+.vidhi-card {
+  --crown: 22px;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: end;
+  gap: clamp(6px, 0.8vw, 10px);
+  padding: calc(var(--crown) + 6px) 8% clamp(16px, 1.8vw, 24px);
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.45s var(--ease);
+}
+.vidhi-card::before {
+  /* soft golden aura behind the frame */
+  content: "";
+  position: absolute;
+  inset: 4% 2% -2%;
+  z-index: -1;
+  border-radius: 26px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(246, 206, 120, 0.75), rgba(246, 206, 120, 0) 70%);
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
+}
+.vidhi-card__frame svg {
+  filter: drop-shadow(0 10px 14px rgba(120, 80, 30, 0.16));
+  transition: filter 0.45s var(--ease);
+}
+.vidhi-card__art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
 }
-@media (min-width: 760px) {
-  .chapter__facts li,
-  .chapter__venue,
-  .chapter__dress {
-    justify-content: flex-start;
+.vidhi-card__art img,
+.vidhi-card__art svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 80%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px rgba(110, 60, 20, 0.16));
+  transition: transform 0.5s var(--ease);
+  transform-origin: 50% 100%;
+}
+.vidhi-card__label {
+  position: relative;
+  min-width: 72%;
+  max-width: 100%;
+  padding: 0.34em 1.05em 0.28em;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: clamp(0.8rem, 0.6rem + 0.5vw, 1.15rem);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: #fff3dc;
+  text-shadow: 0 1px 1px rgba(40, 0, 6, 0.35);
+  background: linear-gradient(180deg, #951f2f 0%, #7a1322 55%, #640d1a 100%);
+  border: 1.5px solid #e3bd6c;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 214, 160, 0.35), inset 0 0 0 2px rgba(110, 14, 28, 0.6), 0 5px 10px -5px rgba(90, 15, 25, 0.6);
+}
+.vidhi-card__label::before,
+.vidhi-card__label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: #e3bd6c;
+  rotate: 45deg;
+  translate: 0 -50%;
+}
+.vidhi-card__label::before {
+  left: -4.5px;
+}
+.vidhi-card__label::after {
+  right: -4.5px;
+}
+.vidhi-card__lotus {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(-12px, -0.8vw, -8px);
+  width: clamp(30px, 2.8vw, 42px);
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 2px 2px rgba(120, 80, 30, 0.2));
+}
+.vidhi-card .vidhi-spark {
+  display: none;
+}
+@media (hover: hover) {
+  .vidhi-card:hover {
+    transform: translateY(-4px);
+  }
+  .vidhi-card:hover::before {
+    opacity: 0.6;
+  }
+  .vidhi-card:hover .vidhi-card__art img,
+  .vidhi-card:hover .vidhi-card__art svg {
+    transform: scale(1.05);
+  }
+  .vidhi-card:hover .vidhi-spark {
+    display: block;
   }
 }
-.chapter__facts svg,
-.chapter__venue svg,
-.chapter__dress svg {
+.vidhi-card.is-active {
+  transform: translateY(-4px);
+}
+.vidhi-card.is-active::before {
+  opacity: 1;
+  animation: vidhi-aura 3.2s ease-in-out infinite;
+}
+.vidhi-card.is-active .vidhi-card__frame svg {
+  filter: drop-shadow(0 0 2px rgba(240, 196, 98, 0.95)) drop-shadow(0 0 12px rgba(236, 184, 80, 0.6)) drop-shadow(0 10px 14px rgba(120, 80, 30, 0.16));
+}
+.vidhi-card.is-active .vidhi-spark {
+  display: block;
+}
+.vidhi-card:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 4px;
+  border-radius: 18px;
+}
+
+/* ---------- mid divider ---------- */
+.vidhi__divider--mid {
+  margin: clamp(22px, 3.4svh, 40px) auto 0;
+  width: clamp(200px, 28vw, 380px);
+}
+
+/* ---------- detail slider ---------- */
+.vidhi__stage {
+  position: relative;
+  max-width: 1040px;
+  margin: clamp(10px, 1.6vw, 20px) auto 0;
+  padding-inline: clamp(34px, 5vw, 60px);
+  scroll-margin: 16px 0 calc(var(--nav-h) + 24px + var(--safe-b));
+}
+.vidhi__track {
+  position: relative;
+  display: flex;
+  gap: 32px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 18px 0 36px;
+}
+.vidhi__track::-webkit-scrollbar {
+  display: none;
+}
+.vidhi__track:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  border-radius: 24px;
+}
+.vidhi-slide {
+  --crown: 32px;
+  --inset: 16px; /* room for the frame shadow inside the scroller */
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  padding: calc(var(--crown) + 14px) calc(var(--inset) + clamp(20px, 4vw, 56px)) clamp(20px, 2.6svh, 34px);
+  display: grid;
+  align-content: center;
+  opacity: 0.4;
+  transition: opacity 0.6s var(--ease);
+}
+.vidhi-slide.is-current {
+  opacity: 1;
+}
+.vidhi-slide__frame {
+  inset: 0 var(--inset);
+}
+.vidhi-slide__frame svg {
+  filter: drop-shadow(0 10px 14px rgba(110, 70, 25, 0.16));
+}
+.vidhi-slide__crest {
+  position: absolute;
+  top: -16px;
+  left: 50%;
+  width: clamp(56px, 6vw, 82px);
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 3px 4px rgba(120, 80, 30, 0.25));
+}
+.vidhi-slide__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(20px, 3.4vw, 46px);
+}
+.vidhi-slide__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(170px, min(22vw, 32svh), 280px);
+}
+.vidhi-slide__img {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 360px);
+  max-height: clamp(140px, min(20vw, 30svh), 260px);
+  object-fit: contain;
+  filter: drop-shadow(0 12px 12px rgba(110, 60, 20, 0.18));
+}
+svg.vidhi-slide__img {
+  width: min(100%, 260px);
+}
+.vidhi-slide__glow {
+  position: absolute;
+  inset: 4% 6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 226, 160, 0.75), rgba(255, 226, 160, 0) 68%);
+  animation: vidhi-aura 4.5s ease-in-out infinite;
+}
+.vidhi-slide__sep {
+  position: relative;
+  align-self: stretch;
+  width: 1.5px;
+  margin-block: 6%;
+  background: linear-gradient(180deg, transparent, #d4a94f 18%, #d4a94f 82%, transparent);
+}
+.vidhi-slide__sep::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid #c99635;
+  background: #fdf3e3;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.vidhi-slide__info {
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1vw, 14px);
+  text-align: left;
+}
+.vidhi-slide__title {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  line-height: 1.2;
+}
+.vidhi-slide__title-gu {
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: clamp(1.6rem, min(1.1rem + 1.6vw, 5.4svh), 2.6rem);
+  color: var(--maroon);
+}
+.vidhi-slide__title-en {
+  font-family: var(--f-script);
+  font-size: clamp(1.4rem, min(1rem + 1.2vw, 4.4svh), 2.2rem);
+  line-height: 1.15;
+  color: #8a1c2c;
+}
+.vidhi-slide__rule {
+  width: clamp(160px, 17vw, 220px);
+  height: auto;
+}
+.vidhi-slide__facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(8px, 1vw, 14px);
+}
+.vidhi-slide__facts li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--gu-sans);
+  font-weight: 500;
+  font-size: clamp(1rem, 0.88rem + 0.45vw, 1.3rem);
+  line-height: 1.35;
+  color: var(--ink);
+}
+.vidhi-slide__facts svg {
   flex: none;
-  color: var(--accent);
+  width: 1.35em;
+  height: 1.35em;
+  stroke-width: 1.8;
+  color: var(--maroon);
 }
-.chapter__tbd {
-  display: inline-block;
-  justify-self: center;
+.vidhi-slide__facts li.vidhi-slide__tbd {
   padding: 4px 14px;
-  border: 1px dashed var(--accent);
+  border: 1px dashed var(--maroon);
   border-radius: 999px;
-  color: var(--deep);
-  font-style: italic;
-  font-size: 0.95rem;
+  font-size: 0.98rem;
+  color: var(--maroon);
 }
-@media (min-width: 760px) {
-  .chapter__tbd {
-    justify-self: start;
+.vidhi-slide__desc {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--gu-sans);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.06rem);
+  line-height: 1.65;
+  color: var(--soft);
+}
+html[data-lang="en"] .vidhi-slide__desc {
+  font-family: var(--f-serif);
+  font-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.15rem);
+}
+.vidhi-slide__dress {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 14px;
+  border: 1px solid rgba(201, 150, 53, 0.45);
+  border-radius: 999px;
+  background: rgba(233, 199, 125, 0.16);
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+.vidhi-slide__dress svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--maroon);
+}
+/* entrance of the current slide */
+.vidhi-slide.is-current .vidhi-slide__img {
+  animation: vidhi-art-in 0.9s var(--ease) both;
+}
+.vidhi-slide.is-current .vidhi-slide__info > * {
+  animation: vidhi-info-in 0.7s var(--ease) both;
+}
+.vidhi-slide.is-current .vidhi-slide__info > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.vidhi-slide.is-current .vidhi-slide__info > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.vidhi-slide.is-current .vidhi-slide__info > :nth-child(n + 4) {
+  animation-delay: 0.18s;
+}
+
+/* arrows */
+.vidhi__nav {
+  position: absolute;
+  top: calc(50% + 6px);
+  z-index: 4;
+  width: clamp(40px, 4vw, 54px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid #e0bd72;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #fbf1e0);
+  color: var(--maroon);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75), 0 8px 18px -8px rgba(110, 60, 20, 0.5);
+  cursor: pointer;
+  translate: 0 -50%;
+  transition: scale 0.3s var(--ease), opacity 0.3s, box-shadow 0.3s;
+}
+.vidhi__nav svg {
+  width: 55%;
+  height: 55%;
+  stroke-width: 2.2;
+}
+.vidhi__nav--prev {
+  left: 0;
+}
+.vidhi__nav--next {
+  right: 0;
+}
+@media (hover: hover) {
+  .vidhi__nav:not(:disabled):hover {
+    scale: 1.07;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.75), 0 0 14px rgba(236, 184, 80, 0.6), 0 8px 18px -8px rgba(110, 60, 20, 0.5);
   }
 }
-.chapter__desc {
-  color: var(--text-soft);
+.vidhi__nav:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
-.chapter__dress {
-  font-size: 0.95rem;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--tint);
-  justify-self: center;
+.vidhi__nav:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 3px;
 }
-@media (min-width: 760px) {
-  .chapter__dress {
-    justify-self: start;
+
+/* pagination dots */
+.vidhi__dots {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 2px;
+}
+.vidhi__dot {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.vidhi__dot::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #e2c27f;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  transition: background 0.35s, scale 0.35s var(--ease), box-shadow 0.35s;
+}
+.vidhi__dot.is-active::before {
+  background: var(--maroon);
+  scale: 1.2;
+  box-shadow: 0 0 0 3px rgba(126, 20, 34, 0.14);
+}
+.vidhi__dot:focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+/* ---------- sparkles ---------- */
+.vidhi-spark {
+  position: absolute;
+  z-index: 2;
+  width: calc(16px * var(--s, 1));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: linear-gradient(135deg, #fffbe6, #f2c94c 60%, #d79c2a);
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+  opacity: 0;
+  pointer-events: none;
+  animation: vidhi-twinkle 3.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* ==========================================================================
+   Tablet & phone
+   ========================================================================== */
+@media (max-width: 899px) {
+  .vidhi__bell--l1 {
+    left: 7%;
+  }
+  .vidhi__bell--l2 {
+    left: 12.5%;
+  }
+  .vidhi__bell--r1 {
+    right: 7%;
+  }
+  .vidhi__bell--r2 {
+    right: 12.5%;
+  }
+}
+@media (max-width: 719px) {
+  .vidhi__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --rg: 16px;
+    --cg: 10px;
+    max-width: 520px;
+  }
+  .vidhi-card {
+    --crown: 18px;
+    aspect-ratio: 1.12;
+    padding-inline: 6%;
+  }
+  .vidhi-card__label {
+    font-size: 0.9rem;
+  }
+  .vidhi__bell {
+    --bw: 20px;
+  }
+  .vidhi__bell--l1,
+  .vidhi__bell--r1 {
+    --extra: 14px;
+  }
+  .vidhi__bell--l1 {
+    left: 3%;
+  }
+  .vidhi__bell--l2 {
+    left: 10%;
+  }
+  .vidhi__bell--r1 {
+    right: 3%;
+  }
+  .vidhi__bell--r2 {
+    right: 10%;
+  }
+  .vidhi__head {
+    padding-top: 56px; /* clear of the fixed language & music buttons */
+  }
+  .vidhi__palace {
+    top: 64px;
+    opacity: 0.22;
+  }
+  .vidhi__mandala {
+    opacity: 0.1;
+  }
+  .vidhi__stage {
+    padding-inline: 0;
+  }
+  .vidhi__track {
+    gap: 20px;
+  }
+  .vidhi-slide {
+    --crown: 30px;
+    --inset: 12px;
+    padding: calc(var(--crown) + 16px) calc(var(--inset) + 18px) 26px;
+  }
+  .vidhi-slide__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .vidhi-slide__art {
+    min-height: 0;
+    padding-inline: 34px; /* clear of the arrows */
+  }
+  .vidhi-slide__img {
+    max-height: 190px;
+  }
+  .vidhi-slide__sep {
+    width: 60%;
+    height: 1.5px;
+    margin: 0;
+    justify-self: center;
+    background: linear-gradient(90deg, transparent, #d4a94f 18%, #d4a94f 82%, transparent);
+  }
+  .vidhi-slide__info {
+    justify-items: center;
+    text-align: center;
+  }
+  .vidhi-slide__facts li {
+    justify-content: center;
+  }
+  .vidhi__nav {
+    top: calc(18px + 46px + 85px); /* track padding + crown + half the art */
+    width: 38px;
+  }
+  .vidhi__nav--prev {
+    left: 0;
+  }
+  .vidhi__nav--next {
+    right: 0;
+  }
+}
+@media (max-width: 380px) {
+  .vidhi-card__label {
+    font-size: 0.86rem;
+    padding-inline: 0.7em;
+  }
+}
+
+/* ==========================================================================
+   Keyframes (individual transform properties, so they compose with the
+   GSAP reveal transforms instead of fighting them)
+   ========================================================================== */
+@keyframes vidhi-swing {
+  0%,
+  100% {
+    rotate: 2.6deg;
+  }
+  50% {
+    rotate: -2.6deg;
+  }
+}
+@keyframes vidhi-sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 1.6deg;
+  }
+}
+@keyframes vidhi-aura {
+  0%,
+  100% {
+    opacity: 0.75;
+    scale: 1;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.03;
+  }
+}
+@keyframes vidhi-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+    rotate: 0deg;
+  }
+  45% {
+    opacity: 0.95;
+    scale: 1;
+    rotate: 45deg;
+  }
+  60% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes vidhi-art-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    scale: 0.94;
+  }
+}
+@keyframes vidhi-info-in {
+  from {
+    opacity: 0;
+    translate: 14px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vidhi *,
+  .vidhi *::before,
+  .vidhi *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .vidhi-spark {
+    display: none !important;
   }
 }

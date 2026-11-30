@@ -33,7 +33,7 @@ const translations = {
     revealSub: { en: "Our Special Day", gu: "અમારો શુભ દિવસ" },
     countdown: { en: "Counting Down to Forever", gu: "શુભ ઘડીની પ્રતીક્ષા" },
     ceremonies: { en: "Our Wedding Journey", gu: "લગ્નની વિધિઓ" },
-    ceremoniesSub: { en: "Every ritual, a blessing", gu: "દરેક વિધિ, એક આશીર્વાદ" },
+    ceremoniesSub: { en: "The main Gujarati wedding rituals", gu: "મુખ્ય ગુજરાતી લગ્નવિધિઓ" },
     timeline: { en: "Celebration Schedule", gu: "લગ્નોત્સવ કાર્યક્રમ" },
     story: { en: "Our Love Story", gu: "અમારી પ્રેમ કહાની" },
     gallery: { en: "Moments", gu: "યાદગાર પળો" },
@@ -66,6 +66,7 @@ const translations = {
   next: { en: "Next", gu: "આગળ" },
   ceremonyOf: { en: "Ritual {n} of {total}", gu: "વિધિ {n} / {total}" },
   day: { en: "Day {n}", gu: "દિવસ {n}" },
+  dateTba: { en: "Date to be announced", gu: "તારીખ હવે પછી જાહેર થશે" },
 
   // Gallery
   all: { en: "All", gu: "બધા" },

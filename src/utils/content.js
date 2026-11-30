@@ -1,5 +1,5 @@
 /** Derived, read-only views over weddingConfig. */
-import { eventRange } from "./time.js";
+import { dayKey, eventRange } from "./time.js";
 import translations from "../config/translations.js";
 
 /** Pick a localised value: string | { en, gu }. */
@@ -25,6 +25,33 @@ export function enabledCeremonies(config) {
   return config.ceremonies
     .filter((c) => c.enabled !== false)
     .map((c) => ({ ...c, ...(c.date ? eventRange(c, tz) : {}), venue: config.venues[c.venueId] || null }));
+}
+
+/** The rituals featured in "લગ્નની વિધિઓ", in `config.ritualIds` order (enabled ones only). */
+export function ritualCeremonies(config) {
+  const byId = new Map(enabledCeremonies(config).map((c) => [c.id, c]));
+  return (config.ritualIds || []).map((id) => byId.get(id)).filter(Boolean);
+}
+
+/**
+ * The "લગ્નોત્સવ કાર્યક્રમ" schedule: the same rituals as "લગ્નની વિધિઓ", grouped by
+ * day in chronological order. Rituals without a confirmed date follow in a last
+ * group with `start: null`, so nothing is guessed for them.
+ */
+export function scheduleDays(config) {
+  const tz = config.wedding.timezone;
+  const list = ritualCeremonies(config);
+  const dated = list.filter((c) => c.confirmed && c.start).sort((a, b) => a.start - b.start);
+  const days = new Map();
+  for (const c of dated) {
+    const k = dayKey(c.start, tz);
+    if (!days.has(k)) days.set(k, { key: k, start: c.start, events: [] });
+    days.get(k).events.push(c);
+  }
+  const out = [...days.values()];
+  const tba = list.filter((c) => !(c.confirmed && c.start));
+  if (tba.length) out.push({ key: "tba", start: null, events: tba });
+  return out;
 }
 
 /** Confirmed ceremonies, sorted chronologically. */

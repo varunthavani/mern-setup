@@ -310,8 +310,12 @@ const weddingConfig = {
    *               keeps it out of the timeline and calendar exports
    *  - art:       illustration key (see src/components/art/CeremonyArt.jsx)
    *  - theme:     palette key  (see src/styles/ceremonies.css)
+   *  - shortName: optional shorter label for the ritual cards
    *  Reorder by moving entries; rename by editing `name`.
    * --------------------------------------------------------------------- */
+  /** The rituals shown as cards + slides in "લગ્નની વિધિઓ", in this order (ceremony ids). */
+  ritualIds: ["ganesh-sthapana", "mandvo", "grah-shanti", "pithi", "vana", "garba", "hast-melap", "fera"],
+
   ceremonies: [
     {
       id: "kankotri",
@@ -416,6 +420,20 @@ const weddingConfig = {
       dressCode: { en: "Yellow & white", gu: "પીળો અને સફેદ" },
     },
     {
+      id: "vana",
+      enabled: true,
+      confirmed: false, // date, time and place not decided yet — shown as "to be shared"
+      art: "mandap",
+      theme: "marigold",
+      name: { en: "Vana Ni Rasam", gu: "વાનાની રસમ" },
+      date: null,
+      startTime: null,
+      endTime: null,
+      venueId: null,
+      description: null, // add { en, gu } text to show it on the ritual slide
+      dressCode: null,
+    },
+    {
       id: "mameru",
       enabled: true,
       confirmed: false, // timing still being decided — shown as "to be shared"
@@ -439,6 +457,7 @@ const weddingConfig = {
       art: "garba",
       theme: "garba",
       name: { en: "Sangeet & Raas Garba", gu: "સંગીત અને રાસ ગરબા" },
+      shortName: { en: "Raas Garba", gu: "રાસ ગરબા" }, // ritual card label
       date: "2027-02-20", // SAMPLE
       startTime: "20:00",
       endTime: "23:59",

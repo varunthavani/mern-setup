@@ -14,7 +14,7 @@ Every visual and audio asset in this project is **original work generated from c
 | `public/assets/gallery/placeholder-*.svg` | Labelled photo placeholders, to be replaced | `build-assets.mjs` |
 | `public/og-image.jpg`, `favicon.svg`, `apple-touch-icon.png` | Share preview and icons (names drawn from the fonts below) | `build-assets.mjs` |
 
-Inline SVG illustrations (17 ceremony scenes, diyas, bells, kalash, toran, Om halo, mandap, couple, ornaments) are original React components in `src/components/art/` and `src/components/Ornaments.jsx`.
+Inline SVG illustrations (17 ceremony scenes, used by the timeline and as a fallback in the rituals section, diyas, bells, kalash, toran, Om halo, mandap, couple, ornaments) are original React components in `src/components/art/` and `src/components/Ornaments.jsx`.
 
 Licence: original work for this project. Use it freely for this invitation.
 
@@ -87,6 +87,20 @@ To rebuild them, run `npm run assets:countdown` (optionally `-- <folder>`). The 
 The section also reuses the Divine Blessing bell, kalash and mango leaves, the family kankotri's palace, and the hero's cypress trees and petal sprite. The cusped arch shoulders, lotus ornament, rule divider and the marble ledge's frieze and niches are inline SVG/CSS.
 
 Licence: supplied for this invitation by the couple.
+
+## Wedding Rituals artwork, cut from the supplied reference by `scripts/build-ritual-assets.mjs`
+
+The eight ritual illustrations of "લગ્નની વિધિઓ" in `public/assets/rituals/` are Ganesha with diyas, the mandap, the havan bowl, the pithi bowl, the vana swing, crossed dandiya, joined hands and the fera vedi, plus a larger Ganesha for the detail slide. No separate masters were supplied for this section, only the laptop, mobile and slide reference pictures, which live in `assets-src/rituals/` (git‑ignored). The script cuts each illustration out of the reference:
+
+* flood‑fills the cream card from the crop's edges (following smooth glows but stopping at crisp outlines) and keys it to transparent
+* un‑mixes the cream from the semi‑transparent edge pixels and drops stray bits of frame or title pill
+* upscales 2× (Lanczos and a light sharpen) and encodes alpha WebP
+
+The cut‑outs are only as sharp as the reference (about 130 to 190 px tall at source). To replace one with an HD master, put a transparent PNG with the same name (`ganesh.png`, `mandap.png`, `havan.png`, `pithi.png`, `vana.png`, `garba.png`, `hastmelap.png`, `fera.png`, `ganesh-lg.png`) in `assets-src/rituals/` and run `npm run assets:rituals`.
+
+The section reuses the Divine Blessing bell and banana leaves, the family kankotri's palace, the couple section's floral corner and the hero's lotus divider. The cusped arch frames are drawn as SVG at their exact pixel size. The maroon title pills, gold sprigs, lotus marks, mandalas, rule dividers and sparkles are inline SVG/CSS.
+
+Licence: the reference pictures were supplied for this invitation by the couple.
 
 ## Music — original
 

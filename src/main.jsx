@@ -26,6 +26,7 @@ import "./styles/family.css";
 import "./styles/reveal.css";
 import "./styles/countdown.css";
 import "./styles/ceremonies.css";
+import "./styles/timeline.css";
 
 import config from "./config/weddingConfig.js";
 import App from "./App.jsx";

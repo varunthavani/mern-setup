@@ -1,0 +1,854 @@
+/* ==========================================================================
+   Wedding schedule: "લગ્નોત્સવ કાર્યક્રમ"
+   Cream, gold and royal maroon — the same world as "લગ્નની વિધિઓ".
+   A golden spine runs down the centre; maroon date banners group the rituals
+   and cusped arch cards alternate left / right (stacked on tablet & phone).
+   Uses the private "Vidhi Sans" face registered in ceremonies.css.
+   ========================================================================== */
+.tlx {
+  --maroon: #7e1422;
+  --maroon-deep: #5e0c18;
+  --gold: #c99635;
+  --ink: #3e2418;
+  --soft: #6b4a33;
+  --gu-sans: "Vidhi Sans", "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  --medal: clamp(64px, 5.8vw, 88px);
+  --gap: clamp(14px, 2.2vw, 34px);
+  --foot-w: clamp(220px, 28vw, 380px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 3.4vw, 44px) var(--gutter) clamp(36px, 4.5vw, 64px);
+  text-align: center;
+  color: var(--ink);
+  background: #fbf1e1;
+}
+.tlx img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.tlx__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* Continuous ambience runs only while the section is on screen. */
+.tlx:not(.is-live) *,
+.tlx:not(.is-live) *::before,
+.tlx:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- backdrop ---------- */
+.tlx__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 30% at 50% 4%, #fffaf2 0%, rgba(255, 250, 242, 0) 70%),
+    linear-gradient(180deg, #fbf1e1 0%, #fcf3e4 40%, #f8ead2 100%);
+}
+.tlx__light {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(120vw, 1400px);
+  aspect-ratio: 1.6;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at center, rgba(255, 238, 200, 0.6), transparent 65%);
+}
+.tlx__arch {
+  position: absolute;
+  top: clamp(26px, 3.6vw, 54px);
+  left: 9%;
+  width: 82%;
+  height: clamp(320px, 36vw, 520px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+.tlx__palace {
+  position: absolute;
+  width: clamp(200px, 24vw, 380px);
+  height: auto;
+  opacity: 0.2;
+  filter: sepia(0.6) saturate(0.5) brightness(1.15);
+  -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 95%);
+  mask-image: linear-gradient(180deg, #000 40%, transparent 95%);
+}
+.tlx__palace--l {
+  top: clamp(130px, 13vw, 210px);
+  left: clamp(-120px, -6vw, -40px);
+}
+.tlx__palace--r {
+  top: clamp(260px, 26vw, 420px);
+  right: clamp(-120px, -6vw, -40px);
+  scale: -1 1;
+}
+.tlx__palace--bl {
+  top: 66%;
+  left: clamp(-60px, 2vw, 40px);
+  opacity: 0.14;
+}
+.tlx__lotus-line {
+  position: absolute;
+  width: clamp(80px, 9vw, 140px);
+  height: auto;
+  opacity: 0.18;
+}
+.tlx__lotus-line--l {
+  top: 44%;
+  left: clamp(6px, 3vw, 60px);
+}
+.tlx__lotus-line--r {
+  top: 54%;
+  right: clamp(6px, 3vw, 60px);
+}
+.tlx__lotus-line--m {
+  top: 84%;
+  left: 26%;
+  width: clamp(60px, 6vw, 96px);
+}
+.tlx__corner {
+  position: absolute;
+  top: 0;
+  width: clamp(92px, 13vw, 230px);
+  height: auto;
+  filter: drop-shadow(0 4px 8px rgba(90, 20, 20, 0.2));
+}
+.tlx__corner--l {
+  left: 0;
+}
+.tlx__corner--r {
+  right: 0;
+  scale: -1 1;
+}
+.tlx__leaves {
+  position: absolute;
+  bottom: -18px;
+  width: clamp(90px, 11vw, 190px);
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: tlx-sway 9s ease-in-out infinite;
+}
+.tlx__leaves--l {
+  left: -26px;
+}
+.tlx__leaves--r {
+  right: -26px;
+  animation-delay: -4s;
+}
+.tlx__flowers {
+  position: absolute;
+  bottom: -10px;
+  width: clamp(80px, 9vw, 160px);
+  height: auto;
+}
+.tlx__flowers--l {
+  left: -6px;
+  scale: 1 -1;
+}
+.tlx__flowers--r {
+  right: -6px;
+  scale: -1 -1;
+}
+
+/* ---------- hanging bells ---------- */
+.tlx__bell {
+  --bw: clamp(20px, 2vw, 36px);
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: var(--bw);
+  height: calc(var(--bw) * 2.03 + var(--extra, 0px));
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 0;
+  animation: tlx-swing 7s ease-in-out infinite;
+}
+.tlx__bell::before {
+  content: "";
+  flex: 1 1 auto;
+  width: max(2px, calc(var(--bw) * 0.07));
+  margin: 0 auto -2px;
+  background: repeating-linear-gradient(180deg, #e2bd6a 0 3px, #9c7128 3px 4px, #f3d995 4px 6px);
+  border-radius: 1px;
+}
+.tlx__bell img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 5px rgba(110, 72, 20, 0.22));
+}
+.tlx__bell--l1,
+.tlx__bell--r1 {
+  --extra: clamp(14px, 2.6vw, 44px);
+}
+.tlx__bell--l1 {
+  left: 13.5%;
+}
+.tlx__bell--l2 {
+  left: 17.5%;
+  animation-duration: 8.2s;
+  animation-delay: -3s;
+}
+.tlx__bell--r1 {
+  right: 13.5%;
+  animation-duration: 7.6s;
+  animation-delay: -1.4s;
+}
+.tlx__bell--r2 {
+  right: 17.5%;
+  animation-duration: 6.6s;
+  animation-delay: -4.6s;
+}
+
+/* ---------- drifting petals ---------- */
+.tlx__petals {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tlx-petal {
+  position: absolute;
+  top: var(--top, 0%);
+  width: calc(14px * var(--s, 1));
+  height: calc(10px * var(--s, 1));
+  border-radius: 80% 0 80% 0;
+  background: radial-gradient(circle at 30% 30%, #ffd9df, #ef8fa1 70%, #d96a80);
+  opacity: 0;
+  animation: tlx-fall var(--dur, 18s) linear infinite;
+  animation-delay: var(--d, 0s);
+  will-change: translate, rotate, opacity;
+}
+
+/* ---------- sparkles ---------- */
+.tlx-spark {
+  position: absolute;
+  z-index: 2;
+  width: calc(16px * var(--s, 1));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: linear-gradient(135deg, #fffbe6, #f2c94c 60%, #d79c2a);
+  clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+  opacity: 0;
+  pointer-events: none;
+  animation: tlx-twinkle 3.8s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+/* ---------- content ---------- */
+.tlx__inner {
+  position: relative;
+  z-index: 3;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ---------- heading ---------- */
+.tlx__head {
+  position: relative;
+  margin-bottom: clamp(6px, 1vw, 12px);
+}
+.tlx__crest {
+  display: block;
+  width: clamp(46px, 4.6vw, 70px);
+  height: auto;
+  margin: 0 auto 2px;
+  filter: drop-shadow(0 2px 3px rgba(150, 100, 30, 0.3));
+}
+.tlx__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 20px);
+}
+.tlx__title {
+  margin: 0;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.25rem + 2.6vw, 3.6rem);
+  line-height: 1.15;
+  color: var(--maroon);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 10px rgba(126, 20, 34, 0.12);
+}
+html[data-lang="en"] .tlx__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 1rem + 2.2vw, 2.9rem);
+  letter-spacing: 0.04em;
+}
+.tlx__flourish {
+  flex: none;
+  width: clamp(44px, 6vw, 96px);
+  height: auto;
+}
+.tlx__flourish--r {
+  scale: -1 1;
+}
+
+/* ---------- golden spine ---------- */
+.tlx__list {
+  position: relative;
+  padding-top: 18px;
+}
+.tlx__spine {
+  position: absolute;
+  top: 0;
+  bottom: calc(var(--foot-w) * 0.09);
+  left: 50%;
+  width: 3px;
+  translate: -50% 0;
+  background: rgba(201, 150, 53, 0.22);
+  border-radius: 2px;
+}
+.tlx__spine-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(180deg, #c99635, #f3d98f 30%, #b8862f 55%, #f6e2a8 80%, #c99635);
+  box-shadow: 0 0 8px rgba(240, 200, 110, 0.7);
+  transform-origin: top;
+  border-radius: 2px;
+}
+.tlx__bead {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c0434c, #7e1422 70%);
+  box-shadow: 0 0 0 2px #e2bd6a;
+}
+.tlx__bead--top {
+  top: -4px;
+}
+
+/* ---------- maroon date banner ---------- */
+.tlx-day + .tlx-day {
+  margin-top: clamp(10px, 1.6vw, 22px);
+}
+.tlx-banner {
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  min-height: clamp(58px, 4.8vw, 70px);
+  margin: clamp(18px, 2vw, 26px) auto clamp(18px, 2vw, 26px);
+  padding: 8px clamp(40px, 3.6vw, 54px) 9px;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff3dc;
+}
+/* gold finial where the banner meets the spine */
+.tlx-banner::before,
+.tlx-banner::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #f6e2a8, #c99635);
+  box-shadow: 0 0 0 1.5px #a87a2c;
+}
+.tlx-banner::before {
+  top: -6px;
+}
+.tlx-banner::after {
+  bottom: -6px;
+}
+.tlx-banner .tlx-frame {
+  z-index: -1;
+}
+.tlx-banner .tlx-frame svg {
+  filter: drop-shadow(0 6px 10px rgba(110, 24, 20, 0.28));
+}
+.tlx-banner__n {
+  font-size: clamp(0.9rem, 0.82rem + 0.3vw, 1.08rem);
+  color: #f6dc95;
+}
+.tlx-banner__date {
+  font-size: clamp(0.95rem, 0.86rem + 0.36vw, 1.18rem);
+  white-space: nowrap;
+}
+
+/* ---------- SVG frames (drawn by <BannerFrame> / <CardFrame>) ---------- */
+.tlx-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.tlx-frame svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- events ---------- */
+.tlx-day__events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(18px, 2.4vw, 30px);
+}
+.tlx-ev {
+  position: relative;
+}
+
+/* medallion on the spine */
+.tlx-medal {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: var(--medal);
+  aspect-ratio: 1;
+}
+.tlx-medal::before,
+.tlx-medal::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #c0434c, #7e1422 70%);
+  box-shadow: 0 0 0 1.5px #e2bd6a;
+}
+.tlx-medal::before {
+  top: -14px;
+}
+.tlx-medal::after {
+  bottom: -14px;
+}
+.tlx-medal__svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #8c1c24;
+  filter: drop-shadow(0 4px 8px rgba(150, 100, 30, 0.32));
+}
+.tlx-medal__glow {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 128, 0.7) 0%, rgba(255, 214, 128, 0.25) 45%, transparent 70%);
+  animation: tlx-glow 3.6s ease-in-out infinite;
+}
+.tlx-ev:nth-child(2n) .tlx-medal__glow {
+  animation-delay: -1.8s;
+}
+
+/* royal arch card */
+.tlx-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: clamp(104px, 11vw, 168px) minmax(0, 1fr);
+  grid-template-areas: "art info";
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 22px);
+  width: min(100%, 560px);
+  padding: 30px clamp(30px, 3vw, 40px) 22px;
+  text-align: left;
+}
+.tlx-card .tlx-frame {
+  z-index: -1;
+}
+.tlx-card .tlx-frame svg {
+  filter: drop-shadow(0 10px 18px rgba(120, 80, 30, 0.16)) drop-shadow(0 2px 3px rgba(120, 80, 30, 0.1));
+}
+.tlx-card__art {
+  grid-area: art;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 90px;
+}
+.tlx-card__halo {
+  position: absolute;
+  inset: -8% -6%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 226, 160, 0.65), transparent 68%);
+}
+.tlx-card__img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  max-height: clamp(96px, 9vw, 140px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px rgba(110, 60, 20, 0.22));
+}
+svg.tlx-card__img {
+  aspect-ratio: 1;
+}
+.tlx-card__info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.tlx-card__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px 4px 9px;
+  border-radius: 999px;
+  border: 1px solid #d9b25e;
+  background: linear-gradient(180deg, #9a2230, #6e101c);
+  box-shadow: 0 2px 6px rgba(110, 20, 30, 0.25), inset 0 1px 0 rgba(255, 220, 170, 0.25);
+  font-family: var(--gu-sans);
+  font-weight: 500;
+  font-size: clamp(0.76rem, 0.72rem + 0.18vw, 0.88rem);
+  line-height: 1.3;
+  color: #fff3dc;
+  white-space: nowrap;
+}
+.tlx-card__time svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: #f3d98f;
+}
+.tlx-card__name {
+  margin: 2px 0 0;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: clamp(1.28rem, 0.98rem + 0.95vw, 1.8rem);
+  line-height: 1.2;
+  color: var(--maroon);
+}
+html[data-lang="en"] .tlx-card__name {
+  font-size: clamp(1.15rem, 0.92rem + 0.8vw, 1.55rem);
+}
+.tlx-card__venue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-family: "Hind Vadodara", var(--gu-sans);
+  font-weight: 600;
+  font-size: clamp(0.92rem, 0.86rem + 0.25vw, 1.06rem);
+  line-height: 1.35;
+  color: #4e2e1f;
+}
+html[data-lang="en"] .tlx-card__venue {
+  font-family: var(--gu-sans);
+  font-weight: 500;
+}
+.tlx-card__venue svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--maroon);
+  fill: rgba(126, 20, 34, 0.15);
+}
+.tlx-card__desc {
+  margin: 2px 0 0;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.86rem, 0.82rem + 0.16vw, 0.96rem);
+  line-height: 1.6;
+  color: var(--soft);
+}
+html[data-lang="en"] .tlx-card__desc {
+  font-family: var(--f-serif);
+  font-size: clamp(0.98rem, 0.94rem + 0.18vw, 1.08rem);
+  line-height: 1.45;
+}
+.tlx-card .tlx-spark {
+  --s: 0.6;
+}
+
+/* ---------- foot ---------- */
+.tlx__foot {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(14px, 2vw, 26px);
+}
+.tlx__foot-divider {
+  display: block;
+  width: var(--foot-w);
+  height: auto;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Laptop & desktop: cards alternate either side of the spine
+   ========================================================================== */
+@media (min-width: 900px) {
+  .tlx-ev {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--medal) minmax(0, 1fr);
+    column-gap: var(--gap);
+    align-items: center;
+  }
+  .tlx-medal {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .tlx-ev .tlx-card {
+    grid-row: 1;
+  }
+  /* rituals on the same day interlock, so the opposite sides share height */
+  .tlx-ev + .tlx-ev {
+    margin-top: calc(-1 * clamp(24px, 4vw, 64px));
+  }
+  .tlx-ev--left .tlx-card {
+    grid-column: 1;
+    justify-self: end;
+  }
+  .tlx-ev--right .tlx-card {
+    grid-column: 3;
+    justify-self: start;
+    grid-template-columns: minmax(0, 1fr) clamp(104px, 11vw, 168px);
+    grid-template-areas: "info art";
+  }
+  /* a gold thread links each card to its medallion */
+  .tlx-ev::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    height: 1.5px;
+    width: calc(var(--gap) + 6px);
+    background: linear-gradient(90deg, #e2bd6a, #c99635);
+  }
+  .tlx-ev--left::before {
+    right: calc(50% + var(--medal) / 2 - 3px);
+  }
+  .tlx-ev--right::before {
+    left: calc(50% + var(--medal) / 2 - 3px);
+  }
+}
+
+/* ==========================================================================
+   Tablet & phone: one centred column — banner, medallion, full-width card
+   ========================================================================== */
+@media (max-width: 899px) {
+  .tlx {
+    --medal: clamp(58px, 9vw, 72px);
+  }
+  .tlx-ev {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  .tlx-card {
+    width: min(100%, 640px);
+    grid-template-columns: clamp(96px, 22vw, 170px) minmax(0, 1fr);
+  }
+  .tlx__bell--l1 {
+    left: 15%;
+  }
+  .tlx__bell--l2 {
+    left: 21%;
+  }
+  .tlx__bell--r1 {
+    right: 15%;
+  }
+  .tlx__bell--r2 {
+    right: 21%;
+  }
+  .tlx__palace--bl,
+  .tlx__lotus-line--m {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .tlx {
+    --foot-w: 220px;
+  }
+  .tlx__corner {
+    width: 84px;
+  }
+  .tlx__bell {
+    --bw: 18px;
+  }
+  .tlx__bell--l1,
+  .tlx__bell--r1 {
+    --extra: 10px;
+  }
+  .tlx__bell--l1 {
+    left: 22%;
+  }
+  .tlx__bell--l2 {
+    left: 29%;
+  }
+  .tlx__bell--r1 {
+    right: 22%;
+  }
+  .tlx__bell--r2 {
+    right: 29%;
+  }
+  .tlx__crest {
+    margin-top: 26px;
+  }
+  .tlx__flourish {
+    width: 34px;
+  }
+  .tlx__arch {
+    left: 4%;
+    width: 92%;
+    height: 300px;
+  }
+  .tlx__lotus-line,
+  .tlx__flowers {
+    opacity: 0.12;
+  }
+  .tlx__leaves {
+    width: 76px;
+  }
+  .tlx__flowers {
+    width: 70px;
+  }
+  .tlx-card {
+    gap: 10px;
+    padding: 26px 24px 18px;
+    grid-template-columns: clamp(76px, 25vw, 120px) minmax(0, 1fr);
+  }
+  .tlx-card__art {
+    min-height: 0;
+  }
+  .tlx-card__name {
+    font-size: clamp(1.12rem, 0.9rem + 1.6vw, 1.36rem);
+  }
+  .tlx-card__time {
+    padding: 3px 10px 3px 7px;
+    font-size: 0.74rem;
+  }
+  .tlx-card__venue {
+    font-size: 0.9rem;
+  }
+  .tlx-card__desc {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  html[data-lang="en"] .tlx-card__desc {
+    font-size: 0.95rem;
+  }
+  .tlx-banner {
+    min-height: 54px;
+    padding-inline: 36px;
+  }
+  .tlx-banner__date {
+    font-size: 0.92rem;
+  }
+}
+/* very narrow phones: picture above the text */
+@media (max-width: 340px) {
+  .tlx-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "art" "info";
+    justify-items: center;
+  }
+  .tlx-card__img {
+    max-height: 84px;
+  }
+  .tlx-banner__date {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ==========================================================================
+   Keyframes (individual transform properties, so they compose with the
+   GSAP reveal transforms instead of fighting them)
+   ========================================================================== */
+@keyframes tlx-swing {
+  0%,
+  100% {
+    rotate: 2.6deg;
+  }
+  50% {
+    rotate: -2.6deg;
+  }
+}
+@keyframes tlx-sway {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 1.6deg;
+  }
+}
+@keyframes tlx-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+@keyframes tlx-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+    rotate: 0deg;
+  }
+  45% {
+    opacity: 0.95;
+    scale: 1;
+    rotate: 45deg;
+  }
+  60% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+@keyframes tlx-fall {
+  0% {
+    opacity: 0;
+    translate: 0 -40px;
+    rotate: 0deg;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    translate: var(--dx, 40px) 85vh;
+    rotate: 320deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tlx *,
+  .tlx *::before,
+  .tlx *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tlx-spark,
+  .tlx__petals {
+    display: none !important;
+  }
+}
