@@ -1,0 +1,713 @@
+/* ==========================================================================
+   Countdown — "શુભ ઘડીની પ્રતીક્ષા"
+   A royal temple veranda: carved stambh, cusped cream & gold arches, hanging
+   bells, mango leaves, a faded palace, diyas and the mangal kalash on a
+   marble ledge. Four cusped gold cards in a row; a 2 × 2 grid on phones.
+   ========================================================================== */
+.shubh {
+  --ivory: #fff5e5;
+  --beige: #f5e5cc;
+  --gold: #c99635;
+  --gold-light: #e8c77d;
+  --maroon: #8b1515;
+  --olive: #35451f;
+
+  /* geometry (desktop; tablet & phone override below) */
+  --pw: clamp(56px, 5vw, 104px); /* stambh width */
+  --aw: calc(var(--pw) * 4.182); /* arch shoulder width: its leg = stambh width */
+  --ah: calc(var(--aw) * 0.5696); /* 262 / 460 */
+  --card: clamp(150px, 12.6vw, 250px);
+  --gap: clamp(18px, 2.3vw, 46px);
+  --row-gap: var(--gap);
+  --title: clamp(2.2rem, 3.5vw, 4.6rem);
+  --lotus-w: clamp(260px, 22vw, 460px);
+  --pad-top: clamp(16px, 1.8vw, 36px);
+  --surface: clamp(10px, 1.2vw, 24px); /* marble top face */
+  --frieze: clamp(12px, 1.5vw, 28px); /* carved gold band */
+  --plinth: clamp(26px, 3.4vw, 64px); /* lower panel with niches */
+  --base: calc(var(--surface) + var(--frieze) + var(--plinth));
+  --stand: calc(var(--frieze) + var(--plinth) + var(--surface) * 0.45); /* where things rest */
+  --kw: clamp(54px, 4.6vw, 96px); /* kalash */
+  --fw: clamp(300px, 28vw, 560px); /* flourish behind the kalash */
+  --dw: clamp(50px, 4.6vw, 96px); /* diya */
+  --d-in: clamp(10px, 2.4vw, 48px); /* diya inset from the stambh */
+  --pet: clamp(12px, 1.1vw, 20px);
+  /* bells: x position & chain length as fractions of the arch width */
+  --bw: calc(var(--aw) * 0.13);
+  --b1x: 0.55;
+  --b1l: 0.76;
+  --b2x: 0.69;
+  --b2l: 0.58;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--pad-top);
+  text-align: center;
+  background: var(--ivory);
+}
+.shubh img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Continuous ambience runs only while the section is on screen. */
+.shubh:not(.is-live) *,
+.shubh:not(.is-live) *::before,
+.shubh:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- 0 light, faded palace & cypress ---------- */
+.shubh__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 62% 58% at 50% 44%, #fffbf3 0%, var(--ivory) 52%, var(--beige) 100%);
+}
+.shubh__light {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: min(90vw, 1100px);
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 252, 244, 0.95), rgba(255, 248, 232, 0));
+}
+.shubh__palace {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--base) - 2px);
+  width: min(112%, 1700px);
+  height: auto;
+  translate: -50% 0;
+  opacity: 0.24;
+  filter: saturate(0.5) sepia(0.15) blur(0.8px);
+}
+.shubh__tree {
+  position: absolute;
+  bottom: calc(var(--base) - 2px);
+  width: auto;
+  opacity: 0.55;
+  filter: saturate(0.7) blur(0.5px);
+}
+.shubh__tree--l1,
+.shubh__tree--r1 {
+  height: 52%;
+}
+.shubh__tree--l2,
+.shubh__tree--r2 {
+  height: 36%;
+  opacity: 0.45;
+}
+.shubh__tree--l1 {
+  left: calc(var(--pw) * 0.55);
+}
+.shubh__tree--l2 {
+  left: calc(var(--pw) * 1.9);
+}
+.shubh__tree--r1 {
+  right: calc(var(--pw) * 0.55);
+}
+.shubh__tree--r2 {
+  right: calc(var(--pw) * 1.9);
+}
+.shubh__haze {
+  /* washes the palace & trees into the ivory so the text stays crisp */
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 36% 44% at 50% 50%, rgba(255, 249, 236, 0.85), rgba(255, 249, 236, 0) 100%),
+    linear-gradient(180deg, rgba(255, 245, 229, 0.9) 0%, rgba(255, 245, 229, 0.45) 38%, rgba(255, 245, 229, 0.12) 72%, rgba(255, 245, 229, 0) 100%);
+}
+
+/* ---------- 1 stambh ---------- */
+.shubh__stambh {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--ah) - 4px);
+  bottom: var(--stand);
+  width: var(--pw);
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 6px 10px rgba(120, 85, 30, 0.16));
+}
+.shubh__stambh--l {
+  left: 0;
+}
+.shubh__stambh--r {
+  right: 0;
+}
+.shubh__stambh img {
+  width: 100%;
+  height: auto;
+  flex: none;
+}
+.shubh__stambh .shubh__shaft {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 0;
+  object-fit: fill;
+  /* hide the hairline seams between the stretched layers */
+  margin-block: -1px;
+}
+
+/* ---------- 2 hanging bells ---------- */
+.shubh__bell {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: var(--bw);
+  height: calc(var(--aw) * var(--l));
+  display: flex;
+  flex-direction: column;
+  transform-origin: 50% 0;
+  animation: shubh-swing 7s ease-in-out infinite;
+}
+.shubh__bell::before {
+  /* chain links continuing the bell's own short chain */
+  content: "";
+  flex: 1 1 auto;
+  width: max(2px, calc(var(--bw) * 0.07));
+  margin: 0 auto -2px;
+  background: repeating-linear-gradient(180deg, #e2bd6a 0 3px, #9c7128 3px 4px, #f3d995 4px 6px);
+  border-radius: 1px;
+}
+.shubh__bell img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 5px rgba(110, 72, 20, 0.22));
+}
+.shubh__bell--l1,
+.shubh__bell--r1 {
+  --l: var(--b1l);
+  --x: var(--b1x);
+}
+.shubh__bell--l2,
+.shubh__bell--r2 {
+  --l: var(--b2l);
+  --x: var(--b2x);
+  animation-duration: 8.2s;
+  animation-delay: -3s;
+}
+.shubh__bell--l1,
+.shubh__bell--l2 {
+  left: calc(var(--aw) * var(--x) - var(--bw) / 2);
+}
+.shubh__bell--r1,
+.shubh__bell--r2 {
+  right: calc(var(--aw) * var(--x) - var(--bw) / 2);
+}
+.shubh__bell--r1 {
+  animation-duration: 7.6s;
+  animation-delay: -1.4s;
+}
+.shubh__bell--r2 {
+  animation-duration: 6.6s;
+  animation-delay: -4.6s;
+}
+
+/* ---------- 3 cusped arch shoulders ---------- */
+.shubh__arch {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  width: var(--aw);
+  height: var(--ah);
+  filter: drop-shadow(0 5px 8px rgba(130, 92, 30, 0.18));
+}
+.shubh__arch--l {
+  left: 0;
+}
+.shubh__arch--r {
+  right: 0;
+  scale: -1 1;
+}
+
+/* ---------- 4 mango leaves in the upper corners ---------- */
+.shubh__leaves {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  width: calc(var(--aw) * 0.6);
+  height: calc(var(--aw) * 0.5);
+}
+.shubh__leaves--l {
+  left: 0;
+}
+.shubh__leaves--r {
+  right: 0;
+  scale: -1 1;
+}
+.shubh__leaves img {
+  position: absolute;
+  width: calc(var(--aw) * 0.2);
+  height: auto;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 3px 4px rgba(40, 60, 20, 0.2));
+  animation: shubh-leaf 9s ease-in-out infinite;
+}
+.shubh__leaves img:first-child {
+  left: calc(var(--aw) * -0.04);
+  top: calc(var(--aw) * -0.06);
+  rotate: -64deg;
+}
+.shubh__leaves img:last-child {
+  left: calc(var(--aw) * 0.02);
+  top: calc(var(--aw) * -0.08);
+  width: calc(var(--aw) * 0.17);
+  rotate: -28deg;
+  animation-duration: 11s;
+  animation-delay: -4s;
+}
+
+/* ---------- 5 heading & countdown ---------- */
+.shubh__content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  padding-inline: calc(var(--pw) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.shubh__lotus-wrap {
+  position: relative;
+  width: var(--lotus-w);
+}
+.shubh__lotus {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+.shubh__lotus-glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 34%;
+  aspect-ratio: 1.3;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(240, 200, 110, 0.5), rgba(240, 200, 110, 0));
+  animation: shubh-glow 5s ease-in-out infinite;
+}
+.shubh__title {
+  margin: 0.08em 0 0;
+  font-family: var(--f-gu);
+  font-size: var(--title);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--maroon);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 10px rgba(139, 21, 21, 0.12);
+  text-wrap: balance;
+}
+html[data-lang="en"] .shubh__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: calc(var(--title) * 0.72);
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  padding-block: 0.15em;
+}
+.shubh__rule {
+  width: calc(var(--lotus-w) * 0.72);
+  height: auto;
+  margin-top: calc(var(--title) * 0.12);
+}
+
+.shubh__grid {
+  display: grid;
+  grid-template-columns: repeat(4, var(--card));
+  column-gap: var(--gap);
+  row-gap: var(--row-gap);
+  justify-content: center;
+  margin-top: calc(var(--card) * 0.17);
+}
+.shubh__card {
+  position: relative;
+  width: var(--card);
+  aspect-ratio: 560 / 671;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--card) * 0.1);
+}
+.shubh__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 12px rgba(150, 105, 35, 0.2));
+}
+.shubh__num {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  height: 1.08em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: calc(var(--card) * 0.36);
+  font-weight: 600;
+  line-height: 1.08;
+  color: var(--olive);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.shubh__num > span {
+  grid-area: 1 / 1;
+  display: block;
+}
+.shubh__label {
+  position: relative;
+  margin-top: calc(var(--card) * 0.02);
+  font-family: var(--f-gu);
+  font-size: calc(var(--card) * 0.112);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--maroon);
+}
+html[data-lang="en"] .shubh__label {
+  font-family: var(--f-display);
+  font-size: calc(var(--card) * 0.07);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.shubh__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin: calc(var(--card) * 0.12) 0 0;
+  font-family: var(--f-gu);
+  font-size: clamp(0.95rem, 0.6rem + 0.7vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.5;
+  color: #6e2a17;
+  letter-spacing: 0.02em;
+}
+.shubh__date::before,
+.shubh__date::after {
+  content: "";
+  width: 0.42em;
+  height: 0.42em;
+  rotate: 45deg;
+  background: var(--gold);
+}
+html[data-lang="en"] .shubh__date {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 500;
+}
+.shubh__done {
+  max-width: 26ch;
+  margin: calc(var(--card) * 0.2) 0 0;
+  padding: 0.9em 1.4em;
+  font-family: var(--f-gu);
+  font-size: clamp(1.2rem, 0.9rem + 1.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--maroon);
+  background: rgba(255, 250, 238, 0.88);
+  border: 1px solid var(--gold);
+  outline: 1px solid rgba(201, 150, 53, 0.5);
+  outline-offset: 5px;
+  border-radius: 4px;
+  box-shadow: 0 10px 26px rgba(150, 105, 35, 0.16);
+}
+html[data-lang="en"] .shubh__done {
+  font-family: var(--f-serif);
+  font-weight: 600;
+}
+
+/* ---------- 6 marble ledge, diyas & kalash ---------- */
+.shubh__altar {
+  position: relative;
+  z-index: 6;
+  width: 100%;
+  height: calc(var(--kw) * 1.2 + var(--base));
+  margin-top: calc(var(--card) * 0.06);
+}
+.shubh__ledge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--base);
+  background:
+    /* marble top face */
+    linear-gradient(180deg, #fffdf8 0%, #f7ecd8 60%, #e8d5b1 100%) 0 0 / 100% var(--surface) no-repeat,
+    /* gold lines framing the carved band */
+    linear-gradient(90deg, #b8893a, #f3dfa6 50%, #b8893a) 0 var(--surface) / 100% 1.5px no-repeat,
+    linear-gradient(90deg, #b8893a, #f3dfa6 50%, #b8893a) 0 calc(var(--surface) + var(--frieze)) / 100% 1px no-repeat,
+    /* carved scroll frieze */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 24'%3E%3Cg fill='none' stroke='%23c49a48' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M2 16c6-10 16-10 18-2 1 5-5 7-7 3M34 16c6-10 16-10 18-2 1 5-5 7-7 3'/%3E%3Cpath d='M22 9c3 2 6 2 10 0M54 9c3 2 6 2 10 0'/%3E%3C/g%3E%3Ccircle cx='28' cy='17' r='1.6' fill='%23c49a48'/%3E%3Ccircle cx='60' cy='17' r='1.6' fill='%23c49a48'/%3E%3C/svg%3E")
+      0 calc(var(--surface) + var(--frieze) * 0.12) / auto calc(var(--frieze) * 0.8) repeat-x,
+    linear-gradient(180deg, #f4e6ca, #efdcb9) 0 var(--surface) / 100% var(--frieze) no-repeat,
+    /* lower panel with faint niches */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 64'%3E%3Cg fill='none' stroke='%23d9bd85' stroke-width='1.2'%3E%3Cpath d='M30 64V34c0-14 22-26 50-26s50 12 50 26v30'/%3E%3Cpath d='M38 64V36c0-11 19-21 42-21s42 10 42 21v28' stroke-opacity='.6'/%3E%3C/g%3E%3Cpath d='M0 30l5-5 5 5-5 5zM150 30l5-5 5 5-5 5z' fill='%23d9bd85'/%3E%3C/svg%3E")
+      center calc(var(--surface) + var(--frieze) + var(--plinth) * 0.12) / auto calc(var(--plinth) * 0.88) repeat-x,
+    linear-gradient(180deg, #faf1e1, #f2e3c8) 0 calc(var(--surface) + var(--frieze)) / 100% var(--plinth) no-repeat;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.8);
+}
+.shubh__petal {
+  position: absolute;
+  bottom: calc(var(--frieze) + var(--plinth) + var(--surface) * 0.2);
+  width: var(--pet);
+  height: var(--pet);
+  background: url("/assets/hero/petals.webp") calc(var(--cell) * var(--pet) * -1) 0 / calc(var(--pet) * 12) var(--pet) no-repeat;
+  opacity: 0.92;
+}
+
+.shubh__diya {
+  position: absolute;
+  bottom: var(--stand);
+  width: var(--dw);
+  aspect-ratio: 240 / 349;
+}
+.shubh__diya--l {
+  left: calc(var(--pw) + var(--d-in));
+}
+.shubh__diya--r {
+  right: calc(var(--pw) + var(--d-in));
+}
+.shubh__diya-img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgba(110, 70, 15, 0.25));
+}
+.shubh__flame {
+  position: absolute;
+  z-index: 1;
+  height: auto;
+  transform-origin: 50% 96%;
+  filter: drop-shadow(0 0 4px rgba(255, 190, 70, 0.7));
+  animation: shubh-flicker 2.3s ease-in-out infinite;
+}
+/* positions measured by scripts/build-countdown-assets.mjs */
+.shubh__flame--l {
+  left: 3.28%;
+  top: 17.06%;
+  width: 13.25%;
+  animation-duration: 2.7s;
+  animation-delay: -0.6s;
+}
+.shubh__flame--c {
+  left: 41.08%;
+  top: -0.99%;
+  width: 18.5%;
+}
+.shubh__flame--r {
+  left: 83.33%;
+  top: 17.06%;
+  width: 13.52%;
+  animation-duration: 2.5s;
+  animation-delay: -1.3s;
+}
+.shubh__diya--r .shubh__flame {
+  animation-delay: -1.7s;
+}
+.shubh__diya-glow {
+  position: absolute;
+  left: 50%;
+  top: 8%;
+  width: 230%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 100, 0.42), rgba(255, 215, 130, 0.14) 45%, rgba(255, 230, 170, 0));
+  animation: shubh-glow 3.4s ease-in-out infinite;
+}
+
+.shubh__kalash-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--stand);
+  width: var(--fw);
+  translate: -50% 0;
+  display: flex;
+  justify-content: center;
+}
+.shubh__flourish {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--kw) * 0.42);
+  width: 100%;
+  height: auto;
+}
+.shubh__kalash {
+  position: relative;
+  width: var(--kw);
+}
+.shubh__kalash img {
+  position: relative;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgba(110, 70, 15, 0.28));
+}
+.shubh__kalash-glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1.4;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 120, 0.4), rgba(255, 224, 150, 0));
+  animation: shubh-glow 5.5s ease-in-out infinite;
+}
+
+/* ---------- 7 falling petals, only beside the text ---------- */
+.shubh__particles {
+  z-index: 7;
+  -webkit-mask: linear-gradient(90deg, #000 0%, #000 14%, transparent 27%, transparent 73%, #000 86%, #000 100%);
+  mask: linear-gradient(90deg, #000 0%, #000 14%, transparent 27%, transparent 73%, #000 86%, #000 100%);
+}
+
+/* ---------- keyframes (individual transform properties, so they compose
+   with the GSAP entrance transforms instead of fighting them) ---------- */
+@keyframes shubh-swing {
+  0%,
+  100% {
+    rotate: 2.4deg;
+  }
+  50% {
+    rotate: -2.4deg;
+  }
+}
+@keyframes shubh-leaf {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.02 0.985;
+  }
+}
+@keyframes shubh-flicker {
+  0%,
+  100% {
+    scale: 1 1;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  20% {
+    scale: 0.95 1.06;
+    rotate: -1.6deg;
+  }
+  42% {
+    scale: 1.03 0.96;
+    rotate: 1.1deg;
+    opacity: 0.93;
+  }
+  66% {
+    scale: 0.97 1.04;
+    rotate: -0.8deg;
+  }
+  84% {
+    scale: 1.01 0.99;
+    rotate: 1.4deg;
+    opacity: 0.97;
+  }
+}
+@keyframes shubh-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    scale: 0.95;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+
+/* ---------- tablet: four cards while they fit ---------- */
+@media (max-width: 1100px) {
+  .shubh {
+    --pw: clamp(44px, 6vw, 66px);
+    --card: clamp(118px, 16.5vw, 182px);
+    --gap: clamp(12px, 2vw, 22px);
+    --title: clamp(2rem, 5vw, 3.2rem);
+    --lotus-w: clamp(220px, 30vw, 320px);
+    --pad-top: clamp(18px, 3vw, 32px);
+    --kw: clamp(52px, 7vw, 76px);
+    --fw: clamp(280px, 42vw, 440px);
+    --dw: clamp(48px, 6.6vw, 72px);
+    --d-in: clamp(8px, 2vw, 22px);
+    --pet: 14px;
+  }
+}
+
+/* ---------- phones: 2 × 2 grid, taller composition ---------- */
+@media (max-width: 640px) {
+  .shubh {
+    --pw: 8.4vw;
+    --card: min(32vw, 200px);
+    --gap: 6vw;
+    --row-gap: 5vw;
+    --title: clamp(1.45rem, 8.2vw, 2.6rem);
+    --lotus-w: min(54vw, 300px);
+    --pad-top: 9vw;
+    --surface: 2.8vw;
+    --frieze: 3.6vw;
+    --plinth: 9vw;
+    --kw: 15vw;
+    --fw: 68vw;
+    --dw: 12.5vw;
+    --d-in: 2.5vw;
+    --pet: 3.4vw;
+    --bw: calc(var(--aw) * 0.14);
+    --b1x: 0.36;
+    --b1l: 1.02;
+    --b2x: 0.48;
+    --b2l: 0.8;
+  }
+  .shubh__grid {
+    grid-template-columns: repeat(2, var(--card));
+    margin-top: 7vw;
+  }
+  .shubh__content {
+    padding-inline: calc(var(--pw) + 8px);
+  }
+  .shubh__date {
+    margin-top: 6vw;
+    font-size: clamp(0.85rem, 3.9vw, 1.1rem);
+  }
+  .shubh__altar {
+    margin-top: 2vw;
+  }
+  .shubh__tree--l1,
+  .shubh__tree--r1 {
+    height: 34%;
+  }
+  .shubh__tree--l2,
+  .shubh__tree--r2 {
+    height: 24%;
+  }
+  .shubh__palace {
+    width: 170%;
+    bottom: calc(var(--base) + 18vw);
+  }
+  .shubh__particles {
+    -webkit-mask: linear-gradient(90deg, #000 0%, #000 10%, transparent 18%, transparent 82%, #000 90%, #000 100%);
+    mask: linear-gradient(90deg, #000 0%, #000 10%, transparent 18%, transparent 82%, #000 90%, #000 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shubh *,
+  .shubh *::before,
+  .shubh *::after {
+    animation: none !important;
+  }
+}

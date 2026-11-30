@@ -24,6 +24,55 @@ function Diya({ side }) {
   );
 }
 
+/*
+ * The golden Mughal arch: a fine double gold line, drawn as vector so it stays
+ * crisp at every size. Units: the arch is 1000 wide, its peak at y 0; the
+ * crown ends at y 400 where the straight legs (a second, stretchable SVG) take
+ * over. Strokes are non-scaling, so their width is set in CSS pixels.
+ */
+const ARCH_PATH =
+  "M0 402V372C0 292 86 206 206 190C214 189 219 185 220 178C296 160 404 104 458 52C478 32 492 16 500 0" +
+  "C508 16 522 32 542 52C596 104 704 160 780 178C781 185 786 189 794 190C914 206 1000 292 1000 372V402";
+const INNER = "translate(500 16) scale(0.968 1) translate(-500 0)";
+
+function ArchLines() {
+  return (
+    <>
+      <svg className="arch__crown" viewBox="-20 -20 1040 422" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="divine-gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+            <stop offset="0" stopColor="#b98a32" />
+            <stop offset=".24" stopColor="#f4d98d" />
+            <stop offset=".5" stopColor="#d1a13f" />
+            <stop offset=".76" stopColor="#f4d98d" />
+            <stop offset="1" stopColor="#b98a32" />
+          </linearGradient>
+          <path id="divine-arch" d={ARCH_PATH} />
+        </defs>
+        <path className="arch__fill" d={`${ARCH_PATH}Z`} />
+        <use className="arch__glow" href="#divine-arch" />
+        <use className="arch__line" href="#divine-arch" />
+        <use className="arch__hi" href="#divine-arch" />
+        <use className="arch__inner" href="#divine-arch" transform={INNER} />
+      </svg>
+      <svg className="arch__legs" viewBox="-20 0 1040 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="divine-gold-v" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100">
+            <stop offset="0" stopColor="#d1a13f" />
+            <stop offset=".45" stopColor="#f2d488" />
+            <stop offset="1" stopColor="#c0903a" />
+          </linearGradient>
+        </defs>
+        <rect className="arch__fill" x="0" y="0" width="1000" height="100" />
+        <path className="arch__glow" d="M0 0V100M1000 0V100" />
+        <path className="arch__line arch__line--v" d="M0 0V100M1000 0V100" />
+        <path className="arch__hi" d="M0 0V100M1000 0V100" />
+        <path className="arch__inner arch__inner--v" d="M16 0V100M984 0V100" />
+      </svg>
+    </>
+  );
+}
+
 /**
  * Divine Blessings — a royal temple sanctum straight after the hero.
  *
@@ -48,8 +97,9 @@ export default function Blessings() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
       // 0.0 – 0.8  temple & toran
-      tl.fromTo(q(".divine__temple"), { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: 1.4, ease: "power2.out" }, 0)
-        .fromTo(q(".divine__pillar"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2 }, 0.1)
+      // from(): the faint backdrop settles on its CSS opacity, not on 1
+      tl.from(q(".divine__temple"), { opacity: 0, scale: 1.06, duration: 1.4, ease: "power2.out" }, 0)
+        .from(q(".divine__pillar"), { opacity: 0, y: 30, duration: 1.2 }, 0.1)
         .fromTo(q(".toran"), { yPercent: -110 }, { yPercent: 0, duration: 0.9 }, 0)
         .fromTo(q(".divine__vine"), { yPercent: -40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.1 }, 0.2)
         // 0.5 – 1.2  bells & arch with a golden sweep
@@ -69,7 +119,7 @@ export default function Blessings() {
         .fromTo(q(".divine__kuldevi"), { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.8, ease: "back.out(1.6)" }, 2.55)
         // 2.0 – 3.2  kalash, lotus beds, diyas & flames
         .fromTo(q(".altar__kalash"), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1 }, 2.0)
-        .fromTo(q(".altar__bed"), { y: 16, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: 0.12 }, 2.2)
+        .fromTo(q(".altar__bloom"), { y: 16, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: 0.1 }, 2.2)
         .fromTo(q(".altar__diya-img"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, 2.3)
         .fromTo(q(".altar__flame, .altar__light"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2)", stagger: 0.06 }, 2.85);
 
@@ -96,6 +146,7 @@ export default function Blessings() {
         <Art className="divine__pillar divine__pillar--l" src={`${B}temple-pillar-sm.webp`} srcSet={`${B}temple-pillar-sm.webp 203w, ${B}temple-pillar.webp 327w`} sizes="14vw" w="203" h="560" />
         <Art className="divine__pillar divine__pillar--r" src={`${B}temple-pillar-sm.webp`} srcSet={`${B}temple-pillar-sm.webp 203w, ${B}temple-pillar.webp 327w`} sizes="14vw" w="203" h="560" />
         <span className="divine__haze" />
+        <span className="divine__floor" />
       </div>
 
       {/* ---------- 4 banana leaves & flowers ---------- */}
@@ -115,6 +166,7 @@ export default function Blessings() {
         </div>
         {["l", "r"].map((s) => (
           <div key={s} className={`divine__bell divine__bell--${s}`}>
+            <span className="divine__chain" />
             <Art src={`${B}bell-sm.webp`} srcSet={`${B}bell-sm.webp 148w, ${B}bell.webp 257w`} sizes="8vw" w="148" h="300" />
           </div>
         ))}
@@ -124,16 +176,13 @@ export default function Blessings() {
       <div className="divine__stage">
         <div className="arch">
           <div className="arch__frame" aria-hidden="true">
-            <span className="arch__panel" />
-            <Art className="arch__crown" src={`${B}arch-crown-sm.webp`} srcSet={`${B}arch-crown-sm.webp 640w, ${B}arch-crown.webp 1100w`} sizes="(max-width: 700px) 94vw, 760px" w="640" h="366" lazy={false} />
-            <span className="arch__shaft" />
+            <ArchLines />
             <span className="arch__shine" />
           </div>
 
           <div className="arch__content">
             <div className="om" aria-hidden="true">
               <span className="om__aura" />
-              <span className="om__rays" />
               <Art className="om__medallion" src={`${B}om-sm.webp`} srcSet={`${B}om-sm.webp 300w, ${B}om.webp 520w`} sizes="180px" w="300" h="288" lazy={false} />
               <Art className="om__lotus" src={`${B}lotus.webp`} w="192" h="123" lazy={false} />
             </div>
@@ -158,10 +207,12 @@ export default function Blessings() {
           </div>
 
           <div className="altar" aria-hidden="true">
-            <span className="altar__floor" />
+            <span className="altar__shadow" />
             <Diya side="l" />
-            <Art className="altar__bed altar__bed--l" src={`${B}bed-l.webp`} w="401" h="199" />
-            <Art className="altar__bed altar__bed--r" src={`${B}bed-r.webp`} w="400" h="197" />
+            <Art className="altar__bloom altar__lotus altar__lotus--l" src={`${B}lotus-floor.webp`} w="392" h="182" />
+            <Art className="altar__bloom altar__lotus altar__lotus--r" src={`${B}lotus-floor.webp`} w="392" h="182" />
+            <Art className="altar__bloom altar__jasmine altar__jasmine--l" src={`${B}jasmine-l.webp`} w="117" h="81" />
+            <Art className="altar__bloom altar__jasmine altar__jasmine--r" src={`${B}jasmine-r.webp`} w="121" h="63" />
             <div className="altar__kalash">
               <span className="altar__kalash-glow" />
               <Art src={`${B}kalash.webp`} w="266" h="340" />

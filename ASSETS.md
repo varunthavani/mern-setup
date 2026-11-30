@@ -42,7 +42,9 @@ To rebuild them, run `npm run assets:blessings` (optionally `-- <folder>`). The 
 * builds a symmetric lotus bloom for beneath the Om by mirroring the unobstructed half of a lotus
 * cuts a seamless toran repeat tile (marigold centre to marigold centre) plus its two tasselled ends
 
-The section also reuses the hero’s palace (as the faded temple backdrop), scroll divider and petal sprites. The bottom border, cartouche fleurons and Om rays are inline CSS/SVG.
+* cuts the reference altar layout's pieces from the flower beds: a symmetric floor lotus on two leaves (`lotus-floor`, mirrored from the clean outer half of the left bloom) and the two jasmine clusters that hug the kalash (`jasmine-l`, `jasmine-r`), sharing the leaves along a feathered line
+
+The section also reuses the hero’s palace (as the faded temple backdrop), scroll divider and petal sprites. The slim double‑line golden arch, the bottom border, the dividers, the cartouche fleurons and the bell chains are inline CSS/SVG. `arch-crown`, `arch-shaft` and `bed-l/r` are still produced but no longer used by the redesigned section.
 
 Licence: supplied for this invitation by the couple.
 
@@ -69,6 +71,20 @@ The "ઘસીને જુઓ" section in `public/assets/reveal/` is built from
 To rebuild them, run `npm run assets:reveal` (optionally `-- <folder>`). The script tints the faint edge fringe towards ivory, trims each image and encodes alpha WebP (the elephant at full size and `-sm`).
 
 The section reuses the family kankotri's pillars, navy curtains, hanging diya, rose cluster, lotus diya, arch and palace, and the paper texture. The heart's green suede cover and gold filigree are painted on a canvas at runtime; the double gold border, the chain links above the hanging diyas, the hand icon and the divider are inline SVG.
+
+Licence: supplied for this invitation by the couple.
+
+## Countdown artwork, supplied masters optimised by `scripts/build-countdown-assets.mjs`
+
+The "શુભ ઘડીની પ્રતીક્ષા" countdown in `public/assets/countdown/` is built from four transparent PNG masters supplied for that redesign: a carved cream and gold stambh, a three‑wick brass samai, a cusped golden card frame and a golden scroll divider. The masters live in `assets-src/countdown/` (git‑ignored), next to the laptop and mobile reference pictures.
+
+To rebuild them, run `npm run assets:countdown` (optionally `-- <folder>`). The script:
+
+* tints the faint edge fringe towards ivory, trims each image and encodes alpha WebP (full size and `-sm` where the layout needs it)
+* splits the stambh into a carved head, a stretchable plain fluted shaft and a base, so the pillar fits any section height without distortion
+* cuts the samai's three flames into separate layers so each can flicker, and prints their positions for `countdown.css`
+
+The section also reuses the Divine Blessing bell, kalash and mango leaves, the family kankotri's palace, and the hero's cypress trees and petal sprite. The cusped arch shoulders, lotus ornament, rule divider and the marble ledge's frieze and niches are inline SVG/CSS.
 
 Licence: supplied for this invitation by the couple.
 

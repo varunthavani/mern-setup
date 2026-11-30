@@ -168,7 +168,7 @@ const weddingConfig = {
     ],
     meaning: {
       en: "May Lord Vishnu, whose banner bears Garuda and whose eyes are like the lotus, bless this sacred union with every auspiciousness.",
-      gu: "ગરુડધ્વજ, કમળનયન ભગવાન વિષ્ણુ આ પવિત્ર બંધનને સર્વ મંગલ આશીર્વાદ આપે.",
+      gu: "ગરુડધ્વજ, કમલનયન ભગવાન વિષ્ણુ આ પવિત્ર બંધનને સર્વ મંગલ આશીર્વાદ આપે.",
     },
     kuldevi: {
       en: "With the blessings of our Kuldevi and Kuldevta",
@@ -257,8 +257,8 @@ const weddingConfig = {
    * --------------------------------------------------------------------- */
   countdown: {
     celebrationMessage: {
-      en: "We are married! Thank you for your love and blessings.",
-      gu: "અમે લગ્નબંધનમાં બંધાઈ ગયાં! આપના પ્રેમ અને આશીર્વાદ માટે આભાર.",
+      en: "The auspicious moment of our wedding has arrived.",
+      gu: "શુભ લગ્નની મંગલમય ઘડી આવી પહોંચી છે.",
     },
   },
 

@@ -207,6 +207,94 @@ async function tight(buf, rect) {
     altar["bed-l"] = await tight(cut(data, W, rect, inBed), rect);
     const rectR = { left: KX, top: 1012, width: 1070 - KX, height: 1275 - 1012 };
     altar["bed-r"] = await tight(cut(data, W, rectR, inBed), rectR);
+
+    // The same beds split again for the reference layout, where each lotus
+    // stands on its own leaves beside a diya and only the jasmine hugs the
+    // kalash. Pink is always lotus; the opaque blooms inside an ellipse beside
+    // the kalash are jasmine; the leaves are shared along a feathered line, so
+    // neither piece shows a hard cut. Loose petals and the faint floor
+    // shadow belong to neither.
+    const JZ = { l: [452, 1186], r: [760, 1186] };
+    const SPLIT = { l: 432, r: 780 }; // leaf split line; jasmine lies kalash-side of it
+    const FEATHER = 14;
+    const side = (x) => (x < KX ? "l" : "r");
+    const inJZ = (x, y) => {
+      const [cx, cy] = JZ[side(x)];
+      return ((x - cx) / 82) ** 2 + ((y - cy) / 52) ** 2 <= 1;
+    };
+    const stray = (x, y) => y > 1202 && x > 405 && x < 835;
+    // 0 → fully lotus side, 1 → fully jasmine side
+    const towardKalash = (x) => {
+      const s = side(x);
+      const d = s === "l" ? x - SPLIT.l : SPLIT.r - x;
+      return Math.min(1, Math.max(0, 0.5 + d / (2 * FEATHER)));
+    };
+    // pink and its darker rose shading (yellow stamens have far less blue)
+    const isRosy = (r, g, b) => isPink(r, g, b) || (r > 100 && r - g > 40 && r >= b && b >= g - 25);
+    const share = (forJasmine) => (x, y, r, g, b, a) => {
+      if (!inBed(x, y, r, g, b) || stray(x, y)) return 0;
+      if (isRosy(r, g, b)) return forJasmine ? 0 : 1;
+      if (forJasmine && !isGreen(r, g, b) && Math.max(r, g, b) < 175) return 0; // kalash & floor shadow
+      if (y > 1180 && a < 150 && !isGreen(r, g, b)) return 0; // floor shadow
+      if (!isGreen(r, g, b) && inJZ(x, y)) return forJasmine ? 1 : 0; // blooms & their shading
+      if (isGreen(r, g, b)) {
+        const t = towardKalash(x);
+        return forJasmine ? (inJZ(x, y) || t > 0 ? t : 0) : 1 - t;
+      }
+      return forJasmine ? 0 : 1; // stamens, petal shading outside the jasmine
+    };
+    const cutWeighted = (rc, weight) => {
+      const out = Buffer.alloc(rc.width * rc.height * 4);
+      for (let y = 0; y < rc.height; y++)
+        for (let x = 0; x < rc.width; x++) {
+          const X = x + rc.left;
+          const Y = y + rc.top;
+          const i = (Y * W + X) * 4;
+          const a = data[i + 3];
+          if (!a) continue;
+          const k = weight(X, Y, data[i], data[i + 1], data[i + 2], a);
+          if (k <= 0) continue;
+          const o = (y * rc.width + x) * 4;
+          data.copy(out, o, i, i + 3);
+          out[o + 3] = Math.round(a * k);
+        }
+      return out;
+    };
+    // Floor lotus: the jasmine hid the kalash-side of each bloom, so the clean
+    // outer half of the left lotus (petals and leaf) is mirrored about its
+    // stamen centre into one symmetric bloom on two leaves.
+    {
+      let sx = 0, n = 0;
+      for (let y = 1040; y < 1110; y++)
+        for (let x = 330; x < 460; x++) {
+          const i = (y * W + x) * 4;
+          if (data[i + 3] > 200 && data[i] > 220 && data[i + 1] > 150 && data[i + 2] < 90) {
+            sx += x;
+            n++;
+          }
+        }
+      const cx = Math.round(sx / n);
+      const half = { left: 165, top: 1012, width: cx - 165, height: 1240 - 1012 };
+      const lotusOnly = share(false);
+      // drops the jasmine's white, a loose orange petal streak and the floor line
+      const keep = (x, y, r, g, b, a) => {
+        if (isWhite(r, g, b) || (y < 1084 && x < cx - 64) || (a < 160 && !isRosy(r, g, b) && !isGreen(r, g, b))) return 0;
+        return lotusOnly(x, y, r, g, b, a);
+      };
+      const left = cutWeighted(half, keep);
+      const L = half.width;
+      const FW = 2 * L;
+      const full = Buffer.alloc(FW * half.height * 4);
+      for (let y = 0; y < half.height; y++)
+        for (let x = 0; x < L; x++) {
+          const from = (y * L + x) * 4;
+          left.copy(full, (y * FW + x) * 4, from, from + 4);
+          left.copy(full, (y * FW + (FW - 1 - x)) * 4, from, from + 4);
+        }
+      altar["lotus-floor"] = await tight(full, { left: half.left, top: half.top, width: FW, height: half.height });
+    }
+    altar["jasmine-l"] = await tight(cutWeighted(rect, share(true)), rect);
+    altar["jasmine-r"] = await tight(cutWeighted(rectR, share(true)), rectR);
   }
   // A single symmetric lotus bloom for beneath the Om: the right bed's lotus is
   // partly hidden by the kalash, so its clear right half is mirrored about the

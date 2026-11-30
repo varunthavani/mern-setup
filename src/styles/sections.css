@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Garden scene (shared by Countdown & Closing). The hero lives in hero.css
+   Garden scene (used by Closing). The hero lives in hero.css
    ========================================================================== */
 .garden {
   position: absolute;
@@ -48,94 +48,6 @@
   60% {
     transform: scale(0.98);
   }
-}
-
-/* ==========================================================================
-   Countdown
-   ========================================================================== */
-.countdown {
-  min-height: 92svh;
-  display: grid;
-  align-content: center;
-}
-.countdown__garden .garden__sky {
-  object-position: 50% 80%;
-}
-.countdown__veil {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(255, 248, 234, 0.92) 0%, rgba(255, 248, 234, 0.55) 45%, rgba(255, 248, 234, 0.1) 100%);
-}
-.countdown__inner {
-  position: relative;
-  z-index: 3;
-  padding-bottom: clamp(120px, 22vw, 220px);
-}
-.countdown__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 2.5vw, 22px);
-  max-width: 620px;
-  margin: 0 auto;
-}
-.cd-unit {
-  position: relative;
-  aspect-ratio: 5 / 6;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  padding-top: 12%;
-}
-.cd-unit__frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 12px 18px rgba(65, 76, 55, 0.25));
-}
-.cd-unit__value {
-  position: relative;
-  display: grid;
-  overflow: hidden;
-  height: 1.15em;
-  font-family: var(--f-display);
-  font-size: clamp(1.7rem, 1.2rem + 3vw, 3.2rem);
-  font-weight: 600;
-  line-height: 1.15;
-  color: var(--c-heritage);
-}
-.cd-unit__value > span {
-  grid-area: 1 / 1;
-  display: block;
-}
-.cd-unit__label {
-  position: relative;
-  font-family: var(--f-display);
-  font-size: clamp(0.58rem, 0.52rem + 0.35vw, 0.8rem);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--c-gold);
-}
-html[data-lang="gu"] .cd-unit__label {
-  font-family: var(--f-gu);
-  letter-spacing: 0;
-  text-transform: none;
-  font-size: 0.85rem;
-}
-.countdown__date {
-  margin-top: 22px;
-  font-style: italic;
-  color: var(--c-brown);
-  font-size: 1.1em;
-}
-.countdown__done {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--f-script);
-  font-size: clamp(1.8rem, 1.5rem + 1.5vw, 2.6rem);
-  color: var(--c-maroon);
 }
 
 /* ==========================================================================
