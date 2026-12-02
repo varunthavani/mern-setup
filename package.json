@@ -20,7 +20,8 @@
     "assets:family": "node scripts/build-family-assets.mjs",
     "assets:reveal": "node scripts/build-reveal-assets.mjs",
     "assets:countdown": "node scripts/build-countdown-assets.mjs",
-    "assets:rituals": "node scripts/build-ritual-assets.mjs"
+    "assets:rituals": "node scripts/build-ritual-assets.mjs",
+    "assets:gallery": "node scripts/build-gallery-assets.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",

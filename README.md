@@ -77,7 +77,7 @@ Every text field accepts a plain string or `{ en: "…", gu: "…" }`. Interface
 ### Photos
 Put images in `public/assets/…` and reference them as `/assets/…`. Use WebP, about 1600 px on the long side.
 * Couple photo: `couple.couplePhoto`. Until you set one, an illustrated bride and groom is shown.
-* Gallery: replace the `placeholder-*.svg` entries and keep `width` / `height` accurate.
+* Gallery ("યાદગાર પળો"): exactly six photos in `gallery.images`. Replace each `src` with your own photo (WebP, ~1400px long side), keep `width` / `height` accurate, and set `focus` to choose what stays in view in each frame. The comment above `gallery` shows which slot each entry fills on laptop and phone.
 * Story: `story.milestones[].photo`.
 
 ### After changing names or initials

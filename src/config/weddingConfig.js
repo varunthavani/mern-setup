@@ -663,23 +663,29 @@ const weddingConfig = {
   },
 
   /* ------------------------------------------------------------------------
-   * Gallery — replace the placeholders with your photos (WebP recommended,
-   * ~1600px on the long side). width/height keep the layout stable.
+   * Gallery — "યાદગાર પળો": exactly six photographs (extra entries are
+   * ignored). Replace src with your own photos (WebP, ~1400px on the long
+   * side); width/height are the file's pixel size and keep the page from
+   * jumping while photos load. Each photo fills a fixed slot; `focus`
+   * (CSS object-position, default "50% 50%") picks the part that stays in
+   * view when the slot's shape differs from the photo's.
+   *
+   *   Slot   Laptop / desktop (3 columns)      Mobile & tablet (2 × 3)
+   *   1      left column, top                  row 1, left
+   *   2      right column, top                 row 1, right
+   *   3      left column, bottom               row 2, left
+   *   4      right column, bottom              row 2, right
+   *   5      centre column, tall top           row 3, left
+   *   6      centre column, short bottom       row 3, right
    * --------------------------------------------------------------------- */
   gallery: {
-    categories: [
-      { id: "couple", label: { en: "Couple", gu: "યુગલ" } },
-      { id: "prewedding", label: { en: "Pre-wedding", gu: "પ્રી-વેડિંગ" } },
-      { id: "engagement", label: { en: "Engagement", gu: "સગાઈ" } },
-      { id: "family", label: { en: "Family", gu: "પરિવાર" } },
-    ],
     images: [
-      { src: "/assets/gallery/placeholder-1.svg", category: "couple", width: 800, height: 1000, alt: { en: "Couple photo placeholder 1", gu: "યુગલ ફોટો 1 (નમૂનો)" } },
-      { src: "/assets/gallery/placeholder-2.svg", category: "prewedding", width: 800, height: 600, alt: { en: "Pre-wedding photo placeholder 2", gu: "પ્રી-વેડિંગ ફોટો 2 (નમૂનો)" } },
-      { src: "/assets/gallery/placeholder-3.svg", category: "engagement", width: 800, height: 1100, alt: { en: "Engagement photo placeholder 3", gu: "સગાઈ ફોટો 3 (નમૂનો)" } },
-      { src: "/assets/gallery/placeholder-4.svg", category: "couple", width: 800, height: 800, alt: { en: "Couple photo placeholder 4", gu: "યુગલ ફોટો 4 (નમૂનો)" } },
-      { src: "/assets/gallery/placeholder-5.svg", category: "family", width: 800, height: 600, alt: { en: "Family photo placeholder 5", gu: "પરિવાર ફોટો 5 (નમૂનો)" } },
-      { src: "/assets/gallery/placeholder-6.svg", category: "prewedding", width: 800, height: 1000, alt: { en: "Pre-wedding photo placeholder 6", gu: "પ્રી-વેડિંગ ફોટો 6 (નમૂનો)" } },
+      { src: "/assets/gallery/hastmelap.webp", width: 796, height: 524, alt: { en: "Hands joined in hastmelap, adorned with mehndi", gu: "મહેંદી રંગ્યા હાથનો હસ્તમેળાપ" } },
+      { src: "/assets/gallery/bells.webp", width: 796, height: 524, alt: { en: "Golden temple bells", gu: "સોનેરી મંદિરના ઘંટ" } },
+      { src: "/assets/gallery/diyas.webp", width: 796, height: 464, alt: { en: "Diyas floating among rose petals in a brass urli", gu: "ગુલાબની પાંખડીઓ વચ્ચે પ્રગટેલા દીવા" } },
+      { src: "/assets/gallery/peacock.webp", width: 796, height: 464, alt: { en: "Peacock feather on an embroidered safa", gu: "ભરતકામવાળા સાફા પર મોરપીંછ" } },
+      { src: "/assets/gallery/couple.webp", width: 734, height: 622, focus: "50% 22%", alt: { en: "The bride and groom", gu: "વર અને કન્યા" } },
+      { src: "/assets/gallery/mandap.webp", width: 796, height: 524, focus: "50% 58%", alt: { en: "The wedding mandap decked with flowers", gu: "ફૂલોથી શણગારેલો લગ્નમંડપ" } },
     ],
   },
 

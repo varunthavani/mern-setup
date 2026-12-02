@@ -11,7 +11,7 @@ Every visual and audio asset in this project is **original work generated from c
 | `public/assets/backgrounds/garden-*.webp`, `venue-night.webp` | Royal palace, sky, cypress garden, fountain | `gardenSky()`, `gardenMid()` |
 | `public/assets/backgrounds/paper.webp` | Tileable ivory paper texture | `paper()` |
 | `public/assets/decorations/floral-*.webp` | Rose, blossom and leaf clusters | `floralCorner()`, `floralBorder()` |
-| `public/assets/gallery/placeholder-*.svg` | Labelled photo placeholders, to be replaced | `build-assets.mjs` |
+| `public/assets/gallery/placeholder-story-*.svg` | Labelled love-story photo placeholders, to be replaced | `build-assets.mjs` |
 | `public/og-image.jpg`, `favicon.svg`, `apple-touch-icon.png` | Share preview and icons (names drawn from the fonts below) | `build-assets.mjs` |
 
 Inline SVG illustrations (17 ceremony scenes, used by the timeline and as a fallback in the rituals section, diyas, bells, kalash, toran, Om halo, mandap, couple, ornaments) are original React components in `src/components/art/` and `src/components/Ornaments.jsx`.
@@ -99,6 +99,16 @@ The eight ritual illustrations of "લગ્નની વિધિઓ" in `publi
 The cut‑outs are only as sharp as the reference (about 130 to 190 px tall at source). To replace one with an HD master, put a transparent PNG with the same name (`ganesh.png`, `mandap.png`, `havan.png`, `pithi.png`, `vana.png`, `garba.png`, `hastmelap.png`, `fera.png`, `ganesh-lg.png`) in `assets-src/rituals/` and run `npm run assets:rituals`.
 
 The section reuses the Divine Blessing bell and banana leaves, the family kankotri's palace, the couple section's floral corner and the hero's lotus divider. The cusped arch frames are drawn as SVG at their exact pixel size. The maroon title pills, gold sprigs, lotus marks, mandalas, rule dividers and sparkles are inline SVG/CSS.
+
+Licence: the reference pictures were supplied for this invitation by the couple.
+
+## Memorable Moments gallery, photos cut from the supplied reference by `scripts/build-gallery-assets.mjs`
+
+The six photographs of "યાદગાર પળો" in `public/assets/gallery/` (`hastmelap`, `bells`, `diyas`, `peacock`, `couple`, `mandap`) are stand‑ins until the couple's own photos arrive. No separate photographs were supplied, only the laptop and mobile reference pictures, which live in `assets-src/gallery/` (git‑ignored). The script cuts each photo out just inside its gold frame, from whichever reference holds the larger copy, upscales it 2× (Lanczos and a light sharpen) and encodes WebP (about 40 to 80 KB each).
+
+To swap in real photos, either point `gallery.images` in `src/config/weddingConfig.js` at your own WebP files, or put a JPG/PNG named after the slot (e.g. `couple.jpg`) in `assets-src/gallery/` and run `npm run assets:gallery`.
+
+The section reuses the hero's hanging lanterns, the family kankotri's palace, lotus diya bowl and flame, the Divine Blessing jasmine clusters and the countdown divider. The cusped palace arches, pillars, fleurons, lace border and the golden double photo frames are inline SVG/CSS.
 
 Licence: the reference pictures were supplied for this invitation by the couple.
 

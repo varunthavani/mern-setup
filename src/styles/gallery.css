@@ -1,0 +1,660 @@
+/* ==========================================================================
+   Gallery: "યાદગાર પળો"
+   Cream, antique gold and maroon: six photographs in golden double frames
+   under cusped palace arches, with hanging lanterns, faded palaces, diya
+   bowls and jasmine. Laptop: 3 asymmetric columns × 2. Tablet & phone: 2 × 3.
+   Loaded with the gallery's own (lazy) chunk.
+   ========================================================================== */
+.gal {
+  --maroon: #7e1422;
+  --gold: #c99635;
+  --gold-ring: linear-gradient(135deg, #9c7128 0%, #f1d58f 28%, #c99635 52%, #f5e0a4 76%, #a87a2c 100%);
+  --arch-w: clamp(88px, 15vw, 290px);
+  --pillar-w: calc(var(--arch-w) * 34 / 300);
+  --lw: clamp(20px, 2.5vw, 46px); /* lantern width */
+  --corner-w: clamp(116px, 14vw, 250px);
+  --border-h: clamp(16px, 1.8vw, 28px);
+  /* photo cards (phone / tablet values; laptop overrides below) */
+  --pad: 5px;
+  --r-out: 14px;
+  --r-in: 10px;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(26px, 3vw, 46px) calc(var(--pillar-w) + var(--gutter)) calc(var(--corner-w) * 0.95 + var(--border-h) + 22px);
+  text-align: center;
+  background: #fbf1e3;
+}
+.gal img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.gal__bg img,
+.gal-lantern img,
+.gal__corner img {
+  pointer-events: none;
+}
+.gal__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* Continuous ambience runs only while the section is on screen. */
+.gal:not(.is-live) *,
+.gal:not(.is-live) *::before,
+.gal:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- backdrop ---------- */
+.gal__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 0%, #fffaf3 0%, rgba(255, 250, 243, 0) 75%),
+    linear-gradient(180deg, #fcf3e6 0%, #fbefdf 55%, #f8e8d2 100%);
+}
+.gal__light {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(130vw, 1500px);
+  aspect-ratio: 1.7;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at center, rgba(255, 241, 214, 0.75), rgba(255, 241, 214, 0) 62%);
+}
+
+/* cusped arch corners & pillars */
+.gal__arch {
+  position: absolute;
+  top: 0;
+  width: var(--arch-w);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 3px 6px rgba(150, 95, 40, 0.14));
+}
+.gal__arch--l {
+  left: 0;
+}
+.gal__arch--r {
+  right: 0;
+  scale: -1 1;
+}
+.gal__pillar {
+  position: absolute;
+  top: calc(var(--arch-w) * 278 / 300);
+  bottom: 0;
+  width: var(--pillar-w);
+  background: linear-gradient(90deg, #efcc9c 0%, #fbe6ca 48%, #f4d6ae 100%);
+  box-shadow:
+    inset -2px 0 0 #c99635,
+    inset -5px 0 0 #fbe8cf,
+    inset -6px 0 0 rgba(201, 150, 53, 0.55),
+    3px 0 8px rgba(150, 95, 40, 0.12);
+}
+.gal__pillar--l {
+  left: 0;
+}
+.gal__pillar--r {
+  right: 0;
+  scale: -1 1;
+}
+
+/* faded palace silhouettes */
+.gal__palace {
+  position: absolute;
+  height: auto;
+  opacity: 0.42;
+  filter: sepia(0.35) saturate(0.5) brightness(1.16);
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 96%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 96%);
+}
+.gal__palace--m {
+  left: 50%;
+  bottom: calc(var(--border-h) + 6px);
+  width: clamp(250px, 74vw, 560px);
+  translate: -50% 0;
+  opacity: 0.46;
+}
+.gal__palace--l,
+.gal__palace--r {
+  bottom: calc(var(--border-h) + var(--corner-w) * 0.42);
+  width: clamp(170px, 42vw, 430px);
+}
+.gal__palace--l {
+  left: calc(var(--pillar-w) - 12%);
+}
+.gal__palace--r {
+  right: calc(var(--pillar-w) - 12%);
+  scale: -1 1;
+}
+
+/* marble ledge & lace border */
+.gal__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--border-h);
+  height: clamp(26px, 4vw, 54px);
+  background: linear-gradient(180deg, rgba(255, 250, 242, 0) 0%, rgba(255, 249, 240, 0.85) 70%, #fdf3e4 100%);
+  border-bottom: 1px solid rgba(201, 150, 53, 0.55);
+}
+.gal__border {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--border-h);
+  background:
+    linear-gradient(180deg, rgba(201, 150, 53, 0.45) 0 1px, transparent 1px calc(100% - 1px), rgba(201, 150, 53, 0.35) calc(100% - 1px)),
+    repeating-linear-gradient(45deg, rgba(201, 150, 53, 0.16) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgba(201, 150, 53, 0.16) 0 1px, transparent 1px 7px),
+    #f8e9d3;
+}
+.gal__border-fleuron {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 8px);
+  width: clamp(70px, 7vw, 110px);
+  height: auto;
+  translate: -50% 0;
+}
+
+/* ---------- hanging lanterns ---------- */
+.gal-lantern {
+  --len: calc(var(--lw) * 4.9);
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: var(--lw);
+  height: var(--len);
+  transform-origin: 50% 0;
+  animation: gal-swing 6s ease-in-out infinite;
+}
+.gal-lantern__chain {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  bottom: calc(var(--lw) * 2.6);
+  width: 2px;
+  translate: -50% 0;
+  background: repeating-linear-gradient(180deg, #b8862e 0 4px, #f0d48c 4px 6px, transparent 6px 8px);
+}
+.gal-lantern__img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 6px rgba(120, 70, 20, 0.25));
+}
+.gal-lantern__glow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lw) * 0.85);
+  width: calc(var(--lw) * 2.6);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.7) 0%, rgba(255, 200, 100, 0.25) 38%, rgba(255, 190, 90, 0) 68%);
+  animation: gal-flicker 3.4s ease-in-out infinite;
+}
+.gal-lantern--l1 {
+  left: calc(var(--arch-w) * 0.46);
+}
+.gal-lantern--l2 {
+  --len: calc(var(--lw) * 3.4);
+  left: calc(var(--arch-w) * 0.66);
+  animation-duration: 7.2s;
+  animation-delay: -2.4s;
+}
+.gal-lantern--r1 {
+  right: calc(var(--arch-w) * 0.46);
+  animation-duration: 6.6s;
+  animation-delay: -1.2s;
+}
+.gal-lantern--r2 {
+  --len: calc(var(--lw) * 3.4);
+  right: calc(var(--arch-w) * 0.66);
+  animation-duration: 7.6s;
+  animation-delay: -3.6s;
+}
+@keyframes gal-swing {
+  0%,
+  100% {
+    rotate: -2.6deg;
+  }
+  50% {
+    rotate: 2.6deg;
+  }
+}
+@keyframes gal-flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- corners: jasmine & diya bowls ---------- */
+.gal__corner {
+  position: absolute;
+  bottom: calc(var(--border-h) - 4px);
+  z-index: 1;
+  width: var(--corner-w);
+  aspect-ratio: 1 / 0.8;
+}
+.gal__corner--l {
+  left: 0;
+}
+.gal__corner--r {
+  right: 0;
+  scale: -1 1;
+}
+.gal__jasmine {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  width: 46%;
+  height: auto;
+  filter: drop-shadow(0 3px 4px rgba(60, 80, 30, 0.18));
+}
+.gal__jasmine--top {
+  left: 3%;
+  bottom: 40%;
+  width: 38%;
+}
+.gal-bowl {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 76%;
+}
+.gal-bowl__img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(120, 70, 20, 0.22));
+}
+.gal-bowl__flame {
+  position: absolute;
+  left: 46.4%;
+  top: 0;
+  width: 8.4%;
+  height: auto;
+  transform-origin: 50% 100%;
+  animation: gal-flame 2.4s ease-in-out infinite;
+}
+.gal__corner--r .gal-bowl__flame {
+  animation-duration: 2.8s;
+  animation-delay: -0.9s;
+}
+.gal-bowl__glow {
+  position: absolute;
+  left: 50.6%;
+  top: 12%;
+  width: 52%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 238, 180, 0.85) 0%, rgba(255, 200, 96, 0.38) 30%, rgba(255, 180, 70, 0) 68%);
+  animation: gal-flicker 3s ease-in-out infinite;
+}
+@keyframes gal-flame {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  25% {
+    transform: scale(0.95, 1.07) skewX(1.8deg);
+  }
+  50% {
+    transform: scale(1.03, 0.95) skewX(-1.2deg);
+  }
+  75% {
+    transform: scale(0.98, 1.04) skewX(0.8deg);
+  }
+}
+
+/* ---------- heading ---------- */
+.gal__inner {
+  position: relative;
+  z-index: 2;
+}
+.gal__head {
+  display: grid;
+  justify-items: center;
+}
+.gal__crest {
+  width: clamp(56px, 16vw, 84px);
+  height: auto;
+  margin-bottom: 2px;
+}
+.gal__title {
+  margin: 0;
+  font-family: "Vidhi Sans", "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.1rem, 1.3rem + 2.6vw, 3.7rem);
+  line-height: 1.2;
+  color: var(--maroon);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75), 0 3px 12px rgba(126, 20, 34, 0.12);
+}
+html[data-lang="en"] .gal__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 1.1rem + 2.2vw, 3rem);
+  letter-spacing: 0.05em;
+}
+.gal__divider {
+  width: clamp(190px, 64vw, 360px);
+  height: auto;
+  margin-top: clamp(2px, 0.6vw, 8px);
+  transform-origin: 50% 50%;
+}
+
+/* ---------- photo grid: phone & tablet (2 columns × 3 rows) ---------- */
+.gal__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3.2vw, 22px);
+  max-width: 720px;
+  margin: clamp(16px, 4vw, 28px) auto 0;
+  padding: 0;
+}
+.gal-slot {
+  display: flex;
+  min-width: 0;
+}
+.gal-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: var(--pad);
+  border: 1px solid rgba(201, 150, 53, 0.5);
+  border-radius: var(--r-out);
+  background: linear-gradient(180deg, #fffdf9, #fdf5e8);
+  box-shadow:
+    0 8px 18px rgba(110, 60, 20, 0.12),
+    0 1px 3px rgba(110, 60, 20, 0.12);
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+  transition:
+    translate 0.6s var(--ease),
+    box-shadow 0.6s var(--ease);
+}
+/* gentle golden glow breathing around each frame */
+.gal-card::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 22px 3px rgba(236, 190, 96, 0.55);
+  opacity: 0.3;
+  pointer-events: none;
+  animation: gal-glow 5.5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.9s);
+}
+@keyframes gal-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+.gal-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.gal-card__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: var(--r-in);
+  background:
+    linear-gradient(#efe1c6, #efe1c6) padding-box,
+    var(--gold-ring) border-box;
+  box-shadow: 0 0 0 1px rgba(156, 113, 40, 0.3);
+}
+.gal-slot:nth-child(3) .gal-card__photo,
+.gal-slot:nth-child(4) .gal-card__photo {
+  aspect-ratio: 1.72;
+}
+/* inner highlight line + soft vignette over the photograph */
+.gal-card__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--r-in) - 3px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 238, 196, 0.55),
+    inset 0 0 18px rgba(70, 30, 10, 0.22);
+  pointer-events: none;
+}
+.gal-card__photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 1s var(--ease);
+}
+
+/* ---------- laptop & desktop: 3 asymmetric columns × 2 ---------- */
+@media (min-width: 900px) {
+  .gal {
+    --pad: clamp(8px, 0.75vw, 14px);
+    --r-out: 3px;
+    --r-in: 3px;
+    padding-bottom: calc(var(--border-h) + clamp(44px, 4.4vw, 72px));
+  }
+  .gal__crest {
+    display: none;
+  }
+  .gal__divider {
+    width: clamp(240px, 22vw, 380px);
+  }
+  .gal__grid {
+    width: min(66vw, 1180px);
+    max-width: none;
+    aspect-ratio: 2.3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    gap: clamp(10px, 1vw, 18px);
+    margin-top: clamp(16px, 1.8vw, 30px);
+  }
+  /* config order → slot: 1 left-top, 2 right-top, 3 left-bottom,
+     4 right-bottom, 5 centre tall, 6 centre short */
+  .gal-slot:nth-child(1) {
+    grid-area: 1 / 1 / 4 / 2;
+  }
+  .gal-slot:nth-child(2) {
+    grid-area: 1 / 3 / 4 / 4;
+  }
+  .gal-slot:nth-child(3) {
+    grid-area: 4 / 1 / 7 / 2;
+  }
+  .gal-slot:nth-child(4) {
+    grid-area: 4 / 3 / 7 / 4;
+  }
+  .gal-slot:nth-child(5) {
+    grid-area: 1 / 2 / 5 / 3;
+  }
+  .gal-slot:nth-child(6) {
+    grid-area: 5 / 2 / 7 / 3;
+  }
+  .gal-card__photo,
+  .gal-slot:nth-child(3) .gal-card__photo,
+  .gal-slot:nth-child(4) .gal-card__photo {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+  .gal__corner {
+    bottom: calc(var(--border-h) - 6px);
+  }
+  .gal__corner--l {
+    left: calc(var(--pillar-w) * 0.5);
+  }
+  .gal__corner--r {
+    right: calc(var(--pillar-w) * 0.5);
+  }
+  .gal__palace--m {
+    width: clamp(380px, 36vw, 680px);
+  }
+  .gal__palace--l,
+  .gal__palace--r {
+    bottom: calc(var(--border-h) + var(--corner-w) * 0.62);
+    width: clamp(240px, 23vw, 460px);
+    opacity: 0.55;
+  }
+}
+@media (hover: hover) and (min-width: 900px) {
+  .gal-card:hover {
+    translate: 0 -3px;
+    box-shadow:
+      0 14px 30px rgba(110, 60, 20, 0.2),
+      0 2px 4px rgba(110, 60, 20, 0.12);
+  }
+  .gal-card:hover .gal-card__photo img {
+    scale: 1.06;
+  }
+}
+/* short laptop screens: keep the whole album within one screenful */
+@media (min-width: 900px) and (max-height: 820px) {
+  .gal__grid {
+    width: min(66vw, 1180px, calc((100svh - 190px) * 2.3));
+  }
+}
+
+/* ---------- tablet: larger lanterns & corner diyas for the wider canvas ---------- */
+@media (min-width: 600px) and (max-width: 899px) {
+  .gal {
+    --lw: clamp(26px, 3.6vw, 32px);
+    --corner-w: clamp(150px, 21vw, 190px);
+  }
+}
+
+/* ---------- small phones ---------- */
+@media (max-width: 380px) {
+  .gal {
+    --pad: 4px;
+    --r-out: 11px;
+    --r-in: 8px;
+    padding-inline: calc(var(--pillar-w) + 10px);
+  }
+  .gal__grid {
+    gap: 10px;
+  }
+}
+
+/* ==========================================================================
+   Full-screen preview
+   ========================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 60px 12px calc(60px + var(--safe-b));
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgba(92, 34, 22, 0.55), rgba(92, 34, 22, 0) 70%),
+    rgba(26, 12, 9, 0.94);
+  touch-action: pan-y;
+}
+.lightbox__stage {
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.lightbox__img {
+  --ar: 1.5;
+  width: min(92vw, 1100px, calc(78svh * var(--ar)));
+  height: auto;
+  max-height: 78svh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 4px #fffaf0,
+    0 0 0 6px #c99635,
+    0 0 40px rgba(236, 190, 96, 0.35),
+    0 30px 60px rgba(0, 0, 0, 0.5);
+  cursor: grab;
+  user-select: none;
+}
+.lightbox__close,
+.lightbox__nav {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 207, 142, 0.7);
+  background: rgba(126, 20, 34, 0.78);
+  color: #fbecc4;
+  transition:
+    background 0.3s,
+    scale 0.3s var(--ease);
+}
+.lightbox__close:hover,
+.lightbox__nav:hover {
+  background: rgba(150, 30, 44, 0.92);
+  scale: 1.06;
+}
+.lightbox__close:focus-visible,
+.lightbox__nav:focus-visible {
+  outline: 2px solid #f1d58f;
+  outline-offset: 3px;
+}
+.lightbox__close {
+  top: calc(12px + var(--safe-t));
+  right: 12px;
+}
+.lightbox__nav--prev {
+  left: 10px;
+}
+.lightbox__nav--next {
+  right: 10px;
+}
+.lightbox__count {
+  position: absolute;
+  bottom: calc(16px + var(--safe-b));
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  color: #e9cf8e;
+  font-family: var(--f-display);
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gal *,
+  .gal *::before,
+  .gal *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

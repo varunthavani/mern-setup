@@ -69,12 +69,8 @@ const translations = {
   dateTba: { en: "Date to be announced", gu: "તારીખ હવે પછી જાહેર થશે" },
 
   // Gallery
-  all: { en: "All", gu: "બધા" },
   closeLabel: { en: "Close", gu: "બંધ કરો" },
-  placeholderNote: {
-    en: "Sample placeholders — replace with your photographs in weddingConfig.js",
-    gu: "નમૂનાના ફોટા — weddingConfig.js માં આપના ફોટા મૂકો",
-  },
+  viewPhoto: { en: "Open photo {n} of {total}: {alt}", gu: "ફોટો {n} / {total} ખોલો: {alt}" },
 
   // Venue
   directions: { en: "Get Directions", gu: "રસ્તો જુઓ" },

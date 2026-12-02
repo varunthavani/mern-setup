@@ -122,17 +122,13 @@ async function main() {
   await render("floral border", art.floralBorder(), pub("assets/decorations/floral-border.webp"), { width: 1600, quality: 78, alpha: true });
   await render("floral border (sm)", art.floralBorder(), pub("assets/decorations/floral-border-sm.webp"), { width: 900, quality: 76, alpha: true });
 
-  console.log("Gallery placeholders…");
+  // (the six gallery photos come from build-gallery-assets.mjs)
+  console.log("Love-story placeholders…");
   await ensure(pub("assets/gallery"));
-  const sizes = [[800, 1000], [800, 600], [800, 1100], [800, 800], [800, 600], [800, 1000]];
-  for (let i = 0; i < sizes.length; i++) {
-    const [w, h] = sizes[i];
-    await fs.writeFile(pub(`assets/gallery/placeholder-${i + 1}.svg`), placeholderSvg(w, h, `Photo ${i + 1}`, "Replace in weddingConfig.js", i));
-  }
   for (let i = 1; i <= 4; i++) {
     await fs.writeFile(pub(`assets/gallery/placeholder-story-${i}.svg`), placeholderSvg(800, 1000, `Story photo ${i}`, "Replace in weddingConfig.js", i));
   }
-  console.log("  ✓ 10 placeholder SVGs");
+  console.log("  ✓ 4 placeholder SVGs");
 
   console.log("Share image & icons…");
   const script = await loadFont("great-vibes/files/great-vibes-latin-400-normal.woff");
