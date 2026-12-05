@@ -6,6 +6,9 @@ const translations = {
   tapToOpen: { en: "Tap to Open", gu: "ખોલવા માટે સ્પર્શ કરો" },
   openInvitation: { en: "Open the invitation", gu: "આમંત્રણ ખોલો" },
   skipIntro: { en: "Skip intro", gu: "આગળ વધો" },
+  // the closed kankotri (opening screen)
+  heartfeltInvitation: { en: "Your heartfelt invitation", gu: "આપનું હાર્દિક આમંત્રણ" },
+  openKankotri: { en: "Open the Kankotri", gu: "કંકોત્રી ખોલો" },
   youAreInvited: { en: "You are cordially invited", gu: "આપને ભાવભર્યું આમંત્રણ" },
   scrollToBegin: { en: "Scroll to begin", gu: "આગળ જોવા સ્ક્રોલ કરો" },
   // joins the couple names: "Maulik & Radhika" / "મૌલિક અને રાધિકા"

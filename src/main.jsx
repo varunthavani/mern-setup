@@ -15,6 +15,7 @@ import "@fontsource/noto-serif-gujarati/gujarati-700.css";
 import "@fontsource/hind-vadodara/gujarati-400.css";
 import "@fontsource/hind-vadodara/gujarati-500.css";
 import "@fontsource/hind-vadodara/gujarati-600.css";
+import "@fontsource/hind-vadodara/latin-600.css";
 
 import "./styles/base.css";
 import "./styles/intro.css";

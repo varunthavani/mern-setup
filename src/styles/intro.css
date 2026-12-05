@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Intro overlay — Scene 01 (closed card) + Scene 02 (curtains)
+   Intro overlay — Scene 01 (closed card) + Scene 02 (golden light)
    ========================================================================== */
 .intro {
   position: fixed;
@@ -9,358 +9,847 @@
   touch-action: none;
 }
 
-/* ---------- Scene 02: royal velvet curtains ----------
-   The stage is transparent: as the panels part, the palace hero (already
-   mounted underneath) is revealed directly. */
-.curtains {
+/* ---------- Scene 02: the kankotri's light becomes the palace ----------
+   Warm light behind the card while its panels open; once the card has faded
+   it widens and dissolves over the palace hero (already mounted underneath),
+   which then plays its own entry. */
+.veil {
   position: absolute;
   inset: 0;
   overflow: hidden;
-}
-.curtains__glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 30% 60% at 50% 45%, rgba(255, 240, 200, 0.95), rgba(255, 220, 150, 0.35) 45%, transparent 75%);
-  opacity: 0;
-  z-index: 2;
   pointer-events: none;
-  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, #fff8e6 0%, #ffe9b8 35%, #f2c77a 70%, #c9944a 100%);
 }
-.curtain {
+.veil__core {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.4%;
-  will-change: transform, opacity;
-  z-index: 1;
-  filter: drop-shadow(0 0 24px rgba(40, 6, 12, 0.55));
-}
-.curtain--l {
-  left: 0;
-  transform-origin: left center;
-}
-.curtain--r {
-  right: 0;
-  transform-origin: right center;
-}
-.curtain__fabric {
-  position: absolute;
-  inset: 0;
-  background: #650d1b url("/assets/hero/velvet-panel.webp") right center / cover no-repeat;
-}
-.curtain__fabric::after {
-  /* soft light falling across the velvet */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 70% 55% at 90% 45%, rgba(255, 200, 150, 0.16), transparent 70%);
-}
-.curtain--r .curtain__fabric {
-  transform: scaleX(-1);
+  left: 50%;
+  top: 46%;
+  width: 60vmax;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffdf6, rgba(255, 246, 220, 0.6) 55%, transparent);
 }
 
-/* Swag valance — shared with the hero, so both sit at the same spot.
-   Its height follows the viewport *height* as well as the width, so it never
-   crowds a short laptop window; the swag strip repeats to fill any width. */
-:root {
-  --valance-h: clamp(70px, min(8.7vw, 12.5svh), 170px);
-}
-.valance {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--valance-h);
-  z-index: 4;
-  pointer-events: none;
-}
-.valance__rod {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: clamp(7px, 0.75vw, 13px);
-  background: linear-gradient(180deg, #f3dfa6, #c49a48 45%, #7a5a24);
-  box-shadow: 0 2px 6px rgba(60, 30, 10, 0.35);
-  z-index: 1;
-}
-.valance__swags {
-  position: absolute;
-  inset: clamp(2px, 0.35vw, 5px) 0 0;
-  background: url("/assets/hero/valance-tile-sm.webp") center top / auto 100% repeat-x;
-  background-image: image-set(url("/assets/hero/valance-tile-sm.webp") 1x, url("/assets/hero/valance-tile.webp") 2x);
-  filter: drop-shadow(0 6px 8px rgba(70, 40, 10, 0.28));
-}
+/* ---------- Scene 01: the closed Radha–Krishna kankotri ----------
+   Everything on the card is placed in "u" = 1% of the card's width, from the
+   laptop reference (landscape) or the mobile reference (portrait). The card
+   is as large as the viewport allows at the reference proportions. */
+.kk {
+  /* laptop reference: card 682 × 854 */
+  --ar: 0.7986;
+  --cw: min(calc(90.8vh * 0.7986), 52vw);
+  --u: calc(var(--cw) / 100);
+  /* medallion centre and outer radius (u) */
+  --mx: 50;
+  --my: 61.3;
+  --mr: 22.3;
+  /* fingertips (u) and hand widths (u) */
+  --radha-x: 26.1;
+  --radha-y: 59.1;
+  --radha-w: 72.1;
+  --krishna-x: 73.75;
+  --krishna-y: 59.1;
+  --krishna-w: 65.1;
+  /* invitation line, dividers and button (vertical centres, u) */
+  --lotus-y: 85.9;
+  --lotus-w: 34;
+  --title-y: 93;
+  --title-size: 5;
+  --scroll-y: 98.4;
+  --scroll-w: 36;
+  --cta-y: 110.1;
+  --cta-w: 37.4;
+  --cta-h: 9.4;
+  /* the mandala under the card */
+  --floor-y: 97.4;
+  --floor-w: 190;
 
-/* ---------- Scene 01: closed invitation ---------- */
-.cover {
   position: absolute;
   inset: 0;
+  z-index: 10;
   display: grid;
   place-items: center;
-  z-index: 10;
+  overflow: hidden;
+  color: #f5e4b7;
+  /* solid base, so the curtain scene behind never shows while the night fades in */
+  background: #10180a;
 }
-.cover__backdrop {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, #5b6a4c 0%, #39432f 45%, #20271a 100%);
+@supports (height: 1dvh) {
+  .kk {
+    --cw: min(calc(90.8dvh * 0.7986), 52vw);
+  }
 }
-.cover__particles {
-  z-index: 1;
-}
-
-.cover__card {
-  --seal: clamp(150px, 44vw, 228px);
-  position: relative;
-  z-index: 3;
-  width: min(92vw, calc(min(92dvh, 960px) * 0.62));
-  aspect-ratio: 0.62;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  perspective: 2200px;
-  transform-style: preserve-3d;
-  cursor: pointer;
-  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45));
-  -webkit-tap-highlight-color: transparent;
-}
-.cover__card:focus-visible {
-  outline-offset: 8px;
-}
-
-/* full-bleed card on phones held upright */
-@media (max-width: 640px) and (orientation: portrait) {
-  .cover__card {
-    width: 100vw;
-    height: 100dvh;
-    aspect-ratio: auto;
-    filter: none;
+/* phones and tablets held upright: the mobile reference (card 701 × 1220) */
+@media (orientation: portrait) {
+  .kk {
+    --ar: 0.5746;
+    --cw: min(80vw, calc(73vh * 0.5746));
+    --my: 85.2;
+    --mr: 27.4;
+    --radha-x: 29.4;
+    --radha-y: 77.3;
+    --radha-w: 73.7;
+    --krishna-x: 70.2;
+    --krishna-y: 77.9;
+    --krishna-w: 66.5;
+    --lotus-y: 120.4;
+    --lotus-w: 33.5;
+    --title-y: 128.25;
+    --title-size: 6.4;
+    --scroll-y: 135.8;
+    --scroll-w: 36;
+    --cta-y: 150.2;
+    --cta-w: 46.5;
+    --cta-h: 11.7;
+    --floor-y: 182;
+    --floor-w: 150;
+  }
+  @supports (height: 1dvh) {
+    .kk {
+      --cw: min(80vw, calc(73dvh * 0.5746));
+    }
   }
 }
 
-.cover__light {
+/* ---------- background: olive night, lamps, leaves, particles ---------- */
+.kk-bg {
   position: absolute;
-  inset: 0 15%;
-  background: radial-gradient(ellipse 50% 55% at 50% 50%, rgba(255, 244, 214, 1), rgba(255, 214, 140, 0.55) 45%, transparent 75%);
-  opacity: 0;
-  transform: scaleX(0.05);
-  z-index: 0;
-  pointer-events: none;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 30%, rgba(255, 214, 120, 0.12) 0 2.5vmin, transparent 5vmin),
+    radial-gradient(circle at 83% 15%, rgba(255, 214, 120, 0.1) 0 3vmin, transparent 6vmin),
+    radial-gradient(circle at 88% 62%, rgba(255, 214, 120, 0.08) 0 2vmin, transparent 4.5vmin),
+    radial-gradient(circle at 9% 70%, rgba(255, 214, 120, 0.07) 0 2vmin, transparent 4vmin),
+    radial-gradient(ellipse 55% 50% at 50% 46%, rgba(86, 98, 48, 0.5), transparent 75%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, #39421f 0%, #2b3518 45%, #1b2510 75%, #10180a 100%);
+}
+.kk-bg::after {
+  /* golden light pooling on the floor below the card */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26%;
+  background: radial-gradient(ellipse 50% 70% at 50% 100%, rgba(255, 196, 84, 0.2), transparent 70%);
 }
 
-.flap {
+.kk-particles {
+  z-index: 2;
+}
+
+.kk-leaves {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.kk-leaves--tl {
+  top: 0;
+  left: 0;
+  width: 22.3vw;
+}
+.kk-leaves--tr {
+  display: none;
+}
+.kk-leaves--r {
+  top: 5vw;
+  right: 0;
+  width: 7.3vw;
+}
+@media (orientation: portrait) {
+  .kk-leaves--tl {
+    width: 40vw;
+  }
+  .kk-leaves--tr {
+    display: block;
+    top: -1vw;
+    right: 0;
+    width: 26vw;
+    transform: scaleX(-1);
+    opacity: 0.55;
+    filter: blur(1px);
+  }
+  .kk-leaves--r {
+    display: none;
+  }
+}
+
+.kk-lamps {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+/* lantern artwork: chain in the upper quarter, lantern below */
+.kk-lamp {
+  --h: 16vh;
+  position: absolute;
+  top: var(--top);
+  left: var(--x);
+  height: var(--h);
+  aspect-ratio: 192 / 520;
+  transform: translateX(-50%);
+}
+.kk-lamp img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 1.2vh rgba(255, 200, 90, 0.55));
+}
+.kk-lamp__chain {
+  position: absolute;
+  left: 50%;
+  bottom: 99%;
+  width: max(1px, 0.12vh);
+  height: 100vh;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(196, 160, 82, 0) 0%, rgba(196, 160, 82, 0.55) 60%, #c6a052);
+}
+.kk-lamp__glow {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 260%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 216, 130, 0.45) 0%, rgba(255, 190, 90, 0.16) 38%, transparent 68%);
+  animation: kk-flicker 3.2s ease-in-out infinite;
+}
+.kk-lamp--a {
+  --x: 10.3vw;
+  --top: 15.6vh;
+  --h: 16.3vh;
+}
+.kk-lamp--b {
+  --x: 7vw;
+  --top: 23.2vh;
+  --h: 15.6vh;
+}
+.kk-lamp--c {
+  --x: 90vw;
+  --top: 14.2vh;
+  --h: 17.7vh;
+}
+.kk-lamp--d {
+  --x: 93.3vw;
+  --top: 23.9vh;
+  --h: 14.9vh;
+}
+.kk-lamp--b .kk-lamp__glow,
+.kk-lamp--d .kk-lamp__glow {
+  animation-delay: -1.4s;
+  animation-duration: 3.8s;
+}
+@media (orientation: portrait) {
+  .kk-lamp--a {
+    --x: 9.8vw;
+    --top: 7.9vh;
+    --h: 8vh;
+  }
+  .kk-lamp--b {
+    --x: 4.5vw;
+    --top: 11.8vh;
+    --h: 8vh;
+  }
+  .kk-lamp--c {
+    --x: 90.1vw;
+    --top: 7.6vh;
+    --h: 8.3vh;
+  }
+  .kk-lamp--d {
+    --x: 95.4vw;
+    --top: 11.8vh;
+    --h: 8vh;
+  }
+}
+@keyframes kk-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.95;
+  }
+}
+
+/* ---------- the stage: card-sized box everything is placed in ---------- */
+.kk-stage {
+  position: relative;
+  z-index: 3;
+  width: var(--cw);
+  aspect-ratio: var(--ar);
+}
+
+.kk-floor {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--u) * var(--floor-y));
+  width: calc(var(--u) * var(--floor-w));
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.kk-mandala {
+  position: absolute;
+  inset: 0;
+  transform: scaleY(0.2);
+  mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(circle, #000 38%, rgba(0, 0, 0, 0.7) 54%, transparent 72%);
+  mask: radial-gradient(circle, #000 38%, rgba(0, 0, 0, 0.7) 54%, transparent 72%);
+}
+.kk-mandala__svg {
+  display: block;
+  filter: brightness(1.15);
+  width: 100%;
+  height: 100%;
+}
+.kk-floor__glow {
+  position: absolute;
+  inset: 41% 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 226, 130, 0.95), rgba(255, 200, 80, 0.45) 38%, transparent 72%);
+  mix-blend-mode: screen;
+}
+
+/* the golden light inside the card, revealed as it opens */
+.kk-light {
+  position: absolute;
+  inset: -4% 6%;
+  z-index: 0;
+  opacity: 0;
+  transform: scaleX(0.05);
+  pointer-events: none;
+  background: radial-gradient(ellipse 50% 55% at 50% 50%, rgba(255, 246, 214, 1), rgba(255, 214, 140, 0.6) 45%, transparent 75%);
+}
+
+/* ---------- the card: two panels that open like doors ---------- */
+.kk-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 2400px;
+  transform-style: preserve-3d;
+}
+.kk-panel {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 50%;
   transform-style: preserve-3d;
   will-change: transform;
-  z-index: 1;
 }
-.flap--l {
+.kk-panel--l {
   left: 0;
   transform-origin: left center;
 }
-.flap--r {
+.kk-panel--r {
   right: 0;
   transform-origin: right center;
 }
-.flap__face,
-.flap__back {
+.kk-panel__face,
+.kk-panel__back {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.flap__face {
-  background-color: var(--c-sage);
-  background-repeat: no-repeat;
+.kk-panel__face {
+  background: #7c8967 none no-repeat 0 0 / 100% 100%;
 }
-.flap--l .flap__face {
-  box-shadow: inset -10px 0 18px -10px rgba(30, 40, 20, 0.45);
+.kk-panel--l .kk-panel__face {
+  background-image: url("/assets/intro/card-d-l.webp");
+  box-shadow: -1.5vmin 3vmin 5vmin rgba(4, 10, 2, 0.55);
 }
-.flap--r .flap__face {
-  box-shadow: inset 10px 0 18px -10px rgba(30, 40, 20, 0.45);
+.kk-panel--r .kk-panel__face {
+  background-image: url("/assets/intro/card-d-r.webp");
+  box-shadow: 1.5vmin 3vmin 5vmin rgba(4, 10, 2, 0.55);
 }
-
-/* gold frame (drawn in CSS so it fits any aspect ratio) */
-.flap__face::before,
-.flap__face::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border-style: solid;
-  border-image: linear-gradient(180deg, #8c6a2e, #e9cf8e 30%, #b58a45 55%, #f3dfa6 75%, #a57b37) 1;
-}
-.flap--l .flap__face::before {
-  inset: 16px 0 16px 16px;
-  border-width: 2px 0 2px 2px;
-}
-.flap--l .flap__face::after {
-  inset: 24px 0 24px 24px;
-  border-width: 1px 0 1px 1px;
-  opacity: 0.8;
-}
-.flap--r .flap__face::before {
-  inset: 16px 16px 16px 0;
-  border-width: 2px 2px 2px 0;
-}
-.flap--r .flap__face::after {
-  inset: 24px 24px 24px 0;
-  border-width: 1px 1px 1px 0;
-  opacity: 0.8;
-}
-
-/* texture + the ribbon band where the two flaps meet */
-.flap--l .flap__face {
-  background-image: linear-gradient(90deg, transparent calc(100% - 14px), #b89e76 calc(100% - 14px), #f1e3c8 calc(100% - 9px), #e5d1b5 calc(100% - 4px), #c9b28c 100%),
-    url("/assets/invitation/flap.webp");
-  background-size: 100% 100%, cover;
-  background-position: 0 0, right center;
-}
-.flap--r .flap__face {
-  background-image: linear-gradient(90deg, #c9b28c 0, #e5d1b5 4px, #f1e3c8 9px, #b89e76 14px, transparent 14px), url("/assets/invitation/flap-r.webp");
-  background-size: 100% 100%, cover;
-  background-position: 0 0, left center;
-}
-@media (max-width: 700px) {
-  .flap--l .flap__face {
-    background-image: linear-gradient(90deg, transparent calc(100% - 12px), #b89e76 calc(100% - 12px), #f1e3c8 calc(100% - 8px), #e5d1b5 calc(100% - 3px), #c9b28c 100%),
-      url("/assets/invitation/flap-sm.webp");
+@media (orientation: portrait) {
+  .kk-panel--l .kk-panel__face {
+    background-image: url("/assets/intro/card-m-l.webp");
   }
-  .flap--r .flap__face {
-    background-image: linear-gradient(90deg, #c9b28c 0, #e5d1b5 3px, #f1e3c8 8px, #b89e76 12px, transparent 12px), url("/assets/invitation/flap-r-sm.webp");
+  .kk-panel--r .kk-panel__face {
+    background-image: url("/assets/intro/card-m-r.webp");
   }
 }
-
-.flap__back {
+.kk-panel__back {
   transform: rotateY(180deg);
   background: #f6ecd9 url("/assets/backgrounds/paper.webp") center / 360px;
-  box-shadow: inset 0 0 0 10px #efe2c9, inset 0 0 0 11px rgba(181, 138, 69, 0.6);
+  box-shadow: inset 0 0 0 calc(var(--u) * 1.6) #efe2c9, inset 0 0 0 calc(var(--u) * 1.8) rgba(181, 138, 69, 0.7);
 }
 
-/* ---------- the seal ---------- */
-.seal__half {
-  position: absolute;
-  top: 50%;
-  width: calc(var(--seal) / 2);
-  height: var(--seal);
-  margin-top: calc(var(--seal) / -2);
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: translateZ(2px);
-  z-index: 2;
-}
-.seal__half--l {
-  right: 0;
-  transform-origin: right center;
-}
-.seal__half--r {
-  left: 0;
-  transform-origin: left center;
-}
-.seal__img {
+/* the cream-gold ribbon, one half on each panel's inner edge */
+.kk-ribbon {
   position: absolute;
   top: 0;
-  width: var(--seal);
-  height: var(--seal);
-  background: url("/assets/invitation/seal.webp") center / contain no-repeat;
+  bottom: 0;
+  width: calc(var(--u) * 3.9);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background:
+    repeating-linear-gradient(180deg, rgba(150, 108, 40, 0.07) 0 calc(var(--u) * 0.6), transparent calc(var(--u) * 0.6) calc(var(--u) * 2.2)),
+    linear-gradient(90deg, #a87a2c 0%, #e8bf62 8%, #f6dc98 22%, #fbecc0 55%, #f3d897 85%, #ecca7c 100%);
 }
-.seal__half--l .seal__img {
+.kk-panel--l .kk-ribbon {
+  right: 0;
+  box-shadow: calc(var(--u) * -0.5) 0 calc(var(--u) * 1) rgba(40, 30, 10, 0.35);
+}
+.kk-panel--r .kk-ribbon {
   left: 0;
+  transform: scaleX(-1);
+  box-shadow: calc(var(--u) * -0.5) 0 calc(var(--u) * 1) rgba(40, 30, 10, 0.35);
 }
-.seal__half--r .seal__img {
-  left: calc(var(--seal) / -2);
+.kk-ribbon::before,
+.kk-ribbon::after {
+  /* fine gold piping either side of the ribbon's centre band */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: max(1px, calc(var(--u) * 0.22));
+  background: linear-gradient(180deg, #d9ad55, #f7dc93 50%, #c99a43);
+  opacity: 0.85;
+}
+.kk-ribbon::before {
+  left: 18%;
+}
+.kk-ribbon::after {
+  left: 62%;
+  opacity: 0.45;
 }
 
-.seal {
+/* warm light radiating from the medallion across the card */
+.kk-glow {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--seal);
-  height: var(--seal);
-  margin: calc(var(--seal) / -2) 0 0 calc(var(--seal) / -2);
-  display: grid;
-  place-items: center;
-  z-index: 5;
+  z-index: 2;
+  inset: -6% -10%;
   pointer-events: none;
-  transform: translateZ(4px);
+  background:
+    radial-gradient(circle at 50% calc(var(--u) * var(--my) + 6%), rgba(255, 186, 60, 0.3) 0, rgba(255, 186, 60, 0.14) calc(var(--u) * var(--mr) * 1.5), transparent calc(var(--u) * var(--mr) * 2.8)),
+    radial-gradient(ellipse 60% 20% at 50% 100%, rgba(255, 196, 80, 0.3), transparent 70%);
+  mix-blend-mode: screen;
 }
-.seal__glow {
+
+/* light sweep across the card as it appears */
+.kk-card__fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kk-card__shine {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 244, 210, 0.28) 48%, rgba(255, 236, 180, 0.4) 50%, transparent 62%);
+  mix-blend-mode: screen;
+}
+/* seam of light where the ribbon parts */
+.kk-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--u) * 1.4);
+  margin-left: calc(var(--u) * -0.7);
+  opacity: 0;
+  transform: scaleY(0);
+  background: linear-gradient(90deg, transparent, #fff8e2 45%, #fff 50%, #fff8e2 55%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 4) calc(var(--u) * 1) rgba(255, 224, 150, 0.8);
+  pointer-events: none;
+}
+
+/* ---------- aura, medallion and names ---------- */
+.kk-aura {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--u) * var(--mx));
+  top: calc(var(--u) * var(--my));
+  width: calc(var(--u) * var(--mr) * 2.42);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.kk-aura__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: max(2px, calc(var(--u) * 0.45)) solid #fff3c8;
+  box-shadow:
+    0 0 calc(var(--u) * 0.6) #ffe9a6,
+    0 0 calc(var(--u) * 1.6) rgba(255, 214, 100, 1),
+    0 0 calc(var(--u) * 3.5) rgba(255, 200, 80, 0.85),
+    0 0 calc(var(--u) * 8) rgba(255, 190, 70, 0.45),
+    inset 0 0 calc(var(--u) * 0.8) rgba(255, 226, 130, 0.95),
+    inset 0 0 calc(var(--u) * 2.6) rgba(255, 204, 90, 0.45);
+  /* the ring is brightest at the sides where the hands touch it */
+  mask: conic-gradient(from 0deg, rgba(0, 0, 0, 0.55), #000 22% 28%, rgba(0, 0, 0, 0.7) 50%, #000 72% 78%, rgba(0, 0, 0, 0.55));
+  -webkit-mask: conic-gradient(from 0deg, rgba(0, 0, 0, 0.55), #000 22% 28%, rgba(0, 0, 0, 0.7) 50%, #000 72% 78%, rgba(0, 0, 0, 0.55));
+  animation: kk-aura 4.5s ease-in-out infinite;
+}
+.kk-aura::before {
+  /* sparkle dust in the ring */
+  content: "";
+  position: absolute;
+  inset: -6%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 12% 30%, #fff3c4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 20% 78%, #ffe9a6 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 22%, #fff3c4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 64%, #ffe9a6 0 1px, transparent 2px),
+    radial-gradient(circle at 6% 55%, #fff3c4 0 1px, transparent 2px),
+    radial-gradient(circle at 74% 92%, #ffe9a6 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 30% 6%, #ffe9a6 0 1px, transparent 2px);
+  opacity: 0.9;
+}
+.kk-aura__flash {
   position: absolute;
   inset: -20%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 236, 180, 0.9), rgba(255, 220, 150, 0) 65%);
   opacity: 0;
+  background: radial-gradient(circle, rgba(255, 252, 235, 0.95), rgba(255, 222, 140, 0.55) 35%, transparent 68%);
 }
-.seal__letters {
-  position: relative;
-  font-family: "Great Vibes", cursive;
-  font-size: calc(var(--seal) * 0.3);
-  line-height: 1;
-  padding: 0.12em 0.1em 0.2em;
-  white-space: nowrap;
-  background: linear-gradient(160deg, #6b4f1f 0%, #8c6a2e 35%, #5d4219 60%, #8c6a2e 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 246, 220, 0.75)) drop-shadow(0 -1px 0 rgba(80, 55, 20, 0.35));
-}
-.seal__letters em {
-  font-style: normal;
-  font-size: 0.55em;
-  margin: 0 0.05em;
-}
-
-.cover__hint {
-  position: absolute;
-  left: 50%;
-  top: calc(50% + var(--seal) * 0.43 + 22px);
-  transform: translate(-50%, 0) translateZ(4px);
-  z-index: 6;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  color: #fff8e6;
-  font-family: var(--f-display);
-  font-size: 0.78rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  text-shadow: 0 1px 6px rgba(30, 40, 20, 0.8);
-  background: radial-gradient(ellipse at center, rgba(32, 42, 26, 0.55), rgba(32, 42, 26, 0) 72%);
-  animation: hint 2.4s ease-in-out infinite;
-}
-html[data-lang="gu"] .cover__hint {
-  font-family: var(--f-gu);
-  letter-spacing: 0.02em;
-  text-transform: none;
-  font-size: 0.92rem;
-}
-.cover__hint svg {
-  animation: tap 2.4s ease-in-out infinite;
-}
-@keyframes hint {
+@keyframes kk-aura {
   0%,
   100% {
-    opacity: 0.75;
+    opacity: 0.85;
   }
   50% {
     opacity: 1;
   }
 }
-@keyframes tap {
+
+.kk-medallion {
+  --m: calc(var(--u) * var(--mr));
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--u) * (var(--mx) - var(--mr)));
+  top: calc(var(--u) * (var(--my) - var(--mr)));
+  width: calc(var(--m) * 2);
+  height: calc(var(--m) * 2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 calc(var(--m) * 0.04) calc(var(--m) * 0.08) rgba(40, 24, 4, 0.55)) drop-shadow(0 0 calc(var(--m) * 0.12) rgba(255, 214, 120, 0.5));
+  -webkit-tap-highlight-color: transparent;
+}
+.kk-medallion:focus-visible {
+  outline: 2px solid #f5e4b7;
+  outline-offset: 6px;
+}
+.kk-medallion__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kk-medallion__sheen {
+  /* soft light across the polished disc */
+  position: absolute;
+  inset: calc(100% * (1 - 147 / 193) / 2);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 60% 45% at 38% 28%, rgba(255, 252, 232, 0.55), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(150, 100, 30, 0.18) 100%);
+  pointer-events: none;
+}
+.kk-names {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--m) * 0.02);
+  color: #6a4417;
+  line-height: 1;
+  pointer-events: none;
+}
+.kk-name {
+  font-family: "Great Vibes", cursive;
+  font-size: calc(var(--m) * 0.47);
+  line-height: 1.05;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #7b5220 0%, #5a3810 55%, #7a5122 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 246, 214, 0.75));
+  padding: 0 0.12em;
+}
+.kk-amp {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--m) * 0.05);
+  margin: calc(var(--m) * -0.03) 0 calc(var(--m) * -0.06);
+  font-family: "Great Vibes", cursive;
+  font-size: calc(var(--m) * 0.3);
+  color: #6a4417;
+}
+.kk-arrow {
+  width: calc(var(--m) * 0.26);
+  height: auto;
+  color: #8a6127;
+}
+.kk-fleuron {
+  width: calc(var(--m) * 0.46);
+  height: auto;
+  color: #8a6127;
+  margin: calc(var(--m) * 0.02) 0;
+}
+
+/* ---------- Morpichh ---------- */
+.kk-feather {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--u) * (var(--mx) + var(--fl) * var(--mr)));
+  top: calc(var(--u) * (var(--my) + var(--ft) * var(--mr)));
+  width: calc(var(--u) * var(--fw) * var(--mr));
+  transform-origin: 31.7% 86.5%;
+  pointer-events: none;
+}
+.kk-feather img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform-origin: 31.7% 86.5%;
+  filter: drop-shadow(0 calc(var(--u) * 0.6) calc(var(--u) * 0.8) rgba(20, 30, 8, 0.45));
+  animation: kk-sway 6s ease-in-out infinite;
+}
+@keyframes kk-sway {
   0%,
-  60%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: rotate(0deg);
   }
-  30% {
-    transform: translateY(-4px) scale(0.92);
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+
+/* ---------- invitation line, dividers, button ---------- */
+.kk-invite {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+}
+.kk-divider {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  height: auto;
+  filter: drop-shadow(0 0 calc(var(--u) * 0.8) rgba(255, 210, 110, 0.55));
+}
+.kk-divider--lotus {
+  top: calc(var(--u) * var(--lotus-y));
+  width: calc(var(--u) * var(--lotus-w));
+}
+.kk-divider--scroll {
+  top: calc(var(--u) * var(--scroll-y));
+  width: calc(var(--u) * var(--scroll-w));
+}
+.kk-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * var(--title-y));
+  translate: 0 -50%;
+  margin: 0;
+  text-align: center;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * var(--title-size));
+  line-height: 1.2;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff8d8 0%, #f8d77c 45%, #dcab4c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 calc(var(--u) * 0.12) rgba(52, 36, 8, 0.95)) drop-shadow(0 calc(var(--u) * 0.15) calc(var(--u) * 0.2) rgba(30, 36, 10, 0.9)) drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 214, 120, 0.4));
+}
+html[data-lang="en"] .kk-title {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  font-style: italic;
+  font-size: calc(var(--u) * var(--title-size) * 1.08);
+}
+
+.kk-cta {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--u) * var(--cta-y));
+  width: calc(var(--u) * var(--cta-w));
+  height: calc(var(--u) * var(--cta-h));
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 1.6);
+  padding: 0 calc(var(--u) * 2);
+  border: max(1.5px, calc(var(--u) * 0.45)) solid transparent;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 0%, rgba(255, 230, 160, 0.16), transparent 70%) padding-box,
+    linear-gradient(180deg, #34491f 0%, #233816 55%, #182a0e 100%) padding-box,
+    linear-gradient(180deg, #fff2bd 0%, #d9a94c 35%, #f6dc8f 60%, #a5762a 100%) border-box;
+  box-shadow:
+    0 0 calc(var(--u) * 2.6) rgba(255, 206, 100, 0.45),
+    0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(0, 0, 0, 0.45),
+    inset 0 calc(var(--u) * 0.3) calc(var(--u) * 1) rgba(0, 0, 0, 0.45);
+  color: #f3d78a;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * var(--cta-h) * 0.44);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 0.4s, filter 0.4s;
+  -webkit-tap-highlight-color: transparent;
+}
+.kk-cta span {
+  background: linear-gradient(180deg, #fff1bf 0%, #f0cc72 55%, #d5a84e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-top: 0.08em;
+}
+html[data-lang="en"] .kk-cta {
+  font-family: "Cinzel", serif;
+  font-size: calc(var(--u) * var(--cta-h) * 0.3);
+  letter-spacing: 0.04em;
+}
+.kk-cta__chev {
+  width: 0.95em;
+  height: 0.95em;
+  color: #f3d78a;
+  flex: none;
+}
+.kk-cta::before,
+.kk-cta::after {
+  /* light catching the button's rim, top and bottom */
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: calc(var(--u) * 1.4);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 246, 210, 0.95), rgba(255, 214, 120, 0.4) 40%, transparent 70%);
+  pointer-events: none;
+}
+.kk-cta::before {
+  top: calc(var(--u) * -0.9);
+}
+.kk-cta::after {
+  bottom: calc(var(--u) * -0.9);
+}
+.kk-cta:focus-visible {
+  outline: 2px solid #f5e4b7;
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  .kk-cta:hover {
+    filter: brightness(1.12);
+    box-shadow:
+      0 0 calc(var(--u) * 4) rgba(255, 214, 120, 0.65),
+      0 calc(var(--u) * 0.8) calc(var(--u) * 2) rgba(0, 0, 0, 0.45),
+      inset 0 calc(var(--u) * 0.3) calc(var(--u) * 1) rgba(0, 0, 0, 0.45);
+  }
+  .kk-medallion:hover .kk-medallion__sheen {
+    background:
+      radial-gradient(ellipse 60% 45% at 38% 28%, rgba(255, 252, 232, 0.75), transparent 70%),
+      radial-gradient(circle at 50% 50%, transparent 62%, rgba(150, 100, 30, 0.18) 100%);
+  }
+}
+
+/* ---------- the divine hands ---------- */
+.kk-hand {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+}
+.kk-hand img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(var(--u) * 1.2) calc(var(--u) * 1.4) rgba(8, 14, 4, 0.5));
+}
+/* placed by the fingertip: (tip − tip-offset-in-image × width) */
+.kk-hand--radha {
+  width: calc(var(--u) * var(--radha-w));
+  left: calc(var(--u) * (var(--radha-x) - var(--fx) * var(--radha-w)));
+  top: calc(var(--u) * (var(--radha-y) - var(--fy) * var(--har) * var(--radha-w)));
+}
+.kk-hand--krishna {
+  width: calc(var(--u) * var(--krishna-w));
+  left: calc(var(--u) * (var(--krishna-x) - var(--fx) * var(--krishna-w)));
+  top: calc(var(--u) * (var(--krishna-y) - var(--fy) * var(--har) * var(--krishna-w)));
+}
+/* light where each fingertip meets the aura */
+.kk-touch {
+  position: absolute;
+  z-index: 6;
+  width: calc(var(--u) * 11);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 240, 1) 0%, rgba(255, 236, 160, 0.85) 12%, rgba(255, 206, 100, 0.35) 34%, transparent 66%),
+    linear-gradient(90deg, transparent 10%, rgba(255, 240, 190, 0.7) 50%, transparent 90%) center / 100% 4% no-repeat;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.kk-touch--l {
+  left: calc(var(--u) * (var(--radha-x) + 0.6));
+  top: calc(var(--u) * var(--radha-y));
+}
+.kk-touch--r {
+  left: calc(var(--u) * (var(--krishna-x) - 0.6));
+  top: calc(var(--u) * var(--krishna-y));
+}
+
+.cover__skip.kk-skip {
+  z-index: 12;
+  opacity: 0.75;
+}
+@media (orientation: landscape) {
+  .cover__skip.kk-skip {
+    left: auto;
+    right: calc(18px + env(safe-area-inset-right, 0px));
+    transform: none;
+  }
+}
+
+/* ---------- the floating controls while the card is showing ---------- */
+html[data-intro="cover"] .lang-switch,
+html[data-intro="cover"] .music-toggle {
+  background: linear-gradient(180deg, rgba(110, 58, 24, 0.92), rgba(62, 30, 10, 0.92));
+  box-shadow: inset 0 0 0 1.5px rgba(234, 195, 107, 0.75), 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-intro="cover"] .lang-switch button.is-active {
+  background: linear-gradient(180deg, #f5e4b7, #c6a052);
+  color: #3d1f0c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-lamp__glow,
+  .kk-aura__ring,
+  .kk-feather img {
+    animation: none;
   }
 }
 
@@ -391,13 +880,4 @@ html[data-lang="gu"] .cover__skip {
   text-transform: none;
   font-size: 0.85rem;
 }
-.cover__skip--curtain {
-  background: rgba(90, 64, 38, 0.45);
-}
 
-@media (hover: hover) {
-  .cover__card:hover .seal__glow {
-    opacity: 0.45;
-    transition: opacity 0.4s;
-  }
-}

@@ -24,20 +24,29 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Critical cover artwork: the closed invitation paints immediately -->
-    <link rel="preload" as="image" href="/assets/invitation/flap-sm.webp" media="(max-width: 700px)" />
-    <link rel="preload" as="image" href="/assets/invitation/flap-r-sm.webp" media="(max-width: 700px)" />
-    <link rel="preload" as="image" href="/assets/invitation/flap.webp" media="(min-width: 701px)" />
-    <link rel="preload" as="image" href="/assets/invitation/flap-r.webp" media="(min-width: 701px)" />
-    <link rel="preload" as="image" href="/assets/invitation/seal.webp" />
+    <!-- Critical cover artwork: the closed kankotri paints as soon as the entry plays -->
+    <link rel="preload" as="image" href="/assets/intro/card-m-l.webp" media="(orientation: portrait)" />
+    <link rel="preload" as="image" href="/assets/intro/card-m-r.webp" media="(orientation: portrait)" />
+    <link rel="preload" as="image" href="/assets/intro/card-d-l.webp" media="(orientation: landscape)" />
+    <link rel="preload" as="image" href="/assets/intro/card-d-r.webp" media="(orientation: landscape)" />
+    <link rel="preload" as="image" href="/assets/intro/medallion.webp" />
+    <link rel="preload" as="image" href="/assets/intro/morpichh.webp" />
+    <link rel="preload" as="image" imagesrcset="/assets/intro/hand-radha-sm.webp 541w, /assets/intro/hand-radha.webp 984w" imagesizes="(orientation: portrait) 56vw, 31vw" />
+    <link rel="preload" as="image" imagesrcset="/assets/intro/hand-krishna-sm.webp 488w, /assets/intro/hand-krishna.webp 888w" imagesizes="(orientation: portrait) 50vw, 28vw" />
+    <link rel="preload" as="image" href="/assets/hero/lantern-hanging.webp" />
 
-    <!-- Hero stage revealed by the curtains: velvet, valance and palace -->
-    <link rel="preload" as="image" href="/assets/hero/velvet-panel.webp" />
-    <!-- Exactly the file the hero <picture> chooses: the portrait crop on portrait
-         phones/tablets, the full palace everywhere else (palace-md is only the
-         faint Blessings backdrop on portrait screens, so it is never preloaded). -->
-    <link rel="preload" as="image" href="/assets/hero/palace-portrait.webp" media="(max-width: 1024px) and (orientation: portrait)" />
-    <link rel="preload" as="image" href="/assets/hero/palace.webp" media="not all and (max-width: 1024px) and (orientation: portrait)" />
+    <!-- Hero palace, loaded while the kankotri plays so the reveal never flickers.
+         Exactly the files the hero <picture> elements choose: the portrait plate
+         when the screen is taller than wide, the landscape plate otherwise. -->
+    <link rel="preload" as="image" href="/assets/palace/plate-m.webp" media="(max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/chandelier-m.webp" media="(max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/plate-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/chandelier-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/drape-l-m.webp" media="(max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/drape-r-m.webp" media="(max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/drape-l-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/drape-r-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
+    <link rel="preload" as="image" href="/assets/palace/curtain-panel.webp" />
   </head>
   <body>
     <div id="root"></div>

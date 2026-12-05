@@ -1,21 +1,5 @@
 import { memo } from "react";
 
-/**
- * Royal swag valance with gold tassels. Shared by the curtain reveal and the
- * hero so both render at exactly the same place: when the intro overlay is
- * removed the hand-off is invisible.
- */
-export const Valance = memo(function Valance({ className = "" }) {
-  // The swags are a seamless repeating strip, so the valance height is set
-  // by --valance-h (capped by the viewport height) rather than by its width.
-  return (
-    <div className={`valance ${className}`} aria-hidden="true">
-      <span className="valance__rod" />
-      <span className="valance__swags" />
-    </div>
-  );
-});
-
 /** Layered royal garden (sky + palace, trees + fountain, flowers). */
 export const GardenScene = memo(function GardenScene({ className = "", flowers = true, parallax = true, eager = false }) {
   const loading = eager ? "eager" : "lazy";

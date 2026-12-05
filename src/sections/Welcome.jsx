@@ -1,273 +1,251 @@
-import { useLayoutEffect, useRef } from "react";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { gsap } from "../animations/gsap.js";
 import { useApp } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { coupleOrder } from "../utils/content.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
-import { Valance } from "../components/Drapery.jsx";
-import { Monogram } from "../components/Ornaments.jsx";
-import SplitText from "../components/SplitText.jsx";
 import Particles from "../components/Particles.jsx";
+import art from "./palaceArt.json";
 
-const A = "/assets/hero/";
-const PETALS = { src: `${A}petals.webp`, count: 12, cell: 72 };
+const P = "/assets/palace/";
+const PETALS = { src: "/assets/hero/petals.webp", count: 12, cell: 72 };
+// The portrait plate is used whenever the screen is taller than it is wide
+// (phones and portrait tablets). Keep in step with hero.css.
+const PORTRAIT = "(max-aspect-ratio: 1/1)";
 
 /**
- * Hero — a royal Gujarati palace courtyard revealed by velvet curtains.
+ * Inline position of a layer from palaceArt.json: --d* for the landscape
+ * plate and --m* for the portrait one, in % of the plate. hero.css picks the
+ * set with the same media query as the <picture> sources.
+ */
+function place(group, name, i) {
+  const pick = (k) => (i === undefined ? art[k][group][name] : art[k][group][name][i]);
+  const d = pick("d");
+  const m = pick("m");
+  const s = {};
+  for (const [k, v] of [["d", d], ["m", m]]) {
+    if ("w" in v) Object.assign(s, { [`--${k}x`]: `${v.x}%`, [`--${k}y`]: `${v.y}%`, [`--${k}w`]: `${v.w}%`, [`--${k}h`]: `${v.h}%`, [`--${k}hn`]: v.h, [`--${k}wn`]: v.w });
+    else Object.assign(s, { [`--${k}x`]: `${v.x}%`, [`--${k}y`]: `${v.y}%`, [`--${k}r`]: v.r });
+  }
+  return s;
+}
+
+/** A layer cut from the reference: its own image for each plate. */
+const Layer = memo(function Layer({ name, className = "", children, ...rest }) {
+  return (
+    <div className={`pz ${className}`} style={place("layers", name)} aria-hidden="true" {...rest}>
+      <picture>
+        <source media={PORTRAIT} srcSet={`${P}${name}-m.webp`} />
+        <img src={`${P}${name}-d.webp`} alt="" decoding="async" draggable="false" />
+      </picture>
+      {children}
+    </div>
+  );
+});
+
+/** Glows over the lamps painted in the plate (kindled by the entry). */
+const Lights = memo(function Lights() {
+  const one = (name, cls = name) => <span key={name} className={`hero__glow hero__glow--${cls}`} style={place("lights", name)} />;
+  const many = (name) =>
+    art.d.lights[name].map((_, i) => (
+      <span key={`${name}${i}`} className={`hero__glow hero__glow--${name}`} data-i={i} style={place("lights", name, i)} />
+    ));
+  return (
+    <div className="hero__lights" aria-hidden="true">
+      {one("arch")}
+      {one("chandelier")}
+      {many("lantern")}
+      {many("stand")}
+      {many("pillar")}
+      {many("crown")}
+      {one("rangoli")}
+      {many("diya")}
+    </div>
+  );
+});
+
+/**
+ * Hero — the divine royal palace revealed after the kankotri opens.
  *
- * Layers (back → front):
- *   1 sky & ambient light · 2 palace · 3 garden, pedestals & lanterns
- *   4 fountain (in normal flow, always below the date) · 5 foreground flowers
- *   6 curtains, valance & hanging lanterns · 7 invitation text
- *   8 petals & gold particles · 9 scroll cue (controls are global, fixed)
+ * Layers inside the stage (back → front), all placed in % of the plate:
+ *   1 palace plate · 2 fountain water, chandelier
+ *   3 dusk (lifted as the palace is lit) · 4 lamp glows & diya flames
+ *   5 Morpichh, ornaments, wedding text, date frame · 6 petals · 7 scroll button
+ * Outside the stage: the tied-back drapes (at the plate's edges, or the
+ * screen's on screens wider than the plate) and the two closed curtains
+ * that part during the entry.
  */
 export default function Welcome() {
   const { config, tx, t, lang, phase, reducedMotion } = useApp();
   const ref = useRef(null);
-  // Sway, flicker, water and shimmer loops pause once the hero scrolls away.
+  // Sway, flicker, water and sheen loops pause once the hero scrolls away.
   const live = useInView(ref, { rootMargin: "80px" });
   const [a, b] = coupleOrder(config);
   const { wedding } = config;
   const date = zonedToDate(wedding.date, wedding.time, wedding.timezone);
-  const ready = phase === "done";
-  const revealing = phase === "curtain" || ready;
+  const revealing = phase === "curtain" || phase === "done";
 
-  /* ---------- Entrance: palace reveal, drapes, monogram, names ---------- */
+  /* ---------- Entry: light → curtains → lamps → Morpichh → invitation ---------- */
   useLayoutEffect(() => {
     if (!revealing) return undefined;
     const q = gsap.utils.selector(ref);
     const ctx = gsap.context(() => {
-      if (reducedMotion) return;
-      // Behind the parting curtains the stage settles slowly; on a repeat
-      // visit (no curtains) the same reveal simply runs a little quicker.
-      const withCurtains = phase === "curtain";
-      const tl = gsap.timeline({ delay: withCurtains ? 0.35 : 0.05, defaults: { ease: "power3.out" } });
-      tl.fromTo(q(".hero__scene"), { scale: 1.07 }, { scale: 1, duration: withCurtains ? 3.4 : 2.4, ease: "power2.out" }, 0)
-        .fromTo(q(".hero__sun"), { opacity: 0 }, { opacity: 1, duration: 2.4 }, 0)
-        .fromTo(q(".hero__curtain--l"), { xPercent: -45, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 2.2 }, withCurtains ? 0.6 : 0)
-        .fromTo(q(".hero__curtain--r"), { xPercent: 45, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 2.2 }, "<")
-        .fromTo(q(".hero__hang"), { yPercent: -60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.8, stagger: 0.15 }, "<0.3")
-        .fromTo(q(".hero__chandelier"), { yPercent: -45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.8 }, "<0.1")
-        .fromTo(q(".hero__front img"), { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.6, stagger: 0.08 }, 0.3)
-        .fromTo(q(".fountain"), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.6 }, 0.5)
-        .fromTo(q("[data-in='eyebrow']"), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, withCurtains ? 1.1 : 0.4)
+      if (reducedMotion) {
+        gsap.from(q(".hero__reveal"), { opacity: 0, duration: 0.8, stagger: 0.05 });
+        return;
+      }
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      // 1 · the palace emerges from the kankotri's light (0 – 0.8 s)
+      tl.fromTo(q(".hero__stage"), { scale: 1.045 }, { scale: 1, duration: 2.6, ease: "power2.out" }, 0)
+        .fromTo(q(".hero__dusk"), { opacity: 1 }, { opacity: 0, duration: 1.8, ease: "sine.inOut" }, 0.2)
+        // 2 · the emerald curtains draw apart (0.5 – 1.8 s)
+        .fromTo(q(".hero__curtain--l"), { x: 0, xPercent: -8, scaleX: 1 }, { x: 0, xPercent: -101, scaleX: 0.72, duration: 1.3, ease: "power2.inOut" }, 0.5)
+        .fromTo(q(".hero__curtain--r"), { x: 0, xPercent: 8, scaleX: 1 }, { x: 0, xPercent: 101, scaleX: 0.72, duration: 1.3, ease: "power2.inOut" }, 0.5)
+        .fromTo(q(".hero__drape"), { filter: "brightness(0.45)" }, { filter: "brightness(1)", duration: 1.8, ease: "sine.inOut", clearProps: "filter" }, 0.2)
+        .fromTo(q(".hero__drape-sheen"), { opacity: 0 }, { opacity: 1, duration: 1 }, 1.2)
+        // 3 · the lamps are lit, one after another (1 – 2 s)
+        .fromTo(q(".hero__glow--arch"), { opacity: 0 }, { opacity: 1, duration: 1.2 }, 0.8)
+        .fromTo(q(".hero__glow--chandelier"), { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.9 }, 1.0)
+        .fromTo(q(".hero__glow--lantern"), { opacity: 0 }, { opacity: 1, duration: 0.8, stagger: 0.12 }, 1.2)
+        .fromTo(q(".hero__glow--pillar, .hero__glow--crown, .hero__glow--stand"), { opacity: 0 }, { opacity: 1, duration: 0.8, stagger: 0.04 }, 1.35)
+        .fromTo(q(".hero__glow--diya, .hero__glow--rangoli"), { opacity: 0 }, { opacity: 1, duration: 0.7, stagger: 0.06 }, 1.55)
+        .fromTo(q(".hero__water"), { opacity: 0 }, { opacity: 1, duration: 0.8 }, 1.6)
+        // 4 · the Morpichh descends to its place above the names (1.8 – 2.8 s)
         .fromTo(
-          q(".hero__mono"),
-          { scale: 0.5, rotate: -25, opacity: 0 },
-          { scale: 1, rotate: 0, opacity: 1, duration: 1.3, ease: "back.out(1.6)" },
-          "<0.15"
+          q(".hero__feather"),
+          { opacity: 0, yPercent: -140, xPercent: 18, rotate: -16 },
+          { opacity: 1, yPercent: 0, xPercent: 0, rotate: 0, duration: 1.1, ease: "sine.out" },
+          1.8
         )
-        .fromTo(q(".hero__mono-glow"), { scale: 0.4, opacity: 0 }, { scale: 1.35, opacity: 0.9, duration: 0.8, yoyo: true, repeat: 1 }, "<0.2")
+        .fromTo(q(".hero__aura"), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.9 }, 2.3)
+        // 5 · the invitation, line by line (2.5 – 4 s)
         .fromTo(
-          q(".hero__name .char"),
-          { y: 34, opacity: 0, filter: "blur(8px)" },
-          { y: 0, opacity: 1, filter: "blur(0px)", duration: 1.1, stagger: 0.06, clearProps: "filter" },
-          "<0.35"
-        )
-        .fromTo(q(".hero__amp"), { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: "back.out(2)" }, "<0.3")
-        .fromTo(q("[data-in='rest']"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.14 }, "-=0.6");
+          q("[data-in]"),
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.8, stagger: { each: 0.13, from: "start" }, clearProps: "transform" },
+          2.5
+        );
     }, ref);
     return () => ctx.revert();
-    // Language changes re-render the text but must not replay the reveal.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Language and music changes re-render the text but must not replay it.
   }, [revealing, reducedMotion]);
 
-  /* ---------- Depth: scroll + pointer parallax, transform only ---------- */
-  useLayoutEffect(() => {
-    if (!ready || reducedMotion) return undefined;
-    const q = gsap.utils.selector(ref);
-    const ctx = gsap.context(() => {
-      const layers = q("[data-depth]");
-      layers.forEach((el) => {
-        const d = parseFloat(el.dataset.depth);
-        gsap.to(el, {
-          y: () => d * window.innerHeight * 0.35,
-          ease: "none",
-          scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: 0.6, invalidateOnRefresh: true },
-        });
-      });
-      gsap.to(q(".hero__content"), {
-        yPercent: -10,
-        opacity: 0.25,
-        ease: "none",
-        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      const movers = layers.map((el) => ({ d: parseFloat(el.dataset.depth), to: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }) }));
-      const onMove = (e) => {
-        const nx = e.clientX / window.innerWidth - 0.5;
-        movers.forEach(({ d, to }) => to(-nx * d * 60));
-      };
-      window.addEventListener("pointermove", onMove, { passive: true });
-      return () => window.removeEventListener("pointermove", onMove);
-    }, ref);
-    return () => ctx.revert();
-  }, [ready, reducedMotion]);
+  const names = `${a.name.en} & ${b.name.en}`;
 
   return (
     <section ref={ref} id="welcome" className={`hero${live ? " is-live" : ""}`} aria-labelledby="welcome-title">
-      {/* ---------- Decorative scene (layers 1–3, 5, 6) ---------- */}
-      <div className="hero__scene" aria-hidden="true">
-        <div className="hero__sky" />
-        <div className="hero__sun" />
-
-        <div className="hero__layer hero__palace-wrap" data-depth="0.12">
-          {/* The palace and its inner arch share one box, scaled as a unit, so
-              the invitation always sits exactly inside the central arch. */}
-          <div className="hero__arch">
-            <picture>
-              <source media="(max-width: 1024px) and (orientation: portrait)" srcSet={`${A}palace-portrait.webp`} width="820" height="895" />
-              <img
-                className="hero__palace"
-                src={`${A}palace.webp`}
-                width="1800"
-                height="892"
-                alt=""
-                decoding="async"
-                fetchPriority="high"
-              />
+      <div className="hero__view">
+        <div className="hero__stage">
+          {/* the palace's own edges, mirrored, wherever the screen is wider than
+              the plate (wide laptops, square tablets) */}
+          {["l", "r"].map((s) => (
+            <picture key={s} className={`hero__mirror hero__mirror--${s}`} aria-hidden="true">
+              <source media={PORTRAIT} srcSet={`${P}plate-m.webp`} />
+              <img src={`${P}plate-d.webp`} alt="" decoding="async" draggable="false" />
             </picture>
-            <InnerArch />
+          ))}
+
+          {/* 1 · the palace */}
+          <picture className="hero__plate" aria-hidden="true">
+            <source media={PORTRAIT} srcSet={`${P}plate-m.webp`} width="941" height="1672" />
+            <img src={`${P}plate-d.webp`} width="1672" height="941" alt="" decoding="async" fetchPriority="high" draggable="false" />
+          </picture>
+
+          {/* 2 · fountain water, chandelier */}
+          <span className="hero__water pz" style={place("layers", "water")} aria-hidden="true" />
+          <Layer name="chandelier" className="hero__chandelier" />
+
+          {/* 3 · dusk before the lamps are lit */}
+          <span className="hero__dusk" aria-hidden="true" />
+
+          {/* 4 · lamp glows */}
+          <Lights />
+
+          {/* 5 · the invitation */}
+          <div className="hero__invite">
+            <Layer name="morpichh" className="hero__feather hero__reveal">
+              <span className="hero__aura" />
+            </Layer>
+            <p className="hero__line hero__line--w hero__eyebrow hero__reveal" data-in style={place("text", "eyebrow")}>
+              <span>{tx(config.welcome.eyebrow)}</span>
+            </p>
+            <Layer name="divider-1" className="hero__orn hero__reveal" data-in />
+            <h1 id="welcome-title" className="hero__names">
+              <span className="visually-hidden">{names}</span>
+              <span className="hero__line hero__name hero__reveal" data-in style={place("text", "name1")} aria-hidden="true">
+                <span>{a.name.en}</span>
+              </span>
+              <Layer name="flourish-l" className="hero__orn hero__flourish hero__reveal" data-in />
+              <Layer name="flourish-r" className="hero__orn hero__flourish hero__reveal" data-in />
+              <Layer name="rule" className="hero__orn hero__reveal" data-in />
+              <span className="hero__line hero__amp hero__reveal" data-in style={place("text", "amp")} aria-hidden="true">
+                <span>&amp;</span>
+              </span>
+              <span className="hero__line hero__name hero__reveal" data-in style={place("text", "name2")} aria-hidden="true">
+                <span>{b.name.en}</span>
+              </span>
+            </h1>
+            <Layer name="divider-2" className="hero__orn hero__reveal" data-in />
+            <p className="hero__line hero__line--w hero__tagline hero__reveal" data-in style={place("text", "tagline")}>
+              <span>{tx(config.welcome.tagline)}</span>
+            </p>
+            <Layer name="divider-3" className="hero__orn hero__reveal" data-in />
+            <div className="hero__date-wrap hero__reveal" data-in>
+              <Layer name="frame" className="hero__frame" />
+              <p className="hero__line hero__line--w hero__date" style={place("text", "date")}>
+                <span>
+                  <CalendarMark />
+                  <time dateTime={wedding.date}>{formatDate(date, lang, wedding.timezone, { weekday: "long" })}</time>
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* 6 · petals and golden dust */}
+          <Particles petals={14} gold={18} sprite={PETALS} className="hero__particles" />
+
+          {/* 7 · scroll button */}
+          <div className="hero__cue-wrap hero__reveal" data-in>
+            <Layer name="button" className="hero__cue-art" />
+            <a href="#blessings" className="pz hero__cue" style={place("layers", "button")} aria-label={t("scrollToBegin")}>
+              <svg className="hero__chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5.5 9 12 15.5 18.5 9" />
+              </svg>
+            </a>
           </div>
         </div>
-        <div className="hero__haze" />
 
-        <div className="hero__layer hero__garden" data-depth="0.2">
-          <img className="hero__cypress hero__cypress--l" src={`${A}cypress-2.webp`} width="256" height="720" alt="" decoding="async" />
-          <img className="hero__cypress hero__cypress--r" src={`${A}cypress.webp`} width="232" height="720" alt="" decoding="async" />
-          {["l", "r"].map((s) => (
-            <div key={s} className={`hero__plinth hero__plinth--${s}`}>
-              <span className="lantern-glow" />
-              <img className="hero__lamp" src={`${A}lantern.webp`} width="170" height="360" alt="" decoding="async" />
-              <img className="hero__pedestal" src={`${A}pedestal.webp`} width="235" height="420" alt="" decoding="async" />
-            </div>
-          ))}
-        </div>
-
-        <div className="hero__layer hero__front" data-depth="0.32">
-          <img className="hero__plants hero__plants--l" src={`${A}plants-sm.webp`} srcSet={`${A}plants-sm.webp 520w, ${A}plants.webp 900w`} sizes="40vw" width="900" height="490" alt="" decoding="async" />
-          <img className="hero__plants hero__plants--r" src={`${A}plants-sm.webp`} srcSet={`${A}plants-sm.webp 520w, ${A}plants.webp 900w`} sizes="40vw" width="900" height="490" alt="" decoding="async" />
-          <img className="hero__bouquet hero__bouquet--l" src={`${A}bouquet-2-sm.webp`} srcSet={`${A}bouquet-2-sm.webp 520w, ${A}bouquet-2.webp 900w`} sizes="40vw" width="900" height="460" alt="" decoding="async" />
-          <img className="hero__bouquet hero__bouquet--r" src={`${A}bouquet-sm.webp`} srcSet={`${A}bouquet-sm.webp 520w, ${A}bouquet.webp 900w`} sizes="40vw" width="900" height="383" alt="" decoding="async" />
-        </div>
-
-        <div className="hero__drapes">
-          <img className="hero__curtain hero__curtain--l" src={`${A}curtain-l.webp`} srcSet={`${A}curtain-l-sm.webp 317w, ${A}curtain-l.webp 572w`} sizes="(max-width: 700px) 45vw, 30vw" width="572" height="1300" alt="" decoding="async" fetchPriority="high" />
-          <img className="hero__curtain hero__curtain--r" src={`${A}curtain-r.webp`} srcSet={`${A}curtain-r-sm.webp 301w, ${A}curtain-r.webp 543w`} sizes="(max-width: 700px) 45vw, 30vw" width="543" height="1300" alt="" decoding="async" fetchPriority="high" />
-          {["l", "r"].map((s) => (
-            <div key={s} className={`hero__hang hero__hang--${s}`}>
-              <span className="lantern-glow" />
-              <img src={`${A}lantern-hanging.webp`} width="192" height="520" alt="" decoding="async" />
-            </div>
-          ))}
-          {/* royal chandelier (jhoomar) hanging from the valance above the arch */}
-          <div className="hero__chandelier">
-            <span className="hero__chandelier-glow" />
-            <img src={`${A}chandelier-sm.webp`} srcSet={`${A}chandelier-sm.webp 260w, ${A}chandelier.webp 520w`} sizes="130px" width="520" height="627" alt="" decoding="async" />
+        {/* the tied-back drapes, held at the screen's edges */}
+        {["l", "r"].map((s) => (
+          <div key={s} className={`hero__drape hero__drape--${s}`} style={place("layers", `drape-${s}`)} aria-hidden="true">
+            <picture>
+              <source media={PORTRAIT} srcSet={`${P}drape-${s}-m.webp`} />
+              <img src={`${P}drape-${s}-d.webp`} alt="" decoding="async" draggable="false" />
+            </picture>
+            <span className="hero__drape-sheen" />
           </div>
-          <Valance />
-        </div>
+        ))}
       </div>
 
-      {/* ---------- Invitation (layer 7) + fountain (layer 4) ---------- */}
-      <div className="hero__content">
-        <p className="hero__eyebrow" data-in="eyebrow">
-          <span className="hero__eyebrow-text">{tx(config.welcome.eyebrow)}</span>
-          <span className="hero__rule" aria-hidden="true" />
-        </p>
-        <div className="hero__mono">
-          <span className="hero__mono-glow" aria-hidden="true" />
-          <Monogram size={88} />
-        </div>
-        <h1 id="welcome-title" className="hero__names">
-          <SplitText text={tx(a.name)} className="hero__name" />
-          <span className="hero__amp" aria-hidden="true">
-            {t("and")}
-          </span>
-          <span className="visually-hidden"> {t("and")} </span>
-          <SplitText text={tx(b.name)} className="hero__name" />
-        </h1>
-        <img className="hero__flourish" data-in="rest" src={`${A}divider-scroll.webp`} width="760" height="119" alt="" aria-hidden="true" decoding="async" />
-        <p className="hero__tagline" data-in="rest">
-          {tx(config.welcome.tagline)}
-        </p>
-        <img className="hero__lotus" data-in="rest" src={`${A}divider-lotus.webp`} width="760" height="130" alt="" aria-hidden="true" decoding="async" />
-        <p className="hero__date" data-in="rest">
-          <CalendarDays className="hero__date-icon" aria-hidden="true" />
-          <time dateTime={wedding.date}>{formatDate(date, lang, wedding.timezone, { weekday: "long" })}</time>
-        </p>
+      {/* closed emerald curtains, parted by the entry */}
+      <div className="hero__curtains" aria-hidden="true">
+        <span className="hero__curtain hero__curtain--l" />
+        <span className="hero__curtain hero__curtain--r" />
       </div>
-
-      <div className="hero__stage" aria-hidden="true">
-        <div className="fountain">
-          <img className="fountain__img" src={`${A}fountain-sm.webp`} srcSet={`${A}fountain-sm.webp 560w, ${A}fountain.webp 900w`} sizes="(max-width: 700px) 80vw, 460px" width="900" height="678" alt="" decoding="async" />
-          <span className="fountain__jet" />
-          <span className="fountain__fall fountain__fall--1" />
-          <span className="fountain__fall fountain__fall--2" />
-          <span className="fountain__fall fountain__fall--3" />
-          <span className="fountain__ripple" />
-        </div>
-      </div>
-
-      {/* ---------- Particles (layer 8) ---------- */}
-      <Particles petals={18} gold={30} sprite={PETALS} className="hero__particles" />
-
-      {/* ---------- Scroll cue (layer 9) ---------- */}
-      <a href="#blessings" className="hero__cue" aria-label={t("scrollToBegin")}>
-        <span>{t("scrollToBegin")}</span>
-        <ChevronDown size={18} aria-hidden="true" />
-      </a>
-      <img className="hero__border" src={`${A}border-lotus-sm.webp`} srcSet={`${A}border-lotus-sm.webp 900w, ${A}border-lotus.webp 1800w`} sizes="min(100vw, 1100px)" width="1800" height="165" alt="" aria-hidden="true" loading="lazy" decoding="async" />
     </section>
   );
 }
 
-/*
- * Inner arch: a cream panel with a fine gold double outline that sits just
- * inside the palace's scalloped central opening (it also hides the hanging
- * lantern and the distant palace behind the text). Drawn in the opening's own
- * pixel space (346 × 493 units of the 1800 × 892 palace), so it scales with it.
- */
-const ARCH_PATH = "M0 493V134C0 60 90 30 173 0C256 30 346 60 346 134V493Z";
-
-function InnerArch() {
+/** The calendar mark of the reference's date frame. */
+function CalendarMark() {
   return (
-    <svg className="hero__panel" viewBox="0 0 346 493" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="hero-panel-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fffbf2" />
-          <stop offset="0.5" stopColor="#fff4e1" />
-          <stop offset="1" stopColor="#f7e5c3" />
-        </linearGradient>
-        <radialGradient id="hero-panel-glow" cx="0.5" cy="0.34" r="0.62">
-          <stop offset="0" stopColor="#fffdf7" stopOpacity="0.95" />
-          <stop offset="1" stopColor="#fffdf7" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="hero-panel-gold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#a5762a" />
-          <stop offset="0.5" stopColor="#f0d185" />
-          <stop offset="1" stopColor="#a5762a" />
-        </linearGradient>
-        <pattern id="hero-panel-jali" width="26" height="26" patternUnits="userSpaceOnUse">
-          <path d="M13 4 15.4 13 13 22 10.6 13Z M4 13 13 10.6 22 13 13 15.4Z" fill="#c49a48" opacity="0.08" />
-        </pattern>
-        <linearGradient id="hero-panel-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0.9" stopColor="#fff" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <mask id="hero-panel-mask" maskContentUnits="userSpaceOnUse">
-          <rect width="346" height="493" fill="url(#hero-panel-fade)" />
-        </mask>
-      </defs>
-      <g mask="url(#hero-panel-mask)">
-        <path d={ARCH_PATH} fill="url(#hero-panel-fill)" />
-        <path d={ARCH_PATH} fill="url(#hero-panel-jali)" />
-        <path d={ARCH_PATH} fill="url(#hero-panel-glow)" />
-        <path d={ARCH_PATH} fill="none" stroke="url(#hero-panel-gold)" strokeWidth="3.2" />
-        <path d={ARCH_PATH} transform="translate(9 13) scale(0.948 0.974)" fill="none" stroke="#c49a48" strokeWidth="1.1" opacity="0.75" />
-      </g>
+    <svg className="hero__cal" viewBox="0 0 32 32" aria-hidden="true">
+      <rect x="4" y="6.5" width="24" height="21.5" rx="4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+      <path d="M4 12.5h24" stroke="currentColor" strokeWidth="2" />
+      <path d="M10.5 3.5v6M21.5 3.5v6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+      {[0, 1, 2].map((r) =>
+        [0, 1, 2, 3].map((c) => <rect key={`${r}${c}`} x={8.6 + c * 4.1} y={15.6 + r * 3.8} width="2.4" height="2.2" rx="0.5" fill="currentColor" />)
+      )}
     </svg>
   );
 }

@@ -520,46 +520,51 @@ html[data-lang="gu"] .field > legend {
   gap: 8px;
   align-items: center;
 }
+/* royal emerald with a fine gold rim, cream and gold marks (matches the hero) */
 .lang-switch {
   display: flex;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(101, 13, 27, 0.84);
+  background: linear-gradient(180deg, rgba(24, 66, 44, 0.94), rgba(14, 42, 27, 0.94));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  box-shadow: inset 0 0 0 1px rgba(233, 207, 142, 0.6), 0 4px 14px rgba(60, 8, 16, 0.25);
+  box-shadow: inset 0 0 0 1.25px rgba(214, 172, 92, 0.9), inset 0 0 0 2.5px rgba(16, 43, 24, 0.6), 0 4px 14px rgba(10, 30, 18, 0.35);
 }
 .lang-switch button {
-  min-width: 40px;
-  height: 32px;
+  min-width: 42px;
+  height: 34px;
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--c-champagne);
+  color: #f6e6bf;
   font-family: var(--f-display);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
 }
 .lang-switch button[lang="gu"] {
   font-family: var(--f-gu);
   font-size: 0.95rem;
+  letter-spacing: 0;
 }
 .lang-switch button.is-active {
-  background: var(--gold-grad);
-  color: var(--c-ink);
+  background: radial-gradient(circle at 40% 30%, #fbe7b0, #e0b664 45%, #b0802f 100%);
+  color: #123d2b;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.6), 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 .music-toggle {
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(101, 13, 27, 0.84);
+  background: radial-gradient(circle at 50% 35%, rgba(28, 74, 49, 0.96), rgba(14, 42, 27, 0.96));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  color: var(--c-champagne);
-  box-shadow: inset 0 0 0 1px rgba(233, 207, 142, 0.6), 0 4px 14px rgba(60, 8, 16, 0.25);
+  color: #f2d590;
+  box-shadow: inset 0 0 0 1.25px rgba(214, 172, 92, 0.9), inset 0 0 0 2.5px rgba(16, 43, 24, 0.6), 0 4px 14px rgba(10, 30, 18, 0.35);
 }
 .music-toggle__note {
   position: absolute;
@@ -569,8 +574,9 @@ html[data-lang="gu"] .field > legend {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--c-gold);
-  color: var(--c-ink);
+  background: linear-gradient(180deg, #f5d68c, #c69a43);
+  color: #123d2b;
+  box-shadow: 0 0 0 1px rgba(16, 43, 24, 0.6);
 }
 .eq {
   display: flex;
@@ -581,7 +587,7 @@ html[data-lang="gu"] .field > legend {
 .eq i {
   width: 3px;
   height: 100%;
-  background: var(--c-champagne);
+  background: #f2d590;
   border-radius: 2px;
   transform-origin: bottom;
   animation: eq 1.1s ease-in-out infinite;

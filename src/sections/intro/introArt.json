@@ -1,0 +1,52 @@
+{
+  "hand-radha": {
+    "ref": "desktop",
+    "left": 180,
+    "top": 277,
+    "width": 492,
+    "height": 313,
+    "tip": [
+      493,
+      160
+    ]
+  },
+  "hand-krishna": {
+    "ref": "desktop",
+    "left": 997,
+    "top": 259,
+    "width": 444,
+    "height": 255,
+    "tip": [
+      1,
+      178
+    ]
+  },
+  "morpichh": {
+    "ref": "mobile",
+    "left": 372.5,
+    "top": 330,
+    "width": 307.5,
+    "height": 329.5
+  },
+  "medallion": {
+    "ref": "mobile",
+    "cx": 470.7,
+    "cy": 823.1,
+    "rOut": 192,
+    "rDisc": 147
+  },
+  "leaves-tl": {
+    "ref": "desktop",
+    "left": 0,
+    "top": 0,
+    "width": 373,
+    "height": 152
+  },
+  "leaves-r": {
+    "ref": "desktop",
+    "left": 1550,
+    "top": 84,
+    "width": 122,
+    "height": 513
+  }
+}

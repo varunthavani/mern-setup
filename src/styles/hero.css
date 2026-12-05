@@ -1,1005 +1,656 @@
 /* ==========================================================================
-   Hero — royal palace courtyard
-   Layer order (z-index inside the isolated .hero):
-     0 sky · 1 palace · 2 readability haze · 3 garden · 4 fountain
-     5 foreground flowers · 6 drapes & valance · 7 text · 8 particles · 9 cue
+   Hero — the divine royal palace (emerald, cream and gold)
+
+   Sizing model
+   ------------
+   The palace is one "plate" picture (landscape 1672 × 941, or portrait
+   941 × 1672 when the screen is taller than wide). Every other layer —
+   chandelier, Morpichh, ornaments, the wedding text, the date frame, the
+   scroll button, lamp glows — is placed in % of that plate and sized in
+   container units of the stage (1cqh = 1% of the plate's height), so the
+   whole composition scales as one piece and never drifts apart.
+
+   .hero__view   the area above the bottom navigation (a size container)
+   .hero__stage  the plate, scaled to cover the view; on very wide or square
+                 views it stops short of cropping the valance or the scroll
+                 button, and mirrored copies of the plate continue its edges
+
+   Stacking inside the stage (back → front):
+     plate · water, chandelier · dusk · glows · invitation
+     · petals · scroll button
+   Outside it: the tied-back drapes, held at the screen's edges, and the
+   parting curtains (in front).
    ========================================================================== */
 .hero {
-  --maroon: #650d1b;
-  --maroon-deep: #4a0812;
-  --antique: #c49a48;
-  --royal-ivory: #fff3dd;
-  --champagne: #e7c99b;
-  --rose: #dda3a5;
-  --garden: #526044;
-  --gold-ink: #7a5320;
-
-  /*
-   * Arch sizing model
-   * -----------------
-   * The palace art (1800 × 892, the portrait crop shares its scale) has one
-   * central scalloped arch. The invitation text box is a fixed rectangle
-   * inside that opening, so the palace, the inner-arch panel and the text are
-   * all derived from ONE length: --text-h, the height of the text box.
-   *
-   *   text box  = x 751…1053, y 312…742 of the palace  (302 × 430 units)
-   *   --text-h  = the smaller of the height left between the valance and the
-   *               fountain zone, and the height allowed by --text-w-max
-   *
-   * Every viewport therefore gets the largest arch that fits — no overflow,
-   * no scrolling — and the text (sized in container units) scales with it.
-   * --valance-h lives on :root (intro.css) because the intro shares it.
-   */
+  --emerald: #123d2b;
+  --forest: #102b18;
+  --royal-cream: #fff0d1;
+  --ivory: #fff8e8;
+  --antique: #c69a43;
+  --gold-hi: #f5c96a;
+  --gold-ink: #92520d;
+  --divine: #ffe5a3;
+  --gu-green: #1c4a2b;
   --nav-space: calc(var(--nav-h) + var(--safe-b));
-  /* ground line where the fountain, plinths and palace steps stand */
-  --ground: calc(var(--nav-space) + clamp(10px, 2.4svh, 26px));
-  --top-base: calc(var(--valance-h) + var(--safe-t) + 4px);
-  --fountain-min: clamp(84px, 21svh, 240px);
-  /* share of --text-h kept free above the text so the carved crown shows */
-  --crown: 0.2;
-  /* how much of any spare height goes above the arch (rest to the fountain) */
-  --slack-k: 0.6;
-  --text-w-max: min(30vw, 440px);
-
-  --avail: calc(100svh - var(--top-base) - var(--ground) - var(--fountain-min));
-  --text-h: min(calc(var(--avail) / (1 + var(--crown))), calc(var(--text-w-max) * 1.4238));
-  --arch-h: calc(var(--text-h) / 0.48206);
-  --arch-w: calc(var(--arch-h) * 2.01794);
-  --text-w: calc(var(--arch-h) * 0.33857);
-  --slack: max(0px, var(--avail) - var(--text-h) * (1 + var(--crown)));
-  --text-top: calc(var(--top-base) + var(--text-h) * var(--crown) + var(--slack) * var(--slack-k));
-  --arch-top: calc(var(--text-top) - var(--arch-h) * 0.34978);
-  --text-bottom: calc(var(--text-top) + var(--text-h));
-
-  --curtain-h: min(100svh, 1300px);
-  --curtain-top: 0px;
-  --curtain-x: 0px;
 
   position: relative;
   isolation: isolate;
-  height: 100vh;
-  height: 100svh;
-  min-height: 460px;
+  /* exactly the space above the fixed bottom navigation, so scrolling never
+     uncovers an empty strip behind it */
+  height: calc(100vh - var(--nav-space));
+  height: calc(100svh - var(--nav-space));
+  min-height: 400px;
   overflow: hidden;
-  overflow: clip;
-  background: var(--royal-ivory);
-  text-align: center;
+  background: var(--forest);
 }
 
-.hero__scene {
+.hero__view {
+  /* the plate's size, shared by the stage and the drapes at the view edges */
+  --ar: 1.77683; /* 1672 / 941 */
+  --cap: 1.04; /* at most 4 % of the plate's height is cropped */
+  --stage-h: min(max(100cqh, 100cqw / var(--ar)), 100cqh * var(--cap));
   position: absolute;
   inset: 0;
-  transform-origin: 50% 60%;
+  container-type: size;
+  overflow: hidden;
 }
-.hero__scene img,
-.hero__stage img {
-  max-width: none;
-  user-select: none;
-  -webkit-user-drag: none;
-  pointer-events: none;
-}
-.hero__layer {
-  position: absolute;
-  inset: 0;
-}
-
-/* ---------- 1 · sky, ambient light & marble floor ---------- */
-.hero__sky {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    linear-gradient(180deg, rgba(239, 214, 170, 0) 0%, rgba(239, 214, 170, 0) 70%, #efdcbc 84%, #e9d1a8 100%),
-    linear-gradient(180deg, #f7e3c0 0%, #fff3dd 30%, #fdf0d8 62%, #f5e4c4 100%);
-}
-.hero__sun {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    radial-gradient(ellipse 42% 38% at 50% 34%, rgba(255, 246, 222, 1), rgba(255, 233, 186, 0.55) 45%, rgba(255, 233, 186, 0) 72%),
-    radial-gradient(ellipse 90% 30% at 50% 100%, rgba(196, 154, 72, 0.18), transparent 70%);
-}
-
-/* ---------- 2 · palace ---------- */
-.hero__palace-wrap {
-  z-index: 1;
-}
-.hero__arch {
-  position: absolute;
-  left: 50%;
-  top: var(--arch-top);
-  width: var(--arch-w);
-  height: var(--arch-h);
-  translate: -50% 0;
-}
-.hero__arch picture {
-  position: absolute;
-  inset: 0;
-}
-.hero__palace {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 10px 30px rgba(150, 100, 40, 0.18));
-}
-/* the portrait source is the centre 820 px of the same artwork, same scale */
-@media (max-width: 1024px) and (orientation: portrait) {
-  .hero__palace {
-    left: 27.194%;
-    width: 45.556%;
+@media (max-aspect-ratio: 1/1) {
+  .hero__view {
+    --ar: 0.5628; /* 941 / 1672 */
+    --cap: 1.03;
   }
 }
-/* inner arch panel: palace x 729…1075, y 268…761 */
-.hero__panel {
-  position: absolute;
-  left: 40.5%;
-  top: 30.045%;
-  width: 19.222%;
-  height: 55.27%;
-  overflow: visible;
-  filter: drop-shadow(0 0 6px rgba(255, 226, 160, 0.55));
+/* while the intro plays there is no navigation yet: the hero fills the
+   screen, and the stage keeps exactly the same size (no jump at hand-off) */
+html[data-intro] .hero {
+  height: 100vh;
+  height: 100svh;
 }
-/* soft warm light around the arch; the panel itself carries legibility */
-.hero__haze {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 34% 30% at 50% 30%, rgba(255, 247, 230, 0.5), rgba(255, 247, 230, 0) 75%),
-    linear-gradient(180deg, rgba(255, 245, 225, 0.25), rgba(255, 245, 225, 0) 45%);
+html[data-intro] .hero__view {
+  inset: 0 0 var(--nav-space);
 }
 
-/* ---------- 3 · garden: cypress, pedestals & lanterns ---------- */
-.hero__garden {
-  z-index: 3;
-}
-/* cypresses stand in front of the side arches, flanking the central one */
-.hero__cypress {
-  position: absolute;
-  bottom: calc(var(--ground) + clamp(6px, 2svh, 30px));
-  height: clamp(160px, calc(var(--arch-h) * 0.4), 440px);
-  width: auto;
-  translate: -50% 0;
-  transform-origin: 50% 100%;
-  animation: hero-sway 9s ease-in-out infinite;
-}
-.hero__cypress--l {
-  left: calc(50% - var(--arch-w) * 0.232);
-}
-.hero__cypress--r {
-  left: calc(50% + var(--arch-w) * 0.232);
-  animation-delay: -4s;
-}
-.hero__plinth {
-  position: absolute;
-  bottom: calc(var(--ground) - 4px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: clamp(64px, calc(var(--arch-h) * 0.11), 130px);
-  translate: -50% 0;
-}
-.hero__plinth--l {
-  left: calc(50% - var(--arch-w) * 0.285);
-}
-.hero__plinth--r {
-  left: calc(50% + var(--arch-w) * 0.285);
-}
-.hero__lamp {
-  position: relative;
-  width: 58%;
-  height: auto;
-  margin-bottom: -3%;
-  filter: drop-shadow(0 0 14px rgba(255, 190, 90, 0.55));
-}
-.hero__pedestal {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 12px 14px rgba(110, 70, 20, 0.22));
-}
-.hero__plinth .lantern-glow {
-  top: -6%;
-  width: 180%;
-}
-
-.lantern-glow {
-  position: absolute;
-  left: 50%;
-  aspect-ratio: 1;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 214, 130, 0.62), rgba(255, 196, 96, 0.22) 40%, rgba(255, 196, 96, 0) 70%);
-  mix-blend-mode: screen;
-  animation: lantern-flicker 3.6s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* ---------- 4 · fountain (between the date and the ground, never above it) ---------- */
+/* ---------- the stage ---------- */
 .hero__stage {
   position: absolute;
-  z-index: 4;
-  left: 0;
-  right: 0;
-  top: calc(var(--text-bottom) + clamp(4px, 1.2svh, 14px));
-  bottom: var(--ground);
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(var(--stage-h) * var(--ar));
+  height: var(--stage-h);
+  translate: -50% -50%;
+  container-type: size;
+  transform-origin: 50% 45%;
 }
-.fountain {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  margin-inline: auto;
-  /* as large as the free space allows: never taller than the stage, never
-     wider than the inner arch's base, never larger than 440x332 */
-  height: min(100%, calc(var(--text-w) * 0.95), 332px);
-  aspect-ratio: 900 / 678;
-}
-.fountain__img {
+
+.hero__plate,
+.hero__plate img {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 14px 20px rgba(120, 80, 30, 0.25));
+  user-select: none;
 }
-.fountain__fall,
-.fountain__jet,
-.fountain__ripple {
+
+/* a layer placed in % of the plate (both sets come from palaceArt.json) */
+.pz {
   position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  width: var(--dw);
+  height: var(--dh);
+}
+.pz picture,
+.pz img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .pz {
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+    height: var(--mh);
+  }
+}
+
+/* mirrored copies of the plate on either side: on screens wider than the
+   plate the palace (without its drapes) continues to the screen's edges */
+.hero__mirror,
+.hero__mirror img {
+  position: absolute;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.hero__mirror {
+  transform: scaleX(-1);
+}
+/* tucked 2px under the plate so no hairline shows at the join */
+.hero__mirror--l {
+  right: calc(100% - 2px);
+}
+.hero__mirror--r {
+  left: calc(100% - 2px);
+}
+
+/* ---------- tied-back drapes ----------
+   Cut from the plate as their own layers. At their place in the plate on
+   screens the plate covers; where the screen is wider than the plate they
+   stay at the screen's edges and the palace continues behind them. */
+.hero__drape {
+  --gap: min(0px, calc(50cqw - var(--stage-h) * var(--ar) / 2));
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: calc(var(--stage-h) * var(--ar) * var(--dwn) / 100);
+  height: var(--stage-h);
+  translate: 0 -50%;
   pointer-events: none;
 }
-.fountain__fall {
-  overflow: hidden;
-  mix-blend-mode: screen;
-  opacity: 0.8;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 25%, #000 70%, transparent);
+.hero__drape--l {
+  left: var(--gap);
 }
-.fountain__fall::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -60px;
-  bottom: 0;
-  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0) 0 12px, rgba(255, 255, 255, 0.95) 12px 19px, rgba(255, 255, 255, 0) 19px 30px);
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, transparent 1.5px 6px);
-  mask-image: repeating-linear-gradient(90deg, #000 0 1.5px, transparent 1.5px 6px);
-  animation: water-fall 0.55s linear infinite;
+.hero__drape--r {
+  right: var(--gap);
 }
-.fountain__fall--1 {
-  left: 40%;
-  width: 20%;
-  top: 14%;
-  height: 13%;
-}
-.fountain__fall--2 {
-  left: 33%;
-  width: 34%;
-  top: 31%;
-  height: 16%;
-}
-.fountain__fall--2::before {
-  animation-duration: 0.65s;
-}
-.fountain__fall--3 {
-  left: 22%;
-  width: 56%;
-  top: 53%;
-  height: 19%;
-}
-.fountain__fall--3::before {
-  animation-duration: 0.75s;
-}
-.fountain__jet {
-  left: 46%;
-  width: 8%;
-  top: -1%;
-  height: 16%;
-  border-radius: 50% 50% 40% 40%;
-  background: radial-gradient(ellipse 50% 60% at 50% 40%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%);
-  transform-origin: 50% 100%;
-  animation: water-jet 1.6s ease-in-out infinite;
-}
-.fountain__ripple {
-  left: 18%;
-  width: 64%;
-  top: 66%;
-  height: 12%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(255, 255, 255, 0) 45%, rgba(255, 255, 255, 0.5) 58%, rgba(255, 255, 255, 0) 70%);
-  mix-blend-mode: screen;
-  animation: water-ripple 3.2s ease-out infinite;
-}
-
-/* ---------- 5 · foreground flowers & greenery ---------- */
-.hero__front {
-  z-index: 5;
-}
-.hero__front img {
-  position: absolute;
-  height: auto;
-  transform-origin: 50% 100%;
-}
-.hero__bouquet {
-  /* rests on the nav bar: fully visible, never tucked behind it */
-  bottom: calc(var(--nav-space) - 4px);
-  width: clamp(190px, min(27vw, 50svh), 500px);
-  rotate: 0deg;
-  animation: hero-sway 7s ease-in-out infinite;
-  filter: drop-shadow(0 10px 14px rgba(80, 40, 20, 0.2));
-}
-.hero__bouquet--l {
-  left: max(-60px, -4vw);
-}
-.hero__bouquet--r {
-  right: max(-60px, -4vw);
-  animation-delay: -3.5s;
-}
-.hero__plants {
-  bottom: calc(var(--nav-space) + clamp(16px, 3svh, 50px));
-  width: clamp(150px, min(20vw, 36svh), 360px);
-  animation: hero-sway 8s ease-in-out infinite;
-  animation-delay: -2s;
-  opacity: 0.96;
-}
-.hero__plants--l {
-  left: clamp(40px, 7vw, 140px);
-}
-.hero__plants--r {
-  right: clamp(40px, 7vw, 140px);
-  scale: -1 1;
-  animation-delay: -5s;
-}
-
-/* ---------- 6 · drapes, valance & hanging lanterns ---------- */
-.hero__drapes {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-}
-.hero__curtain {
-  position: absolute;
-  top: var(--curtain-top);
-  height: var(--curtain-h);
-  width: auto;
-  filter: drop-shadow(0 12px 22px rgba(60, 8, 16, 0.35));
-}
-.hero__curtain--l {
-  left: var(--curtain-x);
-}
-.hero__curtain--r {
-  right: var(--curtain-x);
-}
-.hero__hang {
-  position: absolute;
-  top: calc(var(--valance-h) * 0.35);
-  width: clamp(40px, min(5.2vw, 9svh), 88px);
-}
-.hero__hang img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: 50% 0;
-  animation: lantern-swing 6s ease-in-out infinite;
-  filter: drop-shadow(0 0 16px rgba(255, 190, 90, 0.5));
-}
-.hero__hang--l {
-  left: clamp(200px, 24vw, 470px);
-}
-.hero__hang--r {
-  right: clamp(200px, 24vw, 470px);
-}
-.hero__hang--r img {
-  animation-delay: -3s;
-}
-.hero__hang .lantern-glow {
-  top: 40%;
-  width: 260%;
-}
-.hero .valance {
-  z-index: 2;
-}
-
-/* royal chandelier: hangs from behind the valance into the arch crown, and
-   is sized to the free space above the blessing line so it never meets it */
-.hero__chandelier {
-  --chand-top: calc(var(--safe-t) + var(--valance-h) * 0.9);
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: var(--chand-top);
-  height: max(0px, min(calc(var(--text-w) * 0.36), 150px, calc(var(--text-top) - var(--chand-top) - 10px)));
-  aspect-ratio: 520 / 627;
-  translate: -50% 0;
-}
-.hero__chandelier img {
+.hero__drape picture,
+.hero__drape img {
   display: block;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 0;
-  animation: chandelier-swing 7s ease-in-out infinite;
-  filter: drop-shadow(0 0 0.8px rgba(92, 54, 10, 0.75)) drop-shadow(0 5px 7px rgba(110, 65, 15, 0.32));
+  user-select: none;
 }
-.hero__chandelier-glow {
+/* moving light on the velvet */
+.hero__drape-sheen {
   position: absolute;
-  left: 50%;
-  top: 58%;
-  width: 210%;
+  inset: 0;
+  -webkit-mask: url("/assets/palace/drape-l-d-sheen.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/assets/palace/drape-l-d-sheen.webp") 0 0 / 100% 100% no-repeat;
+  background: linear-gradient(100deg, transparent 38%, rgba(170, 235, 195, 0.13) 46%, rgba(255, 236, 190, 0.2) 50%, rgba(170, 235, 195, 0.1) 54%, transparent 62%) 0 0 / 320% 100% no-repeat;
+  mix-blend-mode: screen;
+}
+.hero__drape--r .hero__drape-sheen {
+  -webkit-mask-image: url("/assets/palace/drape-r-d-sheen.webp");
+  mask-image: url("/assets/palace/drape-r-d-sheen.webp");
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero__drape {
+    width: calc(var(--stage-h) * var(--ar) * var(--mwn) / 100);
+  }
+  .hero__drape-sheen {
+    -webkit-mask-image: url("/assets/palace/drape-l-m-sheen.webp");
+    mask-image: url("/assets/palace/drape-l-m-sheen.webp");
+  }
+  .hero__drape--r .hero__drape-sheen {
+    -webkit-mask-image: url("/assets/palace/drape-r-m-sheen.webp");
+    mask-image: url("/assets/palace/drape-r-m-sheen.webp");
+  }
+}
+
+/* ---------- 2 · fountain water, chandelier ---------- */
+.hero__water {
+  z-index: 1;
+  pointer-events: none;
+  -webkit-mask: url("/assets/palace/water-mask-d.webp") 0 0 / 100% 100% no-repeat;
+  mask: url("/assets/palace/water-mask-d.webp") 0 0 / 100% 100% no-repeat;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 4px, rgba(255, 255, 255, 0.95) 7px, transparent 11px) 0 0 / 100% 0.95cqh,
+    repeating-linear-gradient(180deg, transparent 0 9px, rgba(255, 248, 225, 0.7) 12px, transparent 17px) 0 0 / 100% 1.6cqh;
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero__water {
+    -webkit-mask-image: url("/assets/palace/water-mask-m.webp");
+    mask-image: url("/assets/palace/water-mask-m.webp");
+  }
+}
+
+.hero__chandelier {
+  z-index: 1;
+}
+.hero__chandelier picture {
+  transform-origin: 50% 0;
+}
+
+/* ---------- 3 · dusk: the palace before its lamps are lit ---------- */
+.hero__dusk {
+  position: absolute;
+  inset: 0 -100%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 55% 60% at 50% 42%, rgba(70, 40, 12, 0.35), rgba(22, 16, 8, 0.78) 80%);
+}
+
+/* ---------- 4 · lamp glows ---------- */
+.hero__lights {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero__glow {
+  --gl: rgba(255, 222, 150, 0.5);
+  --gs: 1;
+  position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  width: calc(var(--dr) * 2cqh * var(--gs));
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 226, 150, 0.5), rgba(255, 210, 120, 0.16) 40%, rgba(255, 210, 120, 0) 68%);
-  animation: lantern-flicker 3.2s ease-in-out infinite;
-  pointer-events: none;
+  background: radial-gradient(closest-side, var(--gl), rgba(255, 200, 110, 0.14) 55%, transparent);
+  mix-blend-mode: screen;
 }
-@keyframes chandelier-swing {
-  0%,
-  100% {
-    rotate: -1.6deg;
-  }
-  50% {
-    rotate: 1.6deg;
+@media (max-aspect-ratio: 1/1) {
+  .hero__glow {
+    left: var(--mx);
+    top: var(--my);
+    width: calc(var(--mr) * 2cqh * var(--gs));
   }
 }
-
-/* ---------- 7 · invitation text (exactly inside the central arch) ---------- */
-/*
- * The box is the arch opening's text area; every size below is in container
- * units of it (1cqw = 1% of its width), so the whole invitation scales with
- * the arch and can never spill past the pillars or under the fountain.
- */
-.hero__content {
-  position: absolute;
-  z-index: 7;
-  left: 50%;
-  top: var(--text-top);
-  width: var(--text-w);
-  height: var(--text-h);
-  margin-left: calc(var(--text-w) / -2);
-  container-type: size;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  padding: 2.5cqw 0 0;
+.hero__glow--arch {
+  --gl: rgba(255, 246, 220, 0.3);
+}
+.hero__glow--chandelier {
+  --gl: rgba(255, 228, 160, 0.55);
+  --gs: 1.15;
+}
+.hero__glow--lantern,
+.hero__glow--stand {
+  --gl: rgba(255, 214, 130, 0.5);
+  --gs: 1.3;
+}
+.hero__glow--pillar,
+.hero__glow--crown {
+  --gl: rgba(255, 222, 150, 0.34);
+}
+.hero__glow--diya {
+  --gl: rgba(255, 210, 120, 0.75);
+  --gs: 1.6;
+}
+.hero__glow--rangoli {
+  --gl: rgba(255, 220, 150, 0.16);
+  aspect-ratio: 4.6;
 }
 
-.hero__eyebrow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.6cqw;
-  margin: 0;
-  color: var(--maroon);
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: max(6.6cqw, 12px);
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-}
-html[data-lang="gu"] .hero__eyebrow {
-  font-family: var(--f-gu);
-  font-style: normal;
-  font-weight: 600;
-  font-size: max(5.7cqw, 12px);
-  line-height: 1.45;
-  letter-spacing: 0.01em;
-}
-.hero__eyebrow-text {
-  white-space: nowrap;
-}
-/* fine gold rule with a centre diamond */
-.hero__rule {
-  position: relative;
-  width: 62cqw;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--antique) 18%, var(--antique) 82%, transparent);
-}
-.hero__rule::before {
-  content: "";
+/* ---------- 5 · the invitation ---------- */
+.hero__invite {
   position: absolute;
-  top: 50%;
-  rotate: 45deg;
-  background: var(--antique);
-  left: 50%;
-  width: 2.2cqw;
-  height: 2.2cqw;
-  margin: -1.1cqw 0 0 -1.1cqw;
-  box-shadow: 0 0 0 1.5px var(--royal-ivory), 0 0 0 2.2px rgba(196, 154, 72, 0.6);
-}
-
-.hero__mono {
-  position: relative;
-  flex: none;
-  /* small medallion with clear breathing room above the names */
-  margin: 2cqw 0 3.5cqw;
-}
-.hero__mono .monogram {
-  --size: min(19cqw, 13cqh) !important;
-  filter: drop-shadow(0 0 0.6px rgba(110, 70, 20, 0.85)) drop-shadow(0 1px 1px rgba(122, 83, 32, 0.4));
-}
-.hero__mono::before {
-  /* ivory medallion with a fine double gold ring, so the monogram reads
-     clearly against the carved palace behind it */
-  content: "";
-  position: absolute;
-  inset: -5%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #fffdf6 0%, #fff6e2 62%, #f7e6c2 100%);
-  box-shadow:
-    inset 0 0 0 2px #b8893c,
-    inset 0 0 0 4.5px rgba(255, 250, 238, 0.95),
-    inset 0 0 0 5.5px rgba(184, 137, 60, 0.75),
-    0 4px 14px rgba(122, 83, 32, 0.22),
-    0 0 22px rgba(255, 232, 180, 0.7);
-}
-.hero__mono .monogram__letters {
-  background: linear-gradient(110deg, #4a2c0a 0%, #7d5820 30%, #c99a45 46%, #7d5820 62%, #4a2c0a 100%);
-  background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation: gold-shimmer 6s ease-in-out infinite;
-}
-.hero__mono-glow {
-  position: absolute;
-  inset: -40%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 226, 160, 0.85), rgba(255, 226, 160, 0) 65%);
-  opacity: 0;
+  inset: 0;
+  z-index: 4;
   pointer-events: none;
 }
-
-/* names always stack — "Maulik / and / Radhika" — as in the arch reference */
 .hero__names {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   margin: 0;
-  color: var(--maroon);
-  font-family: var(--f-script);
-  font-weight: 400;
-  font-size: 21cqw;
-  line-height: 1.02;
+  font: inherit;
 }
-html[data-lang="gu"] .hero__names {
-  font-family: var(--f-gu);
-  font-weight: 700;
-  font-size: 16.6cqw;
-  line-height: 1.22;
+.hero__feather {
+  z-index: 1;
 }
-.hero__name {
-  display: inline-block;
-  padding: 0 0.06em 0.04em;
-  white-space: nowrap;
-  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.9), 0 0 22px rgba(255, 246, 228, 0.95), 0 5px 14px rgba(101, 13, 27, 0.14);
-}
-.hero__name .char {
-  display: inline-block;
-}
-.hero__amp {
-  display: flex;
-  align-items: center;
-  gap: 0.35em;
-  padding: 0 0.08em 0.06em;
-  font-family: "Great Vibes", cursive;
-  font-weight: 400;
-  font-size: 0.52em;
-  line-height: 1;
-  background: linear-gradient(110deg, #7a5320 0%, #b8893c 38%, #ecc97c 50%, #b8893c 62%, #7a5320 100%);
-  background-size: 260% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: gold-shimmer 5s ease-in-out infinite;
-}
-/* gold flourishes either side of "and" / "અને" */
-.hero__amp::before,
-.hero__amp::after {
-  content: "";
-  width: 1.5em;
-  height: 0.5em;
-  background:
-    radial-gradient(circle at 100% 50%, var(--antique) 0 0.07em, transparent 0.08em),
-    linear-gradient(90deg, transparent, var(--antique)) 0 50% / 82% 1px no-repeat;
-}
-.hero__amp::after {
-  scale: -1 1;
-}
-/* Gujarati joins the names with "અને" rather than a script ampersand */
-html[data-lang="gu"] .hero__amp {
-  font-family: var(--f-gu);
-  font-weight: 600;
-  font-size: 0.36em;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
-  padding: 0.05em 0.1em;
-}
-html[data-lang="gu"] .hero__amp::before,
-html[data-lang="gu"] .hero__amp::after {
-  width: 2.4em;
-  height: 0.8em;
+.hero__aura {
+  position: absolute;
+  inset: -35% -25%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 232, 160, 0.55), rgba(255, 215, 130, 0.18) 55%, transparent);
 }
 
-.hero__flourish {
+/* one line of text, centred on the reference's ink box */
+.hero__line {
+  --k: 1;
+  --ty: 0em;
+  position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  width: var(--dw);
+  height: var(--dh);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: calc(var(--dhn) * var(--k) * 1cqh);
+}
+.hero__line > span {
   display: block;
-  width: 44cqw;
-  height: auto;
+  translate: 0 var(--ty);
+}
+/* lines whose glyph heights vary (Gujarati, the date) are fitted to the
+   reference line's width instead: --kw = 1 / (line width in em) */
+.hero__line--w {
+  /* never smaller than readable on the smallest phones */
+  font-size: max(var(--min, 0px), calc(var(--dwn) * var(--kw) * 1cqw));
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero__line {
+    left: var(--mx);
+    top: var(--my);
+    width: var(--mw);
+    height: var(--mh);
+    font-size: calc(var(--mhn) * var(--k) * 1cqh);
+  }
+  .hero__line--w {
+    font-size: max(var(--min, 0px), calc(var(--mwn) * var(--kw) * 1cqw));
+  }
+}
+
+.hero__eyebrow,
+.hero__tagline {
+  --min: 11px;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 600;
+  color: var(--gu-green);
+  letter-spacing: 0.025em;
+  -webkit-text-stroke: 0.022em currentColor;
+  paint-order: stroke fill;
+  text-shadow: 0 1px 0 rgba(255, 250, 235, 0.7);
+}
+.hero__eyebrow {
+  --kw: 0.0835;
+  --ty: 0.02em;
 }
 .hero__tagline {
-  margin: 0;
-  color: #5c1d15;
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: max(4.7cqw, 11px);
-  line-height: 1.3;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  --kw: 0.124;
+  --ty: 0.02em;
 }
-html[data-lang="gu"] .hero__tagline {
-  font-family: var(--f-gu);
+:root[data-lang="en"] .hero__eyebrow,
+:root[data-lang="en"] .hero__tagline {
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-weight: 600;
-  font-size: max(7cqw, 13px);
-  line-height: 1.4;
-  letter-spacing: 0.02em;
-  text-transform: none;
+  letter-spacing: 0.04em;
 }
-.hero__lotus {
-  display: block;
-  width: 38cqw;
-  height: auto;
+:root[data-lang="en"] .hero__eyebrow {
+  --kw: 0.085;
+}
+:root[data-lang="en"] .hero__tagline {
+  --kw: 0.125;
 }
 
-/* maroon date pill — may reach slightly past the text box: the arch base is
-   wider than the text area (the panel spans 115cqw) */
+.hero__name,
+.hero__amp {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+}
+.hero__name > span,
+.hero__amp > span {
+  padding: 0.12em 0.18em 0.2em;
+  color: var(--gold-ink);
+  background: linear-gradient(180deg, #84470b 6%, #b0701e 34%, #d49d47 52%, #a5641a 72%, #7a420b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* the reference calligraphy is a little heavier than Great Vibes */
+  -webkit-text-stroke: 0.014em #8d4f14;
+  filter: drop-shadow(0 1px 0 rgba(255, 246, 220, 0.75)) drop-shadow(0 0.04em 0.05em rgba(110, 60, 10, 0.22));
+}
+.hero__name {
+  --k: 1.2;
+  --ty: 0.09em;
+}
+.hero__amp {
+  --k: 1.62;
+  --ty: 0.04em;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+}
+.hero__amp > span {
+  -webkit-text-stroke-width: 0.03em;
+}
+
+/* the date in its emerald frame */
+.hero__date-wrap,
+.hero__cue-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .hero__date {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55em;
-  margin: 0;
-  padding: 0.5em 1.5em 0.54em 1.3em;
-  border-radius: 999px;
-  white-space: nowrap;
-  background: linear-gradient(180deg, #7d1527 0%, var(--maroon) 55%, var(--maroon-deep) 100%);
-  color: var(--royal-ivory);
-  font-family: var(--f-serif);
+  --kw: 0.077;
+  --min: 10px;
+  --ty: 0.03em;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
   font-weight: 600;
-  font-size: max(6.2cqw, 13px);
-  line-height: 1.2;
-  letter-spacing: 0.03em;
-  box-shadow:
-    inset 0 0 0 1.5px var(--antique),
-    inset 0 0 0 4px var(--maroon),
-    inset 0 0 0 5px rgba(231, 201, 155, 0.55),
-    0 8px 20px rgba(101, 13, 27, 0.28);
+  letter-spacing: 0.015em;
+  -webkit-text-stroke: 0.018em currentColor;
+  color: #fff4dc;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
-html[data-lang="gu"] .hero__date {
-  font-family: var(--f-gu);
-  font-size: max(5.1cqw, 12.5px);
-  letter-spacing: 0;
+.hero__date > span {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
 }
-.hero__date-icon {
+.hero__cal {
+  width: 1.22em;
+  height: 1.22em;
   flex: none;
-  width: 1.2em;
-  height: 1.2em;
-  color: var(--champagne);
-  stroke-width: 1.8;
+  color: #ebc97c;
+  translate: 0 -0.06em;
 }
-/* gold diamond finials at both ends of the pill */
-.hero__date::before,
-.hero__date::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 0.5em;
-  height: 0.5em;
-  margin-top: -0.25em;
-  rotate: 45deg;
-  background: linear-gradient(135deg, #f3d68b, var(--antique));
-  box-shadow: 0 0 0 1px rgba(122, 83, 32, 0.35);
-}
-.hero__date::before {
-  left: -0.25em;
-}
-.hero__date::after {
-  right: -0.25em;
+:root[data-lang="en"] .hero__date {
+  --kw: 0.078;
+  font-variant-numeric: lining-nums;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 
-
-/* ---------- 8 · particles ---------- */
+/* ---------- 6 · petals and golden dust ---------- */
 .hero__particles {
-  z-index: 8;
-  /* petals drift past the sides, never across the names and date */
-  -webkit-mask: linear-gradient(90deg, #000 0%, #000 22%, transparent 36%, transparent 64%, #000 78%, #000 100%);
-  mask: linear-gradient(90deg, #000 0%, #000 22%, transparent 36%, transparent 64%, #000 78%, #000 100%);
-}
-@media (max-width: 640px) {
-  .hero__particles {
-    -webkit-mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.12) 18%, rgba(0, 0, 0, 0.12) 82%, #000 100%);
-    mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.12) 18%, rgba(0, 0, 0, 0.12) 82%, #000 100%);
-  }
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }
 
-/* ---------- 9 · scroll cue & transition border ---------- */
+/* ---------- 7 · scroll button ---------- */
+.hero__cue-wrap {
+  z-index: 6;
+}
 .hero__cue {
+  --cy: 41.2%;
+  pointer-events: auto;
+  display: block;
+  border-radius: 40%;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-aspect-ratio: 1/1) {
+  .hero__cue {
+    --cy: 39.2%;
+  }
+}
+.hero__chevron {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--nav-space) + 8px);
-  translate: -50% 0;
-  z-index: 10; /* in front of the lotus border */
-  /* compact gold-ringed medallion; the label stays for screen readers */
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, rgba(255, 252, 244, 0.96), rgba(248, 232, 205, 0.94));
-  box-shadow:
-    inset 0 0 0 1px var(--antique),
-    inset 0 0 0 3px rgba(255, 248, 234, 0.9),
-    inset 0 0 0 4px rgba(196, 154, 72, 0.45),
-    0 4px 14px rgba(101, 60, 20, 0.22);
-  color: var(--maroon);
-  text-decoration: none;
-  transition: transform 0.3s var(--ease), box-shadow 0.3s;
+  top: var(--cy);
+  height: 24%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  fill: none;
+  stroke: #173e27;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.hero__cue::before {
-  /* slow halo that invites the guest onward */
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 1px solid rgba(196, 154, 72, 0.55);
-  animation: cue-halo 2.8s ease-out infinite;
-  pointer-events: none;
-}
-.hero__cue:hover,
 .hero__cue:focus-visible {
-  transform: translateY(2px);
+  outline: none;
 }
-.hero__cue span {
+.hero__cue:focus-visible .hero__chevron {
+  filter: drop-shadow(0 0 4px rgba(198, 154, 67, 0.9));
+}
+
+/* ---------- the closed curtains, parted by the entry ---------- */
+.hero__curtains {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  z-index: 20;
   overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.hero__cue svg {
-  animation: bob 1.8s ease-in-out infinite;
-}
-@keyframes cue-halo {
-  0% {
-    opacity: 0.9;
-    scale: 0.92;
-  }
-  100% {
-    opacity: 0;
-    scale: 1.35;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero__cue::before {
-    animation: none;
-    opacity: 0;
-  }
-}
-.hero__border {
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  translate: -50% 0;
-  z-index: 9;
-  width: min(100%, 1100px);
-  height: auto;
   pointer-events: none;
 }
-.hero::after {
-  /* melts the marble floor into the next section's ivory */
+.hero__curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  will-change: transform;
+}
+.hero__curtain::before {
   content: "";
   position: absolute;
+  inset: 0;
+  background: var(--forest) url("/assets/palace/curtain-panel.webp") right center / cover no-repeat;
+  box-shadow: 0 0 40px rgba(6, 20, 10, 0.6);
+}
+.hero__curtain::after {
+  /* warm light falling across the velvet */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 55% at 92% 45%, rgba(255, 214, 140, 0.2), transparent 70%);
+}
+.hero__curtain--l {
   left: 0;
+  transform: translateX(-101%);
+  transform-origin: left center;
+}
+.hero__curtain--r {
   right: 0;
-  bottom: 0;
-  height: 28px;
-  z-index: 8;
-  background: linear-gradient(180deg, rgba(255, 245, 229, 0), var(--c-ivory));
-  pointer-events: none;
+  transform: translateX(101%);
+  transform-origin: right center;
+}
+.hero__curtain--r::before,
+.hero__curtain--r::after {
+  transform: scaleX(-1);
 }
 
-/* ==========================================================================
-   Responsive compositions
-   ========================================================================== */
-
-/*
- * Every layout below only tunes the sizing inputs (--text-w-max,
- * --fountain-min, --crown, --slack-k) and the side decorations; the arch,
- * text and fountain keep deriving their geometry from them.
- */
-
-/* Short laptop windows (1280x585 – 1366x680 after browser toolbars) */
-@media (min-width: 641px) and (max-height: 680px) {
-  .hero {
-    --fountain-min: clamp(76px, 18svh, 230px);
-    --crown: 0.17;
-  }
+/* ---------- continuous life (only while the hero is on screen) ---------- */
+.hero.is-live .hero__chandelier picture {
+  animation: hero-swing 7s ease-in-out infinite;
+}
+.hero.is-live .hero__feather picture {
+  animation: hero-float 6.5s ease-in-out infinite;
+}
+.hero.is-live .hero__aura {
+  animation: hero-breathe 5s ease-in-out infinite;
+}
+.hero.is-live .hero__glow--chandelier,
+.hero.is-live .hero__glow--lantern,
+.hero.is-live .hero__glow--stand {
+  animation: hero-breathe 4.6s ease-in-out infinite;
+}
+.hero.is-live .hero__glow--lantern[data-i="1"],
+.hero.is-live .hero__glow--stand[data-i="1"] {
+  animation-delay: -2.1s;
+}
+.hero.is-live .hero__glow--diya {
+  animation: hero-flicker 1.9s steps(1, end) infinite, hero-flame 0.9s ease-in-out infinite alternate;
+}
+.hero.is-live .hero__glow--diya[data-i="1"] {
+  animation-delay: -0.7s, -0.4s;
+}
+.hero.is-live .hero__glow--diya[data-i="2"] {
+  animation-delay: -1.2s, -0.2s;
+}
+.hero.is-live .hero__glow--diya[data-i="3"] {
+  animation-delay: -0.3s, -0.6s;
+}
+.hero.is-live .hero__water {
+  animation: hero-water 0.9s linear infinite;
+}
+.hero.is-live .hero__drape-sheen {
+  animation: hero-sheen 12s ease-in-out infinite alternate;
+}
+.hero.is-live .hero__chevron {
+  animation: hero-nudge 2.2s ease-in-out infinite;
 }
 
-/* Tablets */
-@media (max-width: 1024px) {
-  .hero {
-    --text-w-max: 40vw;
-    --curtain-h: min(88svh, 1000px);
-  }
-  .hero__hang--l {
-    left: 18vw;
-  }
-  .hero__hang--r {
-    right: 18vw;
-  }
-}
-
-/* Tablet portrait: taller canvas, larger arch and fountain */
-@media (max-width: 1024px) and (orientation: portrait) {
-  .hero {
-    --text-w-max: 54vw;
-    --fountain-min: clamp(150px, 20svh, 280px);
-    --curtain-h: min(62svh, 820px);
-    --curtain-x: calc(var(--curtain-h) * -0.06);
-  }
-  .hero__hang,
-  .hero__plinth {
-    display: none;
-  }
-}
-
-/* Phones — dedicated portrait composition */
-@media (max-width: 640px) {
-  .hero {
-    --text-w-max: 66vw;
-    --fountain-min: clamp(120px, 19svh, 230px);
-    --crown: 0.2;
-    --slack-k: 0.65;
-    --curtain-h: clamp(360px, 56svh, 540px);
-    --curtain-top: calc(var(--curtain-h) * -0.2);
-    --curtain-x: calc(var(--curtain-h) * -0.12);
-  }
-  .hero__cypress {
-    height: clamp(150px, 27svh, 250px);
-    bottom: calc(var(--ground) + 24px);
-  }
-  .hero__cypress--l {
-    left: 4vw;
-  }
-  .hero__cypress--r {
-    left: 96vw;
-  }
-  .hero__plinth,
-  .hero__plants,
-  .hero__hang {
-    display: none;
-  }
-  .hero__bouquet {
-    width: min(52vw, 28svh);
-    bottom: calc(var(--nav-space) - 4px);
-  }
-  .hero__bouquet--l {
-    left: -13vw;
-  }
-  .hero__bouquet--r {
-    right: -13vw;
-  }
-}
-
-/* Short phones (360x640 – 390x700): keep the fountain modest, the arch large */
-@media (max-width: 640px) and (max-height: 720px) {
-  .hero {
-    --fountain-min: clamp(100px, 17svh, 200px);
-    --crown: 0.2;
-  }
-}
-
-/* Phones on their side: short and wide — the arch takes the full height */
-@media (max-height: 500px) and (orientation: landscape) {
-  .hero {
-    --fountain-min: 0px;
-    --crown: 0.04;
-    --text-w-max: 44vw;
-    --curtain-h: 100svh;
-  }
-  .hero__stage,
-  .hero__hang,
-  .hero__chandelier,
-  .hero__plinth {
-    display: none;
-  }
-}
-
-/* ==========================================================================
-   Motion
-   ========================================================================== */
-@keyframes hero-sway {
+@keyframes hero-swing {
   0%,
   100% {
-    rotate: -0.7deg;
+    transform: rotate(-0.55deg);
   }
   50% {
-    rotate: 0.7deg;
+    transform: rotate(0.55deg);
   }
 }
-@keyframes lantern-swing {
+@keyframes hero-float {
   0%,
   100% {
-    rotate: -2deg;
+    transform: translateY(0) rotate(0deg);
   }
   50% {
-    rotate: 2deg;
+    transform: translateY(-3%) rotate(-1.6deg);
   }
 }
-@keyframes lantern-flicker {
+@keyframes hero-breathe {
   0%,
   100% {
-    opacity: 0.85;
-    scale: 1;
-  }
-  35% {
     opacity: 1;
-    scale: 1.06;
   }
-  60% {
+  50% {
     opacity: 0.72;
-    scale: 0.97;
   }
 }
-/* Ambient loops (sway, flicker, water, gold shimmer) run only while the hero
-   is on screen — the shimmer repaints text every frame, the rest still costs
-   compositor work and battery while visitors read further down. */
-.hero:not(.is-live) *,
-.hero:not(.is-live) *::before,
-.hero:not(.is-live) *::after {
-  animation-play-state: paused !important;
-}
-
-@keyframes gold-shimmer {
-  0%,
-  100% {
-    background-position: 100% 50%;
-  }
-  50% {
-    background-position: 0% 50%;
-  }
-}
-@keyframes water-fall {
-  to {
-    transform: translateY(30px);
-  }
-}
-@keyframes water-jet {
-  0%,
-  100% {
-    transform: scaleY(0.88);
-    opacity: 0.75;
-  }
-  50% {
-    transform: scaleY(1.06);
+@keyframes hero-flicker {
+  0% {
     opacity: 1;
   }
+  17% {
+    opacity: 0.82;
+  }
+  31% {
+    opacity: 0.96;
+  }
+  52% {
+    opacity: 0.78;
+  }
+  68% {
+    opacity: 1;
+  }
+  84% {
+    opacity: 0.88;
+  }
 }
-@keyframes water-ripple {
+@keyframes hero-flame {
   from {
-    transform: scale(0.75);
-    opacity: 0.9;
+    scale: 0.94 1;
   }
   to {
-    transform: scale(1.12);
-    opacity: 0;
+    scale: 1.04 1.08;
+  }
+}
+@keyframes hero-water {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 0 0.95cqh, 0 1.6cqh;
+  }
+}
+@keyframes hero-sheen {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes hero-nudge {
+  0%,
+  100% {
+    transform: translateY(-6%);
+  }
+  50% {
+    transform: translateY(10%);
   }
 }
 

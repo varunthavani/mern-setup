@@ -6,8 +6,8 @@ Every visual and audio asset in this project is **original work generated from c
 
 | File(s) | What it is | Source |
 | --- | --- | --- |
-| `public/assets/invitation/flap*.webp` | Embossed sage botanical card flaps (paper grain, letterpress vines, lotus) | `scripts/art/scenes.mjs → invitationFlap()` |
-| `public/assets/invitation/seal.webp` | Antique gold scalloped seal | `seal()` |
+| `public/assets/invitation/flap*.webp` | Embossed sage botanical card flaps (paper grain, letterpress vines, lotus). No longer used by the opening card, which now comes from `build-intro-assets.mjs` | `scripts/art/scenes.mjs → invitationFlap()` |
+| `public/assets/invitation/seal.webp` | Antique gold scalloped seal (no longer used) | `seal()` |
 | `public/assets/backgrounds/garden-*.webp`, `venue-night.webp` | Royal palace, sky, cypress garden, fountain | `gardenSky()`, `gardenMid()` |
 | `public/assets/backgrounds/paper.webp` | Tileable ivory paper texture | `paper()` |
 | `public/assets/decorations/floral-*.webp` | Rose, blossom and leaf clusters | `floralCorner()`, `floralBorder()` |
@@ -20,7 +20,7 @@ Licence: original work for this project. Use it freely for this invitation.
 
 ## Hero Section artwork, supplied masters optimised by `scripts/build-hero-assets.mjs`
 
-The royal palace hero (`public/assets/hero/`) is built from the high‑resolution transparent PNG masters supplied for the redesign. They include the palace gateway, tied‑back velvet curtains, swag valance, tiered fountain, cypress trees, garden plants, rose bouquets, carved pedestals, standing and hanging lanterns, gold dividers, lotus border and rose petals.
+These earlier hero masters (`public/assets/hero/`) are still used by other sections (petals, lanterns, cypress trees, dividers, the palace backdrop). The redesigned hero itself uses `public/assets/palace/` (see the next section). They are built from the high‑resolution transparent PNG masters supplied for the first hero design. They include the palace gateway, tied‑back velvet curtains, swag valance, tiered fountain, cypress trees, garden plants, rose bouquets, carved pedestals, standing and hanging lanterns, gold dividers, lotus border and rose petals.
 
 To rebuild them, run `npm run assets:hero -- <folder-with-the-pngs>`. The script:
 
@@ -30,6 +30,22 @@ To rebuild them, run `npm run assets:hero -- <folder-with-the-pngs>`. The script
 * generates the closed velvet curtain panel procedurally (original SVG)
 
 Licence: supplied for this invitation by the couple.
+
+## Hero palace, cut from the supplied reference by `scripts/build-palace-assets.mjs`
+
+The emerald, cream and gold palace of the first section (`public/assets/palace/`). Only the approved laptop and mobile reference pictures were supplied, with no layered masters. They live in `assets-src/hero-v2/` (git‑ignored). The script works like this:
+
+* **The plates** (`plate-d` 1672 × 941 and `plate-m` 941 × 1672) are each reference with the wedding text, Morpichh, ornaments, date frame, chandelier, scroll button, falling petals and control pill taken out. The text and ornaments are found by how far they differ from a smooth estimate of the cream panel. Only those pixels are refilled, with a multi-scale (pull‑push) fill. The scroll button is masked by its ring and its gold wings, so the floor between them survives. The control pill is replaced by the mirrored top‑left corner.
+* **The layers** (`chandelier`, `morpichh`, `divider-1/2/3`, `flourish-l/r`, `rule`, `frame`, `button`, each `-d` and `-m`) are keyed back out of their own reference over the clean plate. Each pixel gets the smallest alpha that reproduces the reference exactly over the plate, so the finished hero matches the picture. The date frame and the button are cut with their text, calendar and chevron painted out, because those are live HTML and SVG.
+* **The drapes** (`drape-l/r-d/m`) are the tied-back emerald curtains with their fringe, tassels and corner flowers. They are cut out of each plate along a hand-traced inner edge, so wide or square screens can hold them at the screen's edges. Behind them the plate is refilled from the palace beside them: the landscape plate is mirrored across one vertical line, and the portrait plate's top corners are reflected within the carved bay next to them. The portrait floor is mirrored just past the flowers' own edge.
+* **Masks**: `drape-l/r-d/m-sheen` (the velvet of each drape, for a slow sheen) and `water-mask-d/m` (the fountain's falls, for flowing water).
+* **`curtain-panel`** is an original SVG: emerald velvet folds with a gold embroidered band and bead fringe. It forms the two closed curtains that part during the entry and fills the sides on very wide or square screens.
+
+The script also writes every layer's box, each text line's box and each lamp's position (in % of its plate) to `src/sections/palaceArt.json`. The hero places everything from that file. The wedding text is live HTML: Great Vibes for the names, Cormorant Garamond Italic for the ampersand and Hind Vadodara SemiBold for the Gujarati lines and the date. The falling petals reuse the hero petal sprite.
+
+To rebuild them, run `npm run assets:palace` (optionally `-- <folder>`).
+
+Licence: the reference pictures were supplied for this invitation by the couple.
 
 ## Divine Blessing artwork, supplied masters optimised by `scripts/build-blessing-assets.mjs`
 
@@ -109,6 +125,22 @@ The six photographs of "યાદગાર પળો" in `public/assets/gallery/
 To swap in real photos, either point `gallery.images` in `src/config/weddingConfig.js` at your own WebP files, or put a JPG/PNG named after the slot (e.g. `couple.jpg`) in `assets-src/gallery/` and run `npm run assets:gallery`.
 
 The section reuses the hero's hanging lanterns, the family kankotri's palace, lotus diya bowl and flame, the Divine Blessing jasmine clusters and the countdown divider. The cusped palace arches, pillars, fleurons, lace border and the golden double photo frames are inline SVG/CSS.
+
+Licence: the reference pictures were supplied for this invitation by the couple.
+
+## Opening kankotri, cut from the supplied reference and drawn by `scripts/build-intro-assets.mjs`
+
+The Radha–Krishna kankotri of the opening screen in `public/assets/intro/`. Only the laptop and mobile reference pictures were supplied, and they live in `assets-src/intro/` (git‑ignored). The script works like this:
+
+* **The hands** (`hand-radha`, `hand-krishna`, full size and `-sm`) come from the laptop reference. It builds a clean plate of the background behind each arm, keys on greenness and colour distance inside a hand-drawn outline, and un-mixes the colours from that plate. It joins the wrist straight across the card's gold border, because the border's lines key as jewellery. Over the card, it shaves off the aura's glow streaks and the hand's cast shadow, then gives the rim the skin's colour.
+* **The Morpichh** (`morpichh`) is cut from the mobile reference. The dense vane with its eye and the jewel are cut with soft masks. The fine barbs at its edge are the same yellow‑green as the sage card, so they are drawn in code as curved strokes along the shaft instead.
+* **The medallion** (`medallion`) is measured in the mobile reference: centre, radius and the 12° scallop. A clean run of three scallops is repeated ten times, with the joins cross‑faded, and the edge is found geometrically from each scallop's shadow line. The disc is rebuilt from its median colour at each radius. That removes the printed names, so "Maulik & Radhika" can be real HTML text.
+* **The corner leaves** (`leaves-tl`, `leaves-r`) are keyed against the dark background.
+* **The card panels** (`card-d-l/r` at the laptop proportions of 0.80, `card-m-l/r` at the phone proportions of 0.575) are drawn in code (`scripts/intro/card.mjs`). Each is a sage board with paper grain, tonal damask, embossed climbing vines and lotus clusters, a raised bevel, a double gold border with fretted corners and a cusped arch. The board is split down the ribbon.
+
+The script also writes each cut‑out's position to `src/sections/intro/introArt.json`, which the component uses to place the hands by their fingertips and the Morpichh relative to the medallion. The hanging lamps reuse the hero's lantern. The ribbon, aura, glows, dividers, fleurons and the rangoli mandala are CSS and inline SVG.
+
+To rebuild them, run `npm run assets:intro` (optionally `-- <folder>`).
 
 Licence: the reference pictures were supplied for this invitation by the couple.
 

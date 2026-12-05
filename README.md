@@ -1,6 +1,6 @@
 # Maulik & Radhika — Cinematic Gujarati Wedding Invitation
 
-A static React (Vite) website. It plays like opening a luxury printed invitation: the embossed sage‑green card unseals, silk curtains part onto a royal garden, and the guest scrolls through blessings, rituals, the schedule, venue, RSVP and a closing scene. It works in Gujarati and English.
+A static React (Vite) website. It plays like opening a luxury printed invitation: Radha's and Krishna's hands meet at the golden medallion of an embossed sage‑green kankotri, the card opens like two doors onto golden light, emerald velvet curtains part on a royal palace, and the guest scrolls through blessings, rituals, the schedule, venue, RSVP and a closing scene. It works in Gujarati and English.
 
 > ⚠️ Names, dates, venues and phone numbers are **sample content** taken from the design mock‑ups.
 > Replace them in [`src/config/weddingConfig.js`](src/config/weddingConfig.js) before sharing.
@@ -85,7 +85,7 @@ Run `npm run assets` once. This regenerates the WhatsApp / Open Graph preview im
 
 ## How it works
 
-* **Intro.** Scene 01: the card is built from separate layers (two flaps with ivory backs, a split gold seal, the light inside) and opens in 3D with GSAP. Scene 02: two silk curtain panels part over the Welcome stage, which is already mounted underneath. Guests can skip the intro (button or `Esc`). With *prefers‑reduced‑motion* the intro becomes simple fades.
+* **Intro.** Scene 01: the closed kankotri is built from separate layers (two card panels with paper backs, the ribbon, the gold medallion with the names as live text, the Morpichh, Radha's and Krishna's hands, lamps, leaves and a rangoli mandala). A GSAP entry brings them in one after another; tapping the medallion or "કંકોત્રી ખોલો" joins the hands in light and opens the panels in 3D. Scene 02: the card's golden light widens and dissolves over the Welcome hero, which is already mounted underneath and plays its own entry: the emerald curtains part, the chandelier, lanterns, pillars and diyas are lit, the Morpichh descends and the invitation appears line by line. Guests can skip the intro (button or `Esc`). With *prefers‑reduced‑motion* the intro becomes simple fades.
 * **Music** starts only from the "Tap to open" gesture. It uses Howler (Web Audio), so fades also work on iOS. It pauses in background tabs, and the on/off choice is remembered for the session.
 * **Scratch card.** HTML canvas with pointer and touch support. Only the green surface inside the gold border can be scratched. It completes automatically once `reveal.revealPercent` is scratched, then the date glows in and rose petals drift out. Keyboard users can focus the heart and press Enter or Space to reveal it.
 * **Countdown** uses `wedding.date`, `wedding.time` and `wedding.timezone`. After the moment passes it shows the celebration message instead of negative numbers.
