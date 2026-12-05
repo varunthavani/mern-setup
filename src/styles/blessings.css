@@ -2,7 +2,7 @@
    Divine Blessings — a calm royal temple sanctum
    Layer order (z-index inside the isolated .divine):
      0 ivory light, faded palace, marble floor · 3 golden arch, text, altar
-     4 corner foliage · 5 toran, strands & bells · 6 bottom border
+     4 corner foliage · 5 toran, strands & bells
      8 petals & gold dust · (9 global controls are fixed, outside)
 
    Composition follows the reference artwork (1672 x 941): a slim double‑line
@@ -31,11 +31,15 @@
   --shlok: #5e2a1e;
   --deep-brown: #593719;
 
-  --nav-space: calc(var(--nav-h) + var(--safe-b));
-  --avail: calc(100svh - var(--nav-space));
+  /* the section fills the screen above the fixed bottom nav instead of
+     reserving blank room under its floor for it (no gap at the divider) */
+  --nav-space: 0px;
+  --avail: calc(100svh - var(--nav-h) - var(--safe-b));
   --toran-h: clamp(44px, min(6vw, 10svh), 100px);
   --toran-top: clamp(0px, 0.5svh, 6px);
-  --border-h: clamp(14px, 2.4svh, 24px);
+  /* the old ornamental bottom border is gone: the golden lotus section
+     divider (divider.css) now marks the edge, so the floor runs to it */
+  --border-h: 0px;
   /* the arch peak tucks just under the toran's leaves, as in the reference */
   --peak: calc(var(--toran-top) + var(--toran-h) * 0.26);
   --arch-room: calc(var(--avail) - var(--border-h) - var(--peak));
@@ -47,8 +51,8 @@
 
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--nav-h) - var(--safe-b));
+  min-height: var(--avail);
   display: grid;
   align-content: end;
   justify-items: center;
@@ -617,23 +621,6 @@ html[data-lang="gu"] .divine__kuldevi-text {
   z-index: 8;
   -webkit-mask: linear-gradient(90deg, #000 0%, #000 20%, rgba(0, 0, 0, 0.15) 34%, rgba(0, 0, 0, 0.15) 66%, #000 80%, #000 100%);
   mask: linear-gradient(90deg, #000 0%, #000 20%, rgba(0, 0, 0, 0.15) 34%, rgba(0, 0, 0, 0.15) 66%, #000 80%, #000 100%);
-}
-
-/* ---------- golden ornamental border ---------- */
-.divine__border {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: var(--nav-space);
-  z-index: 6;
-  height: var(--border-h);
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, #a57b37, #f3dfa6 50%, #a57b37) top / 100% 1px no-repeat,
-    linear-gradient(90deg, #a57b37, #f3dfa6 50%, #a57b37) bottom / 100% 1px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23a57b37'/%3E%3Cstop offset='.5' stop-color='%23f3dfa6'/%3E%3Cstop offset='1' stop-color='%23b58a45'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 12h14M42 12h14' stroke='%23c49a48' stroke-width='1'/%3E%3Cpath d='M28 4c4 3 4 13 0 16-4-3-4-13 0-16z' fill='url(%23g)'/%3E%3Cpath d='M28 12c3-6 9-6 11-2-4-1-7 0-11 2zm0 0c-3-6-9-6-11-2 4-1 7 0 11 2z' fill='url(%23g)'/%3E%3Ccircle cx='14' cy='12' r='1.8' fill='%23c49a48'/%3E%3Ccircle cx='42' cy='12' r='1.8' fill='%23c49a48'/%3E%3C/svg%3E")
-      center / auto 66% repeat-x,
-    linear-gradient(180deg, #fcf2dc, #f5e3bd);
 }
 
 /* ---------- keyframes (individual transform properties, so they compose

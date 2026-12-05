@@ -133,7 +133,8 @@
   scale: -1 1;
 }
 
-/* marble ledge & lace border */
+/* marble ledge; the strip below it (--border-h, where the lamps stand) is
+   plain marble — the golden lotus section divider now marks the edge */
 .gal__floor {
   position: absolute;
   left: 0;
@@ -141,7 +142,6 @@
   bottom: var(--border-h);
   height: clamp(26px, 4vw, 54px);
   background: linear-gradient(180deg, rgba(255, 250, 242, 0) 0%, rgba(255, 249, 240, 0.85) 70%, #fdf3e4 100%);
-  border-bottom: 1px solid rgba(201, 150, 53, 0.55);
 }
 .gal__border {
   position: absolute;
@@ -149,19 +149,7 @@
   right: 0;
   bottom: 0;
   height: var(--border-h);
-  background:
-    linear-gradient(180deg, rgba(201, 150, 53, 0.45) 0 1px, transparent 1px calc(100% - 1px), rgba(201, 150, 53, 0.35) calc(100% - 1px)),
-    repeating-linear-gradient(45deg, rgba(201, 150, 53, 0.16) 0 1px, transparent 1px 7px),
-    repeating-linear-gradient(-45deg, rgba(201, 150, 53, 0.16) 0 1px, transparent 1px 7px),
-    #f8e9d3;
-}
-.gal__border-fleuron {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% - 8px);
-  width: clamp(70px, 7vw, 110px);
-  height: auto;
-  translate: -50% 0;
+  background: #fdf3e4;
 }
 
 /* ---------- hanging lanterns ---------- */

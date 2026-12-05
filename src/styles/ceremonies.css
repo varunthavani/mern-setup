@@ -126,7 +126,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--pad-top) var(--gutter) calc(clamp(40px, 5vw, 80px) + var(--safe-b));
+  padding: var(--pad-top) var(--gutter) clamp(14px, 2vw, 28px);
   text-align: center;
   background: #fbf1e1;
 }

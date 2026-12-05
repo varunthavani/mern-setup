@@ -23,7 +23,8 @@
     "assets:rituals": "node scripts/build-ritual-assets.mjs",
     "assets:gallery": "node scripts/build-gallery-assets.mjs",
     "assets:intro": "node scripts/build-intro-assets.mjs",
-    "assets:palace": "node scripts/build-palace-assets.mjs"
+    "assets:palace": "node scripts/build-palace-assets.mjs",
+    "assets:divider": "node scripts/build-divider-assets.mjs"
   },
   "dependencies": {
     "@fontsource/cinzel": "^5.3.0",

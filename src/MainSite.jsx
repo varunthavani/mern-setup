@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Fragment, lazy, Suspense, useEffect } from "react";
 import { useApp } from "./context/AppContext.jsx";
 import { visibleSections } from "./utils/content.js";
 import { ScrollTrigger } from "./animations/gsap.js";
@@ -18,6 +18,7 @@ import Wishes from "./sections/Wishes.jsx";
 import Invitees from "./sections/Invitees.jsx";
 import Closing from "./sections/Closing.jsx";
 import BottomNav from "./components/BottomNav.jsx";
+import DivineSectionDivider from "./components/DivineSectionDivider.jsx";
 
 // The gallery pulls in the lightbox & gesture code — load it on demand.
 const Gallery = lazy(() => import("./sections/Gallery.jsx"));
@@ -60,12 +61,16 @@ export default function MainSite() {
   return (
     <>
       <main id="main" className="site" aria-hidden={phase !== "done" && phase !== "curtain" ? true : undefined}>
-        {ids.map((id) => {
+        {ids.map((id, i) => {
           const Section = SECTIONS[id];
           return (
-            <Suspense key={id} fallback={<section id={id} className="section section--loading" />}>
-              <Section />
-            </Suspense>
+            <Fragment key={id}>
+              {/* the golden lotus divider between every pair of visible sections */}
+              {i > 0 && <DivineSectionDivider from={ids[i - 1]} to={id} />}
+              <Suspense fallback={<section id={id} className="section section--loading" />}>
+                <Section />
+              </Suspense>
+            </Fragment>
           );
         })}
         <footer className="site-footer">

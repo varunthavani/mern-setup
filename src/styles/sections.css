@@ -529,6 +529,13 @@ html[data-lang="gu"] .save__month {
 .invitees {
   background: radial-gradient(ellipse at 50% 100%, #4f5d43, var(--c-heritage) 65%);
 }
+/* the golden lotus divider already separates these sections, so they need
+   far less breathing room than the generic .section padding */
+.section.venue,
+.section.invitees {
+  padding-top: clamp(32px, 4.5vw, 60px);
+  padding-bottom: clamp(36px, 5vw, 64px);
+}
 .invitees__grid {
   display: grid;
   gap: 16px;

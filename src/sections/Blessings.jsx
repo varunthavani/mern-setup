@@ -224,8 +224,6 @@ export default function Blessings() {
 
       {/* ---------- 8 petals & gold dust ---------- */}
       <Particles petals={9} gold={14} sprite={PETALS} className="divine__particles" />
-
-      <span className="divine__border" aria-hidden="true" />
     </section>
   );
 }

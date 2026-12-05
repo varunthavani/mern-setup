@@ -551,10 +551,6 @@ export default function Timeline() {
               </ol>
             </div>
           ))}
-
-          <div className="tlx__foot" aria-hidden="true">
-            <Img className="tlx__foot-divider" src="/assets/hero/divider-lotus.webp" w="760" h="130" />
-          </div>
         </div>
       </div>
     </section>

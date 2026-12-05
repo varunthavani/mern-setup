@@ -124,9 +124,23 @@ The six photographs of "યાદગાર પળો" in `public/assets/gallery/
 
 To swap in real photos, either point `gallery.images` in `src/config/weddingConfig.js` at your own WebP files, or put a JPG/PNG named after the slot (e.g. `couple.jpg`) in `assets-src/gallery/` and run `npm run assets:gallery`.
 
-The section reuses the hero's hanging lanterns, the family kankotri's palace, lotus diya bowl and flame, the Divine Blessing jasmine clusters and the countdown divider. The cusped palace arches, pillars, fleurons, lace border and the golden double photo frames are inline SVG/CSS.
+The section reuses the hero's hanging lanterns, the family kankotri's palace, lotus diya bowl and flame, the Divine Blessing jasmine clusters and the countdown divider. The cusped palace arches, pillars, fleurons and the golden double photo frames are inline SVG/CSS.
 
 Licence: the reference pictures were supplied for this invitation by the couple.
+
+## Section divider, cut from the supplied master by `scripts/build-divider-assets.mjs`
+
+The golden lotus divider between all major sections (`public/assets/divider/divine-divider.webp`, 1600 × 194, about 66 KB) comes from the approved master artwork: a gold lotus with emerald curves, gold rules, diamond end points and a hanging drop, printed on cream. The master lives in `assets-src/divider/divine-divider.png` (git‑ignored).
+
+To rebuild it, run `npm run assets:divider` (optionally `-- <master.png>`). The script:
+
+* estimates the cream page as a smooth background field and un‑blends it (colour‑to‑alpha), so the soft shadows and glints stay as true translucency, with no cream halo
+* makes everything the gold outlines enclose (the pale lotus petals) fully opaque in its original colour
+* crops to the ornament, keeping it centred on the lotus and its aspect ratio unchanged, and encodes one alpha WebP
+
+The `DivineSectionDivider` component (`src/components/DivineSectionDivider.jsx`, styled by `src/styles/divider.css`) is the only place that uses it. `MainSite` puts one between every pair of visible sections.
+
+Licence: supplied for this invitation by the couple.
 
 ## Opening kankotri, cut from the supplied reference and drawn by `scripts/build-intro-assets.mjs`
 

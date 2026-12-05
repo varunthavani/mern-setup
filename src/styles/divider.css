@@ -1,0 +1,208 @@
+/* ==========================================================================
+   DivineSectionDivider — the golden lotus between major sections
+   --------------------------------------------------------------------------
+   A slim band, never a section of its own. Its background runs from the
+   bottom edge colour of the section above to the top edge colour of the
+   section below, so the ornament looks laid onto the page rather than
+   inserted. Where a neighbour is not cream (the hero photograph, the
+   emerald invitees panel) the band keeps the cream of the other side, so
+   the gold always sits on cream as in the approved artwork.
+   ========================================================================== */
+.dsd {
+  /* artwork is 1600 × 194 */
+  --dsd-w: min(86vw, 880px);
+  --dsd-pad: clamp(4px, 0.6vw, 10px);
+  --dsd-fallback: #fbf0dd;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  padding: var(--dsd-pad) 0;
+  overflow: hidden; /* glow and shine never cause horizontal scroll */
+  background: linear-gradient(
+    180deg,
+    var(--dsd-top, var(--dsd-bot, var(--dsd-fallback))),
+    var(--dsd-bot, var(--dsd-top, var(--dsd-fallback)))
+  );
+  pointer-events: none;
+  user-select: none;
+}
+
+.dsd__art {
+  position: relative;
+  width: var(--dsd-w);
+  max-width: 100%;
+  aspect-ratio: 1600 / 194;
+}
+
+.dsd__img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* never stretched or cropped */
+}
+
+/* soft halo behind the lotus */
+.dsd__glow {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 42%;
+  width: 22%;
+  aspect-ratio: 2 / 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 223, 140, 0.75), rgba(255, 214, 120, 0.28) 55%, rgba(255, 214, 120, 0) 100%);
+  opacity: 0;
+}
+
+/* a band of light confined to the gold by masking it with the artwork */
+.dsd__shine {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  -webkit-mask: url("/assets/divider/divine-divider.webp") center / 100% 100% no-repeat;
+  mask: url("/assets/divider/divine-divider.webp") center / 100% 100% no-repeat;
+  opacity: 0;
+}
+.dsd__shine i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg, rgba(255, 248, 222, 0) 0%, rgba(255, 246, 214, 0.85) 50%, rgba(255, 248, 222, 0) 100%);
+  translate: -110% 0;
+}
+
+/* ---------- edge colours of each section (sampled from the scenes) ---------- */
+.dsd[data-from="blessings"] { --dsd-top: #fff3e2; }
+.dsd[data-from="couple"] { --dsd-top: #fbe6d3; }
+.dsd[data-from="family"] { --dsd-top: #f2e2c0; }
+.dsd[data-from="reveal"] { --dsd-top: #f3dcba; }
+.dsd[data-from="countdown"] { --dsd-top: #f2e4c7; }
+.dsd[data-from="ceremonies"] { --dsd-top: #f8ebd3; }
+.dsd[data-from="timeline"] { --dsd-top: #f8ead0; }
+.dsd[data-from="gallery"] { --dsd-top: #fdf3e4; }
+.dsd[data-from="venue"] { --dsd-top: var(--c-ivory); }
+.dsd[data-from="closing"] { --dsd-top: #f2e6d4; }
+
+.dsd[data-to="blessings"] { --dsd-bot: #fdeed6; }
+.dsd[data-to="couple"] { --dsd-bot: #fff7ec; }
+.dsd[data-to="family"] { --dsd-bot: #f6e6cb; }
+.dsd[data-to="reveal"] { --dsd-bot: #f7e6cc; }
+.dsd[data-to="countdown"] { --dsd-bot: #fef5e4; }
+.dsd[data-to="ceremonies"] { --dsd-bot: #fdf5ea; }
+.dsd[data-to="timeline"] { --dsd-bot: #fef7ed; }
+.dsd[data-to="gallery"] { --dsd-bot: #fef7ec; }
+.dsd[data-to="venue"] { --dsd-bot: var(--c-ivory); }
+.dsd[data-to="closing"] { --dsd-bot: #f0e2cf; }
+
+/* the venue is printed on textured paper (.paper): carry that grain into
+   the band — fully when leaving the venue, fading in when arriving at it */
+.dsd[data-from="venue"]::before,
+.dsd[data-to="venue"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/backgrounds/paper.webp") 0 0 / 512px 512px;
+}
+.dsd[data-to="venue"]::before {
+  -webkit-mask: linear-gradient(180deg, transparent 15%, #000 100%);
+  mask: linear-gradient(180deg, transparent 15%, #000 100%);
+}
+/* …and the soft white light the venue's paper starts with */
+.dsd[data-to="venue"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent calc(50% - 42vw), rgba(255, 255, 255, 0.6) 50%, transparent calc(50% + 42vw));
+  -webkit-mask: linear-gradient(180deg, transparent 10%, #000 100%);
+  mask: linear-gradient(180deg, transparent 10%, #000 100%);
+}
+.dsd__art {
+  z-index: 1;
+}
+
+/* ---------- reveal: fade in, one sweep of light, lotus glow (≈1.2s) ---------- */
+.dsd[data-state="idle"] .dsd__img {
+  opacity: 0;
+}
+.dsd[data-state="in"] .dsd__img {
+  animation: dsd-fade 0.7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+.dsd[data-state="in"] .dsd__shine {
+  opacity: 1;
+}
+.dsd[data-state="in"] .dsd__shine i {
+  animation: dsd-sweep 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) 0.25s both;
+}
+.dsd[data-state="in"] .dsd__glow {
+  animation: dsd-glow 1.2s ease-out both;
+}
+/* resting state after the reveal (and with reduced motion): a faint halo */
+.dsd[data-state="static"] .dsd__glow {
+  opacity: 0.35;
+}
+
+@keyframes dsd-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dsd-sweep {
+  from {
+    translate: -110% 0;
+  }
+  to {
+    translate: 310% 0;
+  }
+}
+@keyframes dsd-glow {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 1024px) {
+  .dsd {
+    --dsd-w: min(88vw, 760px);
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 640px) {
+  .dsd {
+    --dsd-w: 92vw;
+    --dsd-pad: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsd .dsd__img {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .dsd .dsd__shine {
+    display: none;
+  }
+  .dsd .dsd__glow {
+    animation: none !important;
+    opacity: 0.35 !important;
+  }
+}

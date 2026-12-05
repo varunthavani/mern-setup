@@ -83,7 +83,7 @@ function ArchCorner({ side }) {
   );
 }
 
-/** Small gold fleuron (above the title on phones, and on the bottom border). */
+/** Small gold fleuron (above the title on phones). */
 function Fleuron({ className }) {
   return (
     <svg className={className} viewBox="0 0 120 40" aria-hidden="true">
@@ -260,9 +260,7 @@ export default function Gallery() {
         <ArchCorner side="l" />
         <ArchCorner side="r" />
         <span className="gal__floor" />
-        <div className="gal__border">
-          <Fleuron className="gal__border-fleuron" />
-        </div>
+        <span className="gal__border" />
       </div>
       <Lantern id="l1" />
       <Lantern id="l2" />
