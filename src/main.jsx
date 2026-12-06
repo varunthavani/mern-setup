@@ -16,6 +16,7 @@ import "@fontsource/hind-vadodara/gujarati-400.css";
 import "@fontsource/hind-vadodara/gujarati-500.css";
 import "@fontsource/hind-vadodara/gujarati-600.css";
 import "@fontsource/hind-vadodara/latin-600.css";
+import "@fontsource/noto-serif-devanagari/devanagari-500.css";
 
 import "./styles/base.css";
 import "./styles/intro.css";
@@ -29,6 +30,7 @@ import "./styles/reveal.css";
 import "./styles/countdown.css";
 import "./styles/ceremonies.css";
 import "./styles/timeline.css";
+import "./styles/saptapadi.css";
 import "./styles/divider.css";
 
 import config from "./config/weddingConfig.js";

@@ -186,3 +186,11 @@ Licence: the reference pictures were supplied for this invitation by the couple.
 
 ## Libraries
 React, GSAP 3.13 (free standard licence, including ScrollTrigger), Framer Motion (MIT), Howler.js (MIT), lucide‑react (ISC). Build only: sharp (Apache‑2.0), opentype.js (MIT).
+
+## Saptapadi artwork, original SVG in `src/sections/saptapadi/`
+
+The "સપ્તપદી · શુભ સંકલ્પ" section adds no new image files. Every new piece is original inline SVG drawn in code: the thin scalloped golden arch, the scalloped couple frame and its finial, the vow cartouches, the maroon number badges, the ribbon, the shlok cartouche, the kumkum footprints, the heading scrolls, the white flower sprays and leaves, the stepped havan kund, the layered sacred flame, the floor rose petals, the seven vow icons (grain bowl, heartbeat, coins, lotus, child, scale, infinity) and the golden lotus. The outlines are in `shapes.js` and the artwork is in `SaptapadiArt.jsx`.
+
+The section reuses the couple's original photograph (`couple/couple*.webp`), the Family section's hanging diya (`family/lamp-sm.webp`), the Family Tree diya and flame (`family-tree/diya.webp`, `flame.webp`), the palace pavilion (`couple/chhatri-sm.webp`), the hero petal sprite and the paper texture. The Sanskrit mantra is live text in Noto Serif Devanagari (`@fontsource/noto-serif-devanagari`, SIL Open Font License). The vows, the mantra and the photo settings are edited in `src/config/saptapadi.js`.
+
+Licence: original work for this project.

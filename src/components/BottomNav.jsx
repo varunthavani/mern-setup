@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { BookHeart, CalendarCheck, CalendarDays, Flower2, Home, Images, ListOrdered, MapPin, MailOpen, Send, TreeDeciduous, Users, Heart } from "lucide-react";
+import { BookHeart, CalendarCheck, CalendarDays, Flower2, Footprints, Home, Images, ListOrdered, MapPin, MailOpen, Send, TreeDeciduous, Users, Heart } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 
 const ITEMS = [
@@ -9,6 +9,7 @@ const ITEMS = [
   { id: "family", key: "family", Icon: Users },
   { id: "ceremonies", key: "ceremonies", Icon: Flower2 },
   { id: "timeline", key: "timeline", Icon: ListOrdered },
+  { id: "saptapadi", key: "saptapadi", Icon: Footprints },
   { id: "story", key: "story", Icon: BookHeart },
   { id: "gallery", key: "gallery", Icon: Images },
   { id: "venue", key: "venue", Icon: MapPin },

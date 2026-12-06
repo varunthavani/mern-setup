@@ -21,6 +21,7 @@ const translations = {
     family: { en: "Family", gu: "પરિવાર" },
     ceremonies: { en: "Rituals", gu: "વિધિ" },
     timeline: { en: "Schedule", gu: "કાર્યક્રમ" },
+    saptapadi: { en: "Vows", gu: "સપ્તપદી" },
     story: { en: "Story", gu: "કહાની" },
     gallery: { en: "Gallery", gu: "ગેલેરી" },
     venue: { en: "Venue", gu: "સ્થળ" },

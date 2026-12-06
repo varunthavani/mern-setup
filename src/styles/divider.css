@@ -88,6 +88,7 @@
 .dsd[data-from="countdown"] { --dsd-top: #f2e4c7; }
 .dsd[data-from="ceremonies"] { --dsd-top: #f8ebd3; }
 .dsd[data-from="timeline"] { --dsd-top: #f8ead0; }
+.dsd[data-from="saptapadi"] { --dsd-top: #fbe9cd; }
 .dsd[data-from="gallery"] { --dsd-top: #fdf3e4; }
 .dsd[data-from="venue"] { --dsd-top: var(--c-ivory); }
 .dsd[data-from="closing"] { --dsd-top: #f2e6d4; }
@@ -100,6 +101,7 @@
 .dsd[data-to="countdown"] { --dsd-bot: #fef5e4; }
 .dsd[data-to="ceremonies"] { --dsd-bot: #fdf5ea; }
 .dsd[data-to="timeline"] { --dsd-bot: #fef7ed; }
+.dsd[data-to="saptapadi"] { --dsd-bot: #fef7ec; }
 .dsd[data-to="gallery"] { --dsd-bot: #fef7ec; }
 .dsd[data-to="venue"] { --dsd-bot: var(--c-ivory); }
 .dsd[data-to="closing"] { --dsd-bot: #f0e2cf; }

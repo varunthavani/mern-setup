@@ -11,6 +11,7 @@ import ScratchReveal from "./sections/ScratchReveal.jsx";
 import Countdown from "./sections/Countdown.jsx";
 import Ceremonies from "./sections/Ceremonies.jsx";
 import Timeline from "./sections/Timeline.jsx";
+import SaptapadiSection from "./sections/saptapadi/SaptapadiSection.jsx";
 import LoveStory from "./sections/LoveStory.jsx";
 import Venue from "./sections/Venue.jsx";
 import SaveTheDate from "./sections/SaveTheDate.jsx";
@@ -34,6 +35,7 @@ const SECTIONS = {
   countdown: Countdown,
   ceremonies: Ceremonies,
   timeline: Timeline,
+  saptapadi: SaptapadiSection,
   story: LoveStory,
   gallery: Gallery,
   venue: Venue,

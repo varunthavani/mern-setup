@@ -27,6 +27,7 @@
  */
 
 import familyTree from "./familyTree.js";
+import saptapadi from "./saptapadi.js";
 
 const weddingConfig = {
   /* ------------------------------------------------------------------------
@@ -100,6 +101,7 @@ const weddingConfig = {
       "countdown",
       "ceremonies",
       "timeline",
+      "saptapadi",
       "gallery",
       "venue",
       "invitees",
@@ -245,6 +247,12 @@ const weddingConfig = {
    * ./familyTree.js
    * --------------------------------------------------------------------- */
   familyTree,
+
+  /* ------------------------------------------------------------------------
+   * Saptapadi ("સપ્તપદી · શુભ સંકલ્પ") — the seven vows, the Sanskrit
+   * mantra and the couple photo live in ./saptapadi.js
+   * --------------------------------------------------------------------- */
+  saptapadi,
 
   /* ------------------------------------------------------------------------
    * Scratch-to-reveal announcement
