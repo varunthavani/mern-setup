@@ -26,6 +26,8 @@
  * ============================================================================
  */
 
+import familyTree from "./familyTree.js";
+
 const weddingConfig = {
   /* ------------------------------------------------------------------------
    * The couple
@@ -92,6 +94,7 @@ const weddingConfig = {
       "welcome",
       "blessings",
       "couple",
+      "familyTree",
       "family",
       "reveal",
       "countdown",
@@ -236,6 +239,12 @@ const weddingConfig = {
       gu: "સ્વર્ગસ્થ વડીલોની પુણ્ય સ્મૃતિ સાથે.",
     },
   },
+
+  /* ------------------------------------------------------------------------
+   * Family tree ("અમારો પરિવાર · વંશવૃક્ષ") — names and relations live in
+   * ./familyTree.js
+   * --------------------------------------------------------------------- */
+  familyTree,
 
   /* ------------------------------------------------------------------------
    * Scratch-to-reveal announcement

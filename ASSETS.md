@@ -64,6 +64,20 @@ The section also reuses the hero’s palace (as the faded temple backdrop), scro
 
 Licence: supplied for this invitation by the couple.
 
+## Family Tree artwork, cut from the supplied reference by `scripts/build-family-tree-assets.mjs`
+
+The "અમારો પરિવાર · વંશવૃક્ષ" section (`public/assets/family-tree/`). Only the approved laptop and mobile reference pictures were supplied, with no layered masters. They live in `assets-src/family-tree/` (git‑ignored). The script cuts out only the layers that no other section already has:
+
+* **`tree`**: the groom's tree of the laptop picture, with its trunk, branches, leaves, grass and root flowers. The nameplates and the maroon title frame are painted out along the same outlines that draw the live frames (`src/sections/familyTree/shapes.js`). Where a plate covered the trunk, the bark is carried on vertically between the visible bark above and below. Every other hole is left transparent, because a live nameplate covers it. The grass fades out softly where diyas stood on it. The bride's tree is the same layer mirrored.
+* **`corner`**: the golden arch corner with its flowers and the navy and cream curtain (the right corner of the picture, flipped into the left one). The bells are painted out of it. The section hangs the Divine Blessing temple bell (`blessings/bell-sm.webp`) in the same places, so the bells can swing.
+* **`peacock`**, **`diya`** with a separate **`flame`**, and **`couple`**, the groom and bride sketch, keyed as sepia ink against a flat ivory.
+
+Each layer is keyed over a clean background plate. Per pixel, the script keeps the smallest alpha that reproduces the picture over that plate, so the layers sit on the section's cream exactly as in the reference. The script writes the plate positions (in % of the tree) and the bell positions to `src/sections/familyTreeArt.json`. The nameplates, title frames, crowns, member icons, couple frame and ornaments are SVG with live, bilingual HTML text. The lantern (`hero/lantern-hanging.webp`), the pavilions (`couple/chhatri-sm.webp`), the jasmine (`blessings/jasmine-*.webp`), the petals and the paper texture are reused.
+
+To rebuild them, run `npm run assets:family-tree` (optionally `-- <folder>`). Family names and relations are edited in `src/config/familyTree.js`, not in any image.
+
+Licence: the reference pictures were supplied for this invitation by the couple.
+
 ## Family Invitation artwork, supplied masters optimised by `scripts/build-family-assets.mjs`
 
 The "સહર્ષ આમંત્રણ" kankotri in `public/assets/family/` is built from the transparent PNG masters supplied for that redesign: two carved pillars with navy curtains, hanging diyas, roses and peacock feathers, a golden scalloped arch, a hanging diya, a lotus diya, a palace silhouette and a red swastik. The masters live in `assets-src/family/` (git‑ignored).

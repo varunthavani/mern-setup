@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { BookHeart, CalendarCheck, CalendarDays, Flower2, Home, Images, ListOrdered, MapPin, MailOpen, Send, Users, Heart } from "lucide-react";
+import { BookHeart, CalendarCheck, CalendarDays, Flower2, Home, Images, ListOrdered, MapPin, MailOpen, Send, TreeDeciduous, Users, Heart } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 
 const ITEMS = [
   { id: "welcome", key: "home", Icon: Home },
   { id: "couple", key: "couple", Icon: Heart },
+  { id: "familyTree", key: "familyTree", Icon: TreeDeciduous },
   { id: "family", key: "family", Icon: Users },
   { id: "ceremonies", key: "ceremonies", Icon: Flower2 },
   { id: "timeline", key: "timeline", Icon: ListOrdered },

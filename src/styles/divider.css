@@ -82,6 +82,7 @@
 /* ---------- edge colours of each section (sampled from the scenes) ---------- */
 .dsd[data-from="blessings"] { --dsd-top: #fff3e2; }
 .dsd[data-from="couple"] { --dsd-top: #fbe6d3; }
+.dsd[data-from="familyTree"] { --dsd-top: #f6dec0; }
 .dsd[data-from="family"] { --dsd-top: #f2e2c0; }
 .dsd[data-from="reveal"] { --dsd-top: #f3dcba; }
 .dsd[data-from="countdown"] { --dsd-top: #f2e4c7; }
@@ -93,6 +94,7 @@
 
 .dsd[data-to="blessings"] { --dsd-bot: #fdeed6; }
 .dsd[data-to="couple"] { --dsd-bot: #fff7ec; }
+.dsd[data-to="familyTree"] { --dsd-bot: #fcedd5; }
 .dsd[data-to="family"] { --dsd-bot: #f6e6cb; }
 .dsd[data-to="reveal"] { --dsd-bot: #f7e6cc; }
 .dsd[data-to="countdown"] { --dsd-bot: #fef5e4; }

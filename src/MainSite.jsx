@@ -5,6 +5,7 @@ import { ScrollTrigger } from "./animations/gsap.js";
 import Welcome from "./sections/Welcome.jsx";
 import Blessings from "./sections/Blessings.jsx";
 import Couple from "./sections/Couple.jsx";
+import FamilyTreeSection from "./sections/familyTree/FamilyTreeSection.jsx";
 import Family from "./sections/Family.jsx";
 import ScratchReveal from "./sections/ScratchReveal.jsx";
 import Countdown from "./sections/Countdown.jsx";
@@ -27,6 +28,7 @@ const SECTIONS = {
   welcome: Welcome,
   blessings: Blessings,
   couple: Couple,
+  familyTree: FamilyTreeSection,
   family: Family,
   reveal: ScratchReveal,
   countdown: Countdown,

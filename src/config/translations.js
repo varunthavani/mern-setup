@@ -17,6 +17,7 @@ const translations = {
   nav: {
     home: { en: "Home", gu: "મુખ્ય" },
     couple: { en: "Couple", gu: "યુગલ" },
+    familyTree: { en: "Family Tree", gu: "વંશવૃક્ષ" },
     family: { en: "Family", gu: "પરિવાર" },
     ceremonies: { en: "Rituals", gu: "વિધિ" },
     timeline: { en: "Schedule", gu: "કાર્યક્રમ" },

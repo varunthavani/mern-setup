@@ -1,0 +1,1001 @@
+/* ==========================================================================
+   Family Tree — "અમારો પરિવાર · વંશવૃક્ષ"
+   --------------------------------------------------------------------------
+   Layers (back → front):
+     1 cream light, paper grain · 2 faint palace pavilions · 3 arch corners
+     with curtains and swinging bells, peacocks · 4 gold sparkles and petals
+     5 heading · 6 the two trees with their live nameplates · 7 couple frame
+
+   Layout
+     ≥ 960px   the two trees side by side with the lantern between them, the
+               couple frame rising between their roots (laptop reference)
+     < 960px   the trees stacked with a small gold divider, the couple frame
+               below (mobile reference)
+   Each tree is a size container. A wide tree (≥ 560px) keeps the plates
+   exactly where the reference has them; a narrow one re-flows them larger,
+   two per row. Plate holes come from src/sections/familyTreeArt.json.
+   ========================================================================== */
+.ft {
+  --ft-cream: #fff0d5;
+  --ft-ivory: #fff8e9;
+  --ft-maroon: #800b0b;
+  --ft-maroon-deep: #5c0808;
+  --ft-gold: #c89432;
+  --ft-gold-hi: #f2ce76;
+  --ft-navy: #101d43;
+  --ft-leaf: #64752e;
+  --ft-brown: #603611;
+  --ft-ink: #4a1a0c;
+
+  --tree-w: min(94vw, 640px);
+  --corner-w: clamp(92px, 21vw, 330px);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  overflow: clip;
+  padding: clamp(30px, 6vw, 64px) 0 clamp(40px, 8vw, 72px);
+  color: var(--ft-ink);
+  text-align: center;
+}
+
+.ft-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* ---------- 1 · Backdrop ---------- */
+.ft__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 60% 26% at 50% 9%, rgba(255, 252, 242, 0.95), rgba(255, 252, 242, 0) 72%),
+    radial-gradient(ellipse 46% 22% at 50% 88%, rgba(255, 243, 214, 0.85), rgba(255, 243, 214, 0) 70%),
+    linear-gradient(180deg, #fcedd5 0%, #f9e5c8 46%, #f6dec0 100%);
+}
+.ft__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/assets/backgrounds/paper.webp") 0 0 / 512px 512px;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+/* ---------- 2–3 · Decorations ---------- */
+.ft-decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ft-chhatri {
+  position: absolute;
+  width: clamp(84px, 24vw, 210px);
+  height: auto;
+  opacity: 0.2;
+  filter: sepia(0.3) saturate(0.8);
+}
+.ft-chhatri--l {
+  left: -5vw;
+  top: 34%;
+}
+.ft-chhatri--r {
+  right: -5vw;
+  top: 64%;
+}
+
+.ft-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--corner-w);
+  aspect-ratio: 310 / 447;
+}
+.ft-corner--r {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.ft-corner__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* the arch runs on past the cut: let both cut edges melt into the cream */
+  -webkit-mask: linear-gradient(90deg, #000 74%, transparent 99%), linear-gradient(180deg, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #000 74%, transparent 99%), linear-gradient(180deg, #000 86%, transparent 100%);
+  mask-composite: intersect;
+  transform-origin: 0 0;
+}
+
+.ft-bell {
+  position: absolute;
+  translate: -50% 0;
+  transform-origin: 50% 0;
+}
+.ft-bell img {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 2px 2px rgba(96, 54, 17, 0.25));
+}
+
+.ft-peacock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(64px, 17vw, 150px);
+  height: auto;
+  -webkit-mask: linear-gradient(180deg, #000 88%, transparent);
+  mask: linear-gradient(180deg, #000 88%, transparent);
+}
+.ft-peacock--l {
+  scale: -1 1;
+}
+.ft-peacock--r {
+  left: auto;
+  right: 0;
+}
+
+.ft__particles {
+  z-index: 1;
+}
+
+/* ---------- 5 · Heading ---------- */
+.ft__head {
+  position: relative;
+  z-index: 3;
+  padding: 0 calc(var(--corner-w) * 0.62);
+}
+.ft__title {
+  margin: 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(1.95rem, 1.2rem + 3.9vw, 4.7rem);
+  line-height: 1.2;
+  background: linear-gradient(180deg, #a21d1d 0%, #800b0b 55%, #5c0808 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(242, 206, 118, 0.55));
+  text-wrap: balance;
+}
+html[data-lang="en"] .ft__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: clamp(1.8rem, 1.1rem + 3.4vw, 4.2rem);
+}
+.ft__subtitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, 16px);
+  margin: clamp(0px, 0.4vw, 6px) 0 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(1.35rem, 0.95rem + 2vw, 2.9rem);
+  line-height: 1.2;
+  color: var(--ft-maroon);
+}
+html[data-lang="en"] .ft__subtitle {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-style: italic;
+}
+.ft-scroll {
+  width: clamp(48px, 10vw, 150px);
+  height: auto;
+  flex: none;
+  overflow: visible;
+}
+.ft-scroll--r {
+  scale: -1 1;
+}
+
+/* ---------- 6 · Trees ---------- */
+.ft__trees {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(14px, 4vw, 28px);
+}
+
+.ft__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: clamp(10px, 3vw, 22px) 0 clamp(14px, 4vw, 28px);
+}
+.ft__divider {
+  width: min(28vw, 150px);
+}
+.ft__divider-gem {
+  width: 10px;
+  height: 10px;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #f6dc8e, #c89432 55%, #8a5c12);
+  box-shadow: 0 0 10px rgba(242, 206, 118, 0.8);
+}
+.ft-lantern {
+  display: none;
+}
+
+.ftt {
+  position: relative;
+  width: var(--tree-w);
+  container-type: inline-size;
+  container-name: ftt;
+}
+.ftt__stage {
+  position: relative;
+  aspect-ratio: 1173 / 1142;
+}
+.ftt__art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ftt__tree {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  -webkit-mask: linear-gradient(180deg, #000 95%, transparent);
+  mask: linear-gradient(180deg, #000 95%, transparent);
+  transform-origin: 53% 100%;
+  user-select: none;
+}
+.ftt--mirror .ftt__tree {
+  scale: -1 1;
+}
+
+.ftt__plates,
+.ftt__members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ftt__plates {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ftt__plates > * {
+  pointer-events: auto;
+}
+
+/* wide tree: plates exactly over the reference's spots */
+.ftt .ftt__slot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+}
+.ftt__slot--title {
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+}
+.ftt__members {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2cqi 0.5cqi;
+}
+.ftt__members > .ftm {
+  flex: 0 0 calc((100% - 1.5cqi) / 4);
+  height: 18.8cqi;
+}
+
+/* ---------- Nameplates ---------- */
+.ftm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ftm__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 100%;
+  min-height: 100%;
+  color: var(--ft-ink);
+  filter: drop-shadow(0 0.5cqi 0.9cqi rgba(96, 54, 17, 0.3));
+}
+.ft-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ftm__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 7% 10% 10%;
+}
+.ftm--pendant .ftm__body {
+  padding: 12% 9% 13%;
+}
+
+.ftm__icon {
+  display: block;
+  width: 6.2cqi;
+  aspect-ratio: 1;
+  margin-bottom: 0.4cqi;
+}
+.ftm__icon--wide {
+  aspect-ratio: 64 / 40;
+  width: 9cqi;
+}
+/* two-line English elders still fit their spot on a wide tree */
+@container ftt (min-width: 430px) {
+  html[data-lang="en"] [data-slot="elders"] .ftm__rel {
+    font-size: clamp(12px, 2.7cqi, 22px);
+  }
+  html[data-lang="en"] [data-slot="elders"] .ftm__body {
+    padding-top: 4%;
+  }
+}
+.ftm--pendant .ftm__icon {
+  width: 5.2cqi;
+}
+.ftm__icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ftm__halo {
+  fill: #f6d9bb;
+  opacity: 0.75;
+}
+
+.ftm__rel,
+.ftm__name {
+  margin: 0;
+  text-wrap: balance;
+}
+.ftm__rel {
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(12px, 3.05cqi, 25px);
+  line-height: 1.25;
+  color: var(--ft-maroon);
+}
+.ftm__prefix {
+  font-weight: 600;
+}
+.ftm__name {
+  margin-top: 0.15em;
+  font-family: var(--f-gu);
+  font-weight: 600;
+  font-size: clamp(10.5px, 2.15cqi, 16.5px);
+  line-height: 1.3;
+  color: #3d1d10;
+}
+.ftm--pendant .ftm__rel {
+  font-size: clamp(11px, 2.55cqi, 20px);
+}
+.ftm--pendant .ftm__name {
+  font-size: clamp(10px, 1.95cqi, 15px);
+}
+html[data-lang="en"] .ftm__rel,
+html[data-lang="en"] .ftm__name {
+  font-family: var(--f-serif);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+html[data-lang="en"] .ftm__rel {
+  font-size: clamp(12.5px, 3.1cqi, 25px);
+}
+html[data-lang="en"] .ftm--pendant .ftm__rel {
+  font-size: clamp(11.5px, 2.6cqi, 20px);
+}
+html[data-lang="en"] .ftm__name {
+  font-weight: 600;
+  font-size: clamp(11px, 2.3cqi, 17.5px);
+}
+html[data-lang="en"] .ftm--pendant .ftm__name {
+  font-size: clamp(10.5px, 2.05cqi, 15.5px);
+}
+.ft-flourish {
+  width: 34%;
+  max-width: 90px;
+  height: auto;
+  margin-top: 0.5cqi;
+}
+
+/* the little gold hook each pendant hangs from */
+.ftm__hook {
+  position: absolute;
+  z-index: 2;
+  top: -1.2cqi;
+  left: 50%;
+  width: 1.5cqi;
+  height: 1.5cqi;
+  translate: -50% 0;
+  border: max(1px, 0.28cqi) solid var(--ft-gold);
+  border-radius: 50%;
+}
+.ftm__hook::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max(1px, 0.25cqi);
+  height: 2.2cqi;
+  translate: -50% 0;
+  background: linear-gradient(180deg, rgba(200, 148, 50, 0), var(--ft-gold));
+}
+
+/* ---------- Family title frame ---------- */
+.ftb {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 0.6cqi 1cqi rgba(92, 8, 8, 0.3));
+}
+.ftb__crown {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 2.6%;
+  width: 21%;
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 1px 1px rgba(60, 0, 0, 0.45));
+}
+.ftb__text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 14% 8% 9%;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #fff1d0;
+  text-shadow: 0 1px 1px rgba(60, 0, 0, 0.5);
+}
+.ftb__title {
+  font-size: clamp(14px, 3.5cqi, 28px);
+  white-space: nowrap;
+}
+.ftb__sub {
+  font-size: clamp(11px, 2.5cqi, 20px);
+  color: #f9e2ad;
+}
+html[data-lang="en"] .ftb__text {
+  font-family: var(--f-serif);
+  letter-spacing: 0.02em;
+}
+html[data-lang="en"] .ftb__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(13px, 3.05cqi, 25px);
+}
+
+/* ---------- Diyas ---------- */
+.ft-diya {
+  position: absolute;
+  display: block;
+  width: 8.5cqi;
+  aspect-ratio: 132 / 98;
+  pointer-events: none;
+}
+.ft-diya__bowl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ft-diya__flame {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  width: 34%;
+  height: auto;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+}
+.ft-diya__glow {
+  position: absolute;
+  left: 50%;
+  bottom: 40%;
+  width: 190%;
+  aspect-ratio: 1;
+  translate: -50% 40%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 120, 0.55), rgba(255, 214, 120, 0));
+}
+.ftt__diya {
+  bottom: 0.4%;
+}
+.ftt__diya--l {
+  left: 11%;
+}
+.ftt__diya--r {
+  right: 11%;
+}
+
+/* ---------- 7 · Couple frame ---------- */
+.ftc {
+  position: relative;
+  z-index: 3;
+  container-type: inline-size;
+  width: min(62vw, 400px);
+  margin: clamp(18px, 5vw, 34px) auto 0;
+}
+.ftc__frame {
+  position: relative;
+  aspect-ratio: 1.55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 9% 11%;
+  filter: drop-shadow(0 6px 12px rgba(96, 54, 17, 0.28));
+}
+.ftc__glow {
+  position: absolute;
+  inset: -18% -14%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 220, 140, 0.85), rgba(255, 220, 140, 0.25) 60%, rgba(255, 220, 140, 0));
+  opacity: 0;
+  transition: opacity 1.6s var(--ease);
+}
+.ftc.is-lit .ftc__glow {
+  opacity: 1;
+}
+.ftc__sketch {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 4%;
+  width: 46%;
+  height: auto;
+  translate: -50% 0;
+  mix-blend-mode: multiply; /* ink on the ivory panel: no visible box */
+  -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.ftc__names {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--f-script);
+  font-size: 11.2cqi;
+  line-height: 1.1;
+  color: #7a1010;
+  white-space: nowrap;
+}
+html[data-lang="gu"] .ftc__names {
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: 7.4cqi;
+  line-height: 1.35;
+}
+.ftc__flourish {
+  position: relative;
+  z-index: 1;
+  width: 40%;
+  max-width: 160px;
+  margin-top: 2%;
+}
+.ftc__flowers {
+  position: absolute;
+  z-index: 2;
+  bottom: -5%;
+  width: 24%;
+  height: auto;
+}
+.ftc__flowers--l {
+  left: -4%;
+}
+.ftc__flowers--r {
+  right: -4%;
+}
+.ftc__diya {
+  z-index: 2;
+  bottom: 1%;
+  width: 15%;
+}
+.ftc__diya--l {
+  left: -15%;
+}
+.ftc__diya--r {
+  right: -15%;
+}
+
+/* ---------- Narrow tree: compact plates in flow ----------
+   Phones and tablet trees: the plates re-flow in rows (elders, parents,
+   then the members four to a row, two to a row on the narrowest phones)
+   and the tree keeps its natural proportions. */
+@container ftt (max-width: 429.98px) {
+  .ftt__stage {
+    aspect-ratio: auto;
+    min-height: 97.36cqi;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 15cqi;
+  }
+  .ftt .ftt__slot,
+  .ftt__plates,
+  .ftt__members {
+    position: relative;
+    left: auto;
+    top: auto;
+  }
+  .ftt .ftt__slot {
+    width: auto;
+    height: auto;
+  }
+  .ftt .ftt__slot--title {
+    width: 54cqi;
+  }
+  .ftt__plates {
+    inset: auto;
+    display: grid;
+    grid-template-columns: 47cqi 47cqi;
+    justify-content: center;
+    gap: 2cqi 3cqi;
+    width: 100%;
+    margin-top: 2cqi;
+  }
+  .ftt .ftt__plates > [data-slot="elders"] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 60cqi;
+  }
+  .ftt .ftt__plates > [data-slot="single"] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 47cqi;
+  }
+  .ftt__members {
+    width: 100%;
+    margin-top: 4.5cqi;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4.5cqi 1cqi;
+  }
+  .ftt__members > .ftm {
+    flex: 0 0 calc((100% - 3cqi) / 4);
+    height: auto;
+  }
+
+  .ftm__body {
+    padding: 5% 7% 9%;
+  }
+  .ftm--pendant .ftm__body {
+    padding: 16% 4% 16%;
+  }
+  .ftm__icon {
+    width: 7.5cqi;
+  }
+  .ftm__icon--wide {
+    width: 12cqi;
+  }
+  .ftm--pendant .ftm__icon {
+    width: 7cqi;
+  }
+  .ftm__rel,
+  html[data-lang="en"] .ftm__rel {
+    font-size: max(12.5px, 3.9cqi);
+  }
+  .ftm__name,
+  html[data-lang="en"] .ftm__name {
+    font-size: max(10.5px, 3.1cqi);
+  }
+  .ftm--pendant .ftm__rel,
+  html[data-lang="en"] .ftm--pendant .ftm__rel {
+    font-size: max(11.5px, 3.4cqi);
+  }
+  .ftm--pendant .ftm__name,
+  html[data-lang="en"] .ftm--pendant .ftm__name {
+    font-size: max(10px, 2.8cqi);
+    line-height: 1.25;
+  }
+  .ft-flourish {
+    margin-top: 0.3cqi;
+  }
+  .ftm__hook {
+    top: -1.8cqi;
+    width: 2cqi;
+    height: 2cqi;
+  }
+  .ftm__hook::before {
+    height: 3cqi;
+  }
+  .ftb__title {
+    font-size: clamp(14px, 4.6cqi, 22px);
+  }
+  html[data-lang="en"] .ftb__title {
+    font-size: clamp(12px, 3.7cqi, 19px);
+  }
+  .ftb__sub {
+    font-size: clamp(11px, 3.2cqi, 16px);
+  }
+  .ft-diya {
+    width: 11cqi;
+  }
+  .ftt__diya {
+    bottom: 1%;
+  }
+}
+/* the narrowest phones: members two to a row */
+@container ftt (max-width: 339.98px) {
+  .ftt__members {
+    gap: 5cqi 2cqi;
+  }
+  .ftt__members > .ftm {
+    flex-basis: calc((100% - 2cqi) / 2);
+  }
+  .ftm--pendant .ftm__body {
+    padding: 14% 6% 14%;
+  }
+  .ftm--pendant .ftm__icon {
+    width: 9cqi;
+  }
+  .ftm--pendant .ftm__rel,
+  html[data-lang="en"] .ftm--pendant .ftm__rel {
+    font-size: max(12.5px, 4.2cqi);
+  }
+  .ftm--pendant .ftm__name,
+  html[data-lang="en"] .ftm--pendant .ftm__name {
+    font-size: max(11px, 3.6cqi);
+  }
+  .ftt__stage {
+    padding-bottom: 19cqi;
+  }
+}
+
+/* ---------- Wide layout: trees side by side (tablets and up) ---------- */
+@media (min-width: 740px) {
+  /* the whole scene fits one screen above the bottom navigation: the trees
+     take the height left after the heading (≈ 22svh), and trees + couple
+     frame together are ≈ 1.025 × the tree width tall */
+  .ft {
+    --nav-space: calc(var(--nav-h) + var(--safe-b));
+    --tree-w: clamp(330px, min(44.5vw, calc((78svh - var(--nav-space)) / 1.025)), 820px);
+    --center-w: clamp(44px, 5vw, 100px);
+    --corner-w: clamp(150px, min(18.5vw, 36svh), 340px);
+    padding-top: clamp(14px, min(6vw, 3.4svh), 64px);
+    padding-bottom: calc(var(--nav-space) + clamp(8px, 1.6svh, 24px));
+  }
+  .ft__head {
+    padding: 0 calc(var(--corner-w) * 0.8);
+  }
+  .ft__title {
+    font-size: clamp(1.95rem, min(1.2rem + 3.9vw, 7.4svh), 4.7rem);
+  }
+  html[data-lang="en"] .ft__title {
+    font-size: clamp(1.8rem, min(1.1rem + 3.4vw, 6.6svh), 4.2rem);
+  }
+  .ft__subtitle {
+    font-size: clamp(1.35rem, min(0.95rem + 2vw, 4.4svh), 2.9rem);
+  }
+  .ft-scroll {
+    width: clamp(70px, 7vw, 140px);
+  }
+  .ft__trees {
+    display: grid;
+    grid-template-columns: var(--tree-w) var(--center-w) var(--tree-w);
+    justify-content: center;
+    align-items: start;
+    margin-top: calc(var(--tree-w) * -0.075);
+  }
+  .ft__center {
+    display: block;
+    position: relative;
+    height: 100%;
+    margin: 0;
+  }
+  .ft__divider,
+  .ft__divider-gem {
+    display: none;
+  }
+  .ft-lantern {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: calc(var(--tree-w) * 0.075);
+    width: clamp(46px, 4.4vw, 84px);
+    translate: -50% 0;
+    transform-origin: 50% 0;
+  }
+  .ft-lantern img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 4px 6px rgba(96, 54, 17, 0.3));
+  }
+  .ft-lantern__glow {
+    position: absolute;
+    left: 50%;
+    top: 62%;
+    width: 330%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 222, 140, 0.75), rgba(255, 222, 140, 0.22) 55%, rgba(255, 222, 140, 0));
+  }
+
+  .ftc {
+    width: calc(var(--tree-w) * 0.56);
+    margin-top: calc(var(--tree-w) * -0.235);
+  }
+  .ftc__diya {
+    width: 13%;
+    left: auto;
+    right: auto;
+  }
+  .ftc__diya--l {
+    left: -17%;
+  }
+  .ftc__diya--r {
+    right: -17%;
+  }
+
+  .ft-peacock {
+    width: clamp(110px, 9.6vw, 190px);
+  }
+  .ft-chhatri {
+    opacity: 0.32;
+  }
+  .ft-chhatri--l {
+    left: 50%;
+    top: auto;
+    bottom: calc(var(--tree-w) * 0.31);
+    width: clamp(120px, 9vw, 180px);
+    translate: -50% 0;
+  }
+  .ft-chhatri--r {
+    display: none;
+  }
+}
+
+/* laptops keep the exact-spot plates (a wide tree) even on short screens */
+@media (min-width: 1100px) {
+  .ft {
+    --tree-w: clamp(440px, min(44.5vw, calc((78svh - var(--nav-space)) / 1.025)), 820px);
+  }
+}
+/* tablets: the couple frame rises less, as compact trees fill their height */
+@media (min-width: 740px) and (max-width: 1099.98px) {
+  .ftc {
+    width: clamp(220px, calc(var(--tree-w) * 0.62), 400px);
+    margin-top: calc(var(--tree-w) * -0.12);
+  }
+}
+
+/* ---------- Ambient motion (only while the section is on screen) ---------- */
+@keyframes ft-sway {
+  0%,
+  100% {
+    rotate: -0.3deg;
+  }
+  50% {
+    rotate: 0.3deg;
+  }
+}
+@keyframes ft-bell {
+  0%,
+  100% {
+    rotate: 3deg;
+  }
+  50% {
+    rotate: -3deg;
+  }
+}
+@keyframes ft-flicker {
+  0%,
+  100% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  25% {
+    scale: 0.93 1.07;
+  }
+  50% {
+    scale: 1.05 0.94;
+    opacity: 0.88;
+  }
+  75% {
+    scale: 0.97 1.04;
+  }
+}
+@keyframes ft-glow {
+  0%,
+  100% {
+    opacity: 0.6;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.06;
+  }
+}
+@keyframes ft-swing {
+  0%,
+  100% {
+    rotate: 1.2deg;
+  }
+  50% {
+    rotate: -1.2deg;
+  }
+}
+@keyframes ft-curtain {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.008 1.004;
+  }
+}
+
+.ftt__tree {
+  animation: ft-sway 9s ease-in-out infinite;
+}
+.ftt--bride .ftt__tree {
+  animation-delay: -4.5s;
+}
+.ft-bell {
+  animation: ft-bell 3.4s ease-in-out var(--bd, 0s) infinite;
+}
+.ft-diya__flame {
+  animation: ft-flicker 1.7s ease-in-out infinite;
+}
+.ft-diya__glow,
+.ft-lantern__glow {
+  animation: ft-glow 4.2s ease-in-out infinite;
+}
+.ft-lantern {
+  animation: ft-swing 6.5s ease-in-out infinite;
+}
+.ft-corner__art {
+  animation: ft-curtain 7s ease-in-out infinite;
+}
+.ftc.is-lit .ftc__glow {
+  animation: ft-glow 5.5s ease-in-out 1.6s infinite;
+}
+
+.ft:not(.is-live) *,
+.ft:not(.is-live) *::before {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft *,
+  .ft *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
