@@ -24,29 +24,56 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Critical cover artwork: the closed kankotri paints as soon as the entry plays -->
-    <link rel="preload" as="image" href="/assets/intro/card-m-l.webp" media="(orientation: portrait)" />
-    <link rel="preload" as="image" href="/assets/intro/card-m-r.webp" media="(orientation: portrait)" />
-    <link rel="preload" as="image" href="/assets/intro/card-d-l.webp" media="(orientation: landscape)" />
-    <link rel="preload" as="image" href="/assets/intro/card-d-r.webp" media="(orientation: landscape)" />
-    <link rel="preload" as="image" href="/assets/intro/medallion.webp" />
-    <link rel="preload" as="image" href="/assets/intro/morpichh.webp" />
-    <link rel="preload" as="image" imagesrcset="/assets/intro/hand-radha-sm.webp 541w, /assets/intro/hand-radha.webp 984w" imagesizes="(orientation: portrait) 56vw, 31vw" />
-    <link rel="preload" as="image" imagesrcset="/assets/intro/hand-krishna-sm.webp 488w, /assets/intro/hand-krishna.webp 888w" imagesizes="(orientation: portrait) 50vw, 28vw" />
-    <link rel="preload" as="image" href="/assets/hero/lantern-hanging.webp" />
-
-    <!-- Hero palace, loaded while the kankotri plays so the reveal never flickers.
-         Exactly the files the hero <picture> elements choose: the portrait plate
-         when the screen is taller than wide, the landscape plate otherwise. -->
-    <link rel="preload" as="image" href="/assets/palace/plate-m.webp" media="(max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/chandelier-m.webp" media="(max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/plate-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/chandelier-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/drape-l-m.webp" media="(max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/drape-r-m.webp" media="(max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/drape-l-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/drape-r-d.webp" media="not all and (max-aspect-ratio: 1/1)" />
-    <link rel="preload" as="image" href="/assets/palace/curtain-panel.webp" />
+    <!-- Image preloads, chosen before anything else loads:
+         · the closed kankotri's artwork, only when the card will be shown (it
+           plays once per browser session; reloads go straight to the palace);
+         · the hero palace (exactly the files its <picture> elements choose:
+           the portrait plate when the screen is taller than wide, the
+           landscape plate otherwise). Behind the card it loads after the
+           card's own artwork, so the reveal never flickers; without the card
+           it is the first thing the guest sees and loads first. -->
+    <script>
+      (function () {
+        var intro = %WEDDING_SHOW_INTRO%;
+        try {
+          if (sessionStorage.getItem("wedding:intro") === "seen") intro = false;
+        } catch (e) {}
+        var P = "(orientation: portrait)", L = "(orientation: landscape)";
+        var M = "(max-aspect-ratio: 1/1)", D = "not all and (max-aspect-ratio: 1/1)";
+        var list = intro
+          ? [
+              // the closed card itself (the largest thing on screen) comes first
+              ["/assets/intro/card-m-l.webp", P, null, null, "high"], ["/assets/intro/card-m-r.webp", P, null, null, "high"],
+              ["/assets/intro/card-d-l.webp", L, null, null, "high"], ["/assets/intro/card-d-r.webp", L, null, null, "high"],
+              ["/assets/intro/medallion.webp"], ["/assets/intro/morpichh.webp"],
+              [null, null, "/assets/intro/hand-radha-sm.webp 541w, /assets/intro/hand-radha.webp 984w", "(orientation: portrait) 56vw, 31vw"],
+              [null, null, "/assets/intro/hand-krishna-sm.webp 488w, /assets/intro/hand-krishna.webp 888w", "(orientation: portrait) 50vw, 28vw"],
+              ["/assets/hero/lantern-hanging.webp"]
+            ]
+          : [];
+        var hero = [
+          ["/assets/palace/plate-m.webp", M], ["/assets/palace/plate-d.webp", D],
+          ["/assets/palace/chandelier-m.webp", M], ["/assets/palace/chandelier-d.webp", D],
+          ["/assets/palace/drape-l-m.webp", M], ["/assets/palace/drape-r-m.webp", M],
+          ["/assets/palace/drape-l-d.webp", D], ["/assets/palace/drape-r-d.webp", D],
+          ["/assets/palace/curtain-panel.webp"]
+        ];
+        // [href, media, imagesrcset, imagesizes, fetchpriority]
+        for (var i = 0; i < hero.length; i++) list.push([hero[i][0], hero[i][1], null, null, intro ? "low" : "high"]);
+        for (var j = 0; j < list.length; j++) {
+          var a = list[j], l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          if (a[0]) l.href = a[0];
+          if (a[1]) l.media = a[1];
+          if (a[2]) l.setAttribute("imagesrcset", a[2]);
+          if (a[3]) l.setAttribute("imagesizes", a[3]);
+          if (a[4]) l.setAttribute("fetchpriority", a[4]);
+          document.head.appendChild(l);
+        }
+        if (intro) document.documentElement.setAttribute("data-intro", "cover");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

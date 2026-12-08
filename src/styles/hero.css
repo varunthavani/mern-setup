@@ -69,6 +69,17 @@ html[data-intro] .hero {
 html[data-intro] .hero__view {
   inset: 0 0 var(--nav-space);
 }
+/* While the closed kankotri (an opaque overlay) is showing, the palace
+   beneath is never seen: skip painting it and hold its ambient loops. It is
+   painted again as the card starts opening, seconds before it shows. */
+html[data-intro="cover"] .hero {
+  visibility: hidden;
+}
+html[data-intro="cover"] .hero *,
+html[data-intro="cover"] .hero *::before,
+html[data-intro="cover"] .hero *::after {
+  animation-play-state: paused !important;
+}
 
 /* ---------- the stage ---------- */
 .hero__stage {

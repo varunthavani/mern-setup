@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-import { useApp } from "../../context/AppContext.jsx";
+import { useApp, useSiteReady } from "../../context/AppContext.jsx";
 import { useInView } from "../../hooks/useInView.js";
-import { gsap, ScrollTrigger } from "../../animations/gsap.js";
+import { gsap, refreshScrollTriggers } from "../../animations/gsap.js";
 import Particles from "../../components/Particles.jsx";
 import DivineDecorations, { Lantern } from "./DivineDecorations.jsx";
 import FamilyTree from "./FamilyTree.jsx";
@@ -10,23 +10,29 @@ import { FrameDefs, Scroll } from "./FamilyFrames.jsx";
 
 const PETALS = { src: "/assets/hero/petals.webp", count: 12, cell: 72 };
 
+/** The animated parts of the section. */
+function parts(root) {
+  const q = (sel, el = root) => Array.from(el.querySelectorAll(sel));
+  return { q, head: q("[data-ft='head'] > *"), trees: q("[data-ft='tree']"), couple: root.querySelector("[data-ft='couple']") };
+}
+
 /**
  * The entry sequence, once per visit: the heading, then each tree grows in
  * from its roots, its title frame, grandparents, parents and the members on
  * the lower branches appear in turn, and finally the couple frame glows.
  */
 function useFamilyTreeReveal(scope) {
-  const { reducedMotion, phase } = useApp();
-  const ready = phase === "done";
+  const { reducedMotion } = useApp();
+  const ready = useSiteReady();
+  // the scroll-triggered tweens (step 2), reverted before the start states
+  const played = useRef(null);
 
+  // 1 · start states, applied on mount (possibly behind the closed kankotri)
   useLayoutEffect(() => {
     const root = scope.current;
     if (!root) return undefined;
     const ctx = gsap.context(() => {
-      const q = (sel, el = root) => Array.from(el.querySelectorAll(sel));
-      const head = q("[data-ft='head'] > *");
-      const trees = q("[data-ft='tree']");
-      const couple = root.querySelector("[data-ft='couple']");
+      const { q, head, trees, couple } = parts(root);
       if (reducedMotion) {
         gsap.set([...head, ...q("[data-ft], .ftt__art, .ftt__diya")], { clearProps: "opacity,transform,clipPath" });
         couple?.classList.add("is-lit");
@@ -38,7 +44,19 @@ function useFamilyTreeReveal(scope) {
         gsap.set(q("[data-ft='banner'], [data-ft='plate'], .ftt__diya", tree), { opacity: 0, y: 14, scale: 0.94 });
       });
       gsap.set(couple, { opacity: 0, y: 26, scale: 0.94 });
-      if (!ready) return;
+    }, root);
+    return () => {
+      played.current?.();
+      ctx.revert();
+    };
+  }, [reducedMotion, scope]);
+
+  // 2 · once the site is revealed: grow each part in as it scrolls into view
+  useLayoutEffect(() => {
+    const root = scope.current;
+    if (!root || !ready || reducedMotion) return undefined;
+    const ctx = gsap.context(() => {
+      const { q, head, trees, couple } = parts(root);
 
       gsap.to(head, {
         opacity: 1,
@@ -71,8 +89,13 @@ function useFamilyTreeReveal(scope) {
           onComplete: () => couple.classList.add("is-lit"),
         });
     }, root);
-    if (ready) requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => ctx.revert();
+    refreshScrollTriggers();
+    const undo = () => {
+      played.current = null;
+      ctx.revert();
+    };
+    played.current = undo;
+    return () => played.current === undo && undo();
   }, [reducedMotion, ready, scope]);
 }
 

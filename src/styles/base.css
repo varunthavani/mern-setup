@@ -167,6 +167,11 @@ h4 {
   min-height: 60vh;
 }
 
+/* end-of-page marker that mounts the next section ahead of the reader */
+.site-sentinel {
+  height: 1px;
+}
+
 .site {
   padding-bottom: calc(var(--nav-h) + var(--safe-b));
 }

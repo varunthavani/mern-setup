@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { AppProvider, useApp } from "./context/AppContext.jsx";
+import { AppProvider, usePhase } from "./context/AppContext.jsx";
 import Intro from "./sections/intro/Intro.jsx";
 import Controls from "./components/Controls.jsx";
 import SvgDefs from "./components/art/SvgDefs.jsx";
@@ -9,7 +9,7 @@ import SvgDefs from "./components/art/SvgDefs.jsx";
 const MainSite = lazy(() => import("./MainSite.jsx"));
 
 function Shell() {
-  const { phase } = useApp();
+  const opening = usePhase((s) => s.phase === "opening");
   return (
     <>
       <SvgDefs />
@@ -20,7 +20,7 @@ function Shell() {
         <MainSite />
       </Suspense>
       <Intro />
-      {phase !== "opening" && <Controls />}
+      {!opening && <Controls />}
     </>
   );
 }

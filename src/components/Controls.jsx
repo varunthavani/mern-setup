@@ -1,9 +1,10 @@
 import { Music2, VolumeX } from "lucide-react";
-import { useApp } from "../context/AppContext.jsx";
+import { useApp, useMusicPlaying } from "../context/AppContext.jsx";
 
 /** Floating language switcher + music toggle (top-right). */
 export default function Controls() {
   const { lang, setLang, t, music, config } = useApp();
+  const playing = useMusicPlaying();
   return (
     <div className="controls">
       {config.language.available.length > 1 && (
@@ -18,13 +19,13 @@ export default function Controls() {
       {music.enabled && (
         <button
           type="button"
-          className={`music-toggle ${music.playing ? "is-playing" : ""}`}
+          className={`music-toggle ${playing ? "is-playing" : ""}`}
           onClick={music.toggle}
-          aria-pressed={music.playing}
-          aria-label={music.playing ? t("musicOff") : t("musicOn")}
-          title={music.playing ? t("musicOff") : t("musicOn")}
+          aria-pressed={playing}
+          aria-label={playing ? t("musicOff") : t("musicOn")}
+          title={playing ? t("musicOff") : t("musicOn")}
         >
-          {music.playing ? (
+          {playing ? (
             <span className="eq" aria-hidden="true">
               <i />
               <i />

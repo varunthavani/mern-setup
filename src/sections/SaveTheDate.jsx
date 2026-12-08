@@ -7,6 +7,7 @@ import { downloadIcs, googleCalendarUrl, outlookCalendarUrl } from "../utils/cal
 import { dateParts, formatTime, timeZoneName, zonedToDate } from "../utils/time.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { FloralCorner } from "../components/Drapery.jsx";
+import "../styles/saveTheDate.css";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">

@@ -1,6 +1,6 @@
-import { useLayoutEffect } from "react";
-import { gsap, ScrollTrigger } from "./gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { useLayoutEffect, useRef } from "react";
+import { gsap, refreshScrollTriggers } from "./gsap.js";
+import { useApp, useSiteReady } from "../context/AppContext.jsx";
 
 const PRESETS = {
   up: { from: { y: 40, opacity: 0 }, to: { y: 0, opacity: 1 } },
@@ -19,11 +19,20 @@ const PRESETS = {
  *   data-delay="0.2"          optional delay (s)
  *   data-stagger              children of this element reveal in sequence
  * Parallax: `[data-parallax="0.2"]` moves at a fraction of scroll speed.
+ *
+ * Two steps: the hidden start state is applied once when the section mounts
+ * (it may mount behind the closed kankotri), and the scroll triggers are only
+ * added once the site is revealed. Revealing the site therefore never undoes
+ * and redoes the start states of every mounted section at once, which would
+ * stall the palace's curtain entry.
  */
 export function useReveal(scope, deps = []) {
-  const { reducedMotion, phase } = useApp();
-  const ready = phase === "done";
+  const { reducedMotion } = useApp();
+  const ready = useSiteReady();
+  // the scroll-triggered tweens (step 2), reverted before the start states
+  const played = useRef(null);
 
+  // 1 · start states (or plain visibility for reduced motion)
   useLayoutEffect(() => {
     const root = scope.current;
     if (!root) return undefined;
@@ -35,20 +44,33 @@ export function useReveal(scope, deps = []) {
       }
       items.forEach((el) => {
         const preset = PRESETS[el.dataset.reveal] || PRESETS.up;
-        const delay = parseFloat(el.dataset.delay || "0");
-        const targets = el.hasAttribute("data-stagger") ? el.children : el;
-        gsap.set(targets, preset.from);
-        if (!ready) return;
-        gsap.to(targets, {
+        gsap.set(el.hasAttribute("data-stagger") ? el.children : el, preset.from);
+      });
+    }, root);
+    return () => {
+      played.current?.();
+      ctx.revert();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reducedMotion, ...deps]);
+
+  // 2 · once revealed: play each reveal as it scrolls into view, and parallax
+  useLayoutEffect(() => {
+    const root = scope.current;
+    if (!root || !ready || reducedMotion) return undefined;
+    const ctx = gsap.context(() => {
+      root.querySelectorAll("[data-reveal]").forEach((el) => {
+        const preset = PRESETS[el.dataset.reveal] || PRESETS.up;
+        const stagger = el.hasAttribute("data-stagger");
+        gsap.to(stagger ? el.children : el, {
           ...preset.to,
           duration: el.dataset.reveal === "draw" ? 1.4 : 1.1,
-          delay,
+          delay: parseFloat(el.dataset.delay || "0"),
           ease: "power3.out",
-          stagger: el.hasAttribute("data-stagger") ? 0.12 : 0,
+          stagger: stagger ? 0.12 : 0,
           scrollTrigger: { trigger: el, start: "top 88%", once: true },
         });
       });
-      if (!ready) return;
       root.querySelectorAll("[data-parallax]").forEach((el) => {
         const speed = parseFloat(el.dataset.parallax);
         gsap.fromTo(
@@ -62,8 +84,13 @@ export function useReveal(scope, deps = []) {
         );
       });
     }, root);
-    if (ready) requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => ctx.revert();
+    refreshScrollTriggers();
+    const undo = () => {
+      played.current = null;
+      ctx.revert();
+    };
+    played.current = undo;
+    return () => played.current === undo && undo();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reducedMotion, ready, ...deps]);
 }

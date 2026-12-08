@@ -366,6 +366,25 @@ html[data-lang="en"] .shubh__title {
   grid-area: 1 / 1;
   display: block;
 }
+/* the number's gentle crossfade (SwapNumber in Countdown.jsx, 450 ms) */
+.shubh__num > .is-in {
+  animation: shubh-num-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.shubh__num > .is-out {
+  animation: shubh-num-out 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes shubh-num-in {
+  from {
+    transform: translateY(-28%);
+    opacity: 0;
+  }
+}
+@keyframes shubh-num-out {
+  to {
+    transform: translateY(28%);
+    opacity: 0;
+  }
+}
 .shubh__label {
   position: relative;
   margin-top: calc(var(--card) * 0.02);

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { CalendarDays } from "lucide-react";
-import { gsap, ScrollTrigger } from "../animations/gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { gsap, refreshScrollTriggers } from "../animations/gsap.js";
+import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { coupleOrder } from "../utils/content.js";
 import { formatDate, formatTime, zonedToDate } from "../utils/time.js";
@@ -68,6 +68,10 @@ function Flowers({ pos }) {
  * and the text block follows as soon as its top enters the viewport.
  */
 function useEntrance(ref, ready, reducedMotion) {
+  // the scroll-triggered timelines (step 2), reverted before the start states
+  const played = useRef(null);
+
+  // 1 · start states, applied on mount (possibly behind the closed kankotri)
   useLayoutEffect(() => {
     const root = ref.current;
     if (!root || reducedMotion) return undefined;
@@ -87,7 +91,20 @@ function useEntrance(ref, ready, reducedMotion) {
       const el = (k) => q(`[data-in='${k}']`);
       gsap.set(el("people").flatMap((p) => [...p.children]), from.people);
       Object.entries(from).forEach(([k, v]) => k !== "people" && gsap.set(el(k), v));
-      if (!ready) return;
+    }, root);
+    return () => {
+      played.current?.();
+      ctx.revert();
+    };
+  }, [ref, reducedMotion]);
+
+  // 2 · once the site is revealed: play as the section arrives
+  useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root || !ready || reducedMotion) return undefined;
+    const q = gsap.utils.selector(root);
+    const ctx = gsap.context(() => {
+      const el = (k) => q(`[data-in='${k}']`);
 
       const ease = "power3.out";
       gsap
@@ -105,8 +122,13 @@ function useEntrance(ref, ready, reducedMotion) {
         .to(el("people").flatMap((p) => [...p.children]), { y: 0, opacity: 1, stagger: 0.14 }, 0.35)
         .to(el("date"), { y: 0, scale: 1, opacity: 1 }, 0.6);
     }, root);
-    if (ready) requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => ctx.revert();
+    refreshScrollTriggers();
+    const undo = () => {
+      played.current = null;
+      ctx.revert();
+    };
+    played.current = undo;
+    return () => played.current === undo && undo();
   }, [ref, ready, reducedMotion]);
 }
 
@@ -117,9 +139,10 @@ function useEntrance(ref, ready, reducedMotion) {
  * chhatris, then the invitation message, family lines and a date badge.
  */
 export default function Couple() {
-  const { config, t, tx, lang, phase, reducedMotion } = useApp();
+  const { config, t, tx, lang, reducedMotion } = useApp();
+  const ready = useSiteReady();
   const ref = useRef(null);
-  useEntrance(ref, phase === "done", reducedMotion);
+  useEntrance(ref, ready, reducedMotion);
   const live = useInView(ref, { rootMargin: "80px" });
   const [a, b] = coupleOrder(config);
   const { wedding, couple, intro } = config;

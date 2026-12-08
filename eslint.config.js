@@ -20,8 +20,8 @@ export default [
     rules: {
       ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
-      // useApp lives beside its provider, the usual React context pattern.
-      "react-refresh/only-export-components": ["warn", { allowConstantExport: true, allowExportNames: ["useApp"] }],
+      // The context hooks live beside their provider, the usual React pattern.
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true, allowExportNames: ["useApp", "usePhase", "useSiteReady", "useMusicPlaying", "usePhaseStore"] }],
       "react/jsx-uses-vars": "error",
       "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     },

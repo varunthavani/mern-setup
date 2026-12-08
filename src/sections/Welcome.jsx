@@ -1,6 +1,6 @@
 import { memo, useLayoutEffect, useRef } from "react";
 import { gsap } from "../animations/gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { useApp, usePhase } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { coupleOrder } from "../utils/content.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
@@ -76,14 +76,15 @@ const Lights = memo(function Lights() {
  * that part during the entry.
  */
 export default function Welcome() {
-  const { config, tx, t, lang, phase, reducedMotion } = useApp();
+  const { config, tx, t, lang, reducedMotion } = useApp();
+  const cover = usePhase((s) => s.phase === "cover");
   const ref = useRef(null);
   // Sway, flicker, water and sheen loops pause once the hero scrolls away.
   const live = useInView(ref, { rootMargin: "80px" });
   const [a, b] = coupleOrder(config);
   const { wedding } = config;
   const date = zonedToDate(wedding.date, wedding.time, wedding.timezone);
-  const revealing = phase === "curtain" || phase === "done";
+  const revealing = usePhase((s) => s.phase === "curtain" || s.phase === "done");
 
   /* ---------- Entry: light → curtains → lamps → Morpichh → invitation ---------- */
   useLayoutEffect(() => {
@@ -148,7 +149,7 @@ export default function Welcome() {
           {/* 1 · the palace */}
           <picture className="hero__plate" aria-hidden="true">
             <source media={PORTRAIT} srcSet={`${P}plate-m.webp`} width="941" height="1672" />
-            <img src={`${P}plate-d.webp`} width="1672" height="941" alt="" decoding="async" fetchPriority="high" draggable="false" />
+            <img src={`${P}plate-d.webp`} width="1672" height="941" alt="" decoding="async" fetchPriority={cover ? "low" : "high"} draggable="false" />
           </picture>
 
           {/* 2 · fountain water, chandelier */}

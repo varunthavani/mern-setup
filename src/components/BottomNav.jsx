@@ -20,7 +20,7 @@ const ITEMS = [
 ];
 
 /** Sticky bottom section navigation with scroll-spy. */
-export default function BottomNav({ sections }) {
+export default function BottomNav({ sections, mounted, onNavigate }) {
   const { t } = useApp();
   const items = ITEMS.filter((it) => sections.includes(it.id));
   const [active, setActive] = useState(items[0]?.id);
@@ -37,8 +37,9 @@ export default function BottomNav({ sections }) {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
+    // sections mount progressively: observe each one as it arrives
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sections.join(",")]);
+  }, [sections.join(","), mounted]);
 
   // keep the active item visible in the scrollable bar
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function BottomNav({ sections }) {
 
   const go = (id) => (e) => {
     e.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    onNavigate(id);
   };
 
   return (

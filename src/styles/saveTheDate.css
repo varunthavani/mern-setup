@@ -1,0 +1,82 @@
+/* Styles for an optional section that is not in sections.order by default;
+   loaded only with its component (see SECTIONS in MainSite.jsx). */
+
+/* ==========================================================================
+   Save the date
+   ========================================================================== */
+.save__tile {
+  display: grid;
+  justify-items: center;
+  width: 210px;
+  margin: 0 auto 18px;
+  padding: 0 0 16px;
+  background: #fffdf8;
+  border: 1px solid rgba(181, 138, 69, 0.6);
+  box-shadow: 0 24px 40px -24px rgba(60, 45, 30, 0.55);
+  overflow: hidden;
+}
+.save__month {
+  width: 100%;
+  padding: 8px;
+  background: linear-gradient(180deg, #4b5a3f, var(--c-heritage));
+  color: #f3dfa6;
+  font-family: var(--f-display);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+}
+html[data-lang="gu"] .save__month {
+  font-family: var(--f-gu);
+  letter-spacing: 0.02em;
+}
+.save__day {
+  font-family: var(--f-display);
+  font-size: 4.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.save__year {
+  color: var(--c-brown);
+}
+.save__time {
+  font-family: var(--f-display);
+  letter-spacing: 0.1em;
+  font-size: 0.9rem;
+  color: var(--c-gold);
+}
+.save__title {
+  font-size: 1.15em;
+  color: var(--c-brown);
+  margin-bottom: 18px;
+}
+.save__buttons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto 20px;
+}
+.cal-btn {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 12px 4px;
+  border: 1px solid rgba(181, 138, 69, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 252, 245, 0.9);
+  text-decoration: none;
+  font-size: 0.82rem;
+  color: var(--c-brown);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s;
+}
+.cal-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px -12px rgba(60, 45, 30, 0.5);
+}
+.cal-btn svg {
+  color: var(--c-heritage);
+}

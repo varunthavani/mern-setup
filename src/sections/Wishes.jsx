@@ -6,6 +6,7 @@ import { whatsappUrl } from "../utils/links.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { FloralCorner } from "../components/Drapery.jsx";
 import { WhatsAppIcon } from "./Rsvp.jsx";
+import "../styles/rsvp.css";
 
 /** Send blessings to the couple through WhatsApp. */
 export default function Wishes() {

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "../animations/gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import Particles from "../components/Particles.jsx";
 
@@ -84,10 +84,11 @@ function ArchLines() {
  * absolutely positioned and ignores the pointer.
  */
 export default function Blessings() {
-  const { config, tx, t, phase, reducedMotion } = useApp();
+  const { config, tx, t, reducedMotion } = useApp();
   const ref = useRef(null);
+  const entrance = useRef(null);
   const live = useInView(ref, { rootMargin: "80px" });
-  const ready = phase === "done";
+  const ready = useSiteReady();
   const { blessings } = config;
 
   /* ---------- Entrance: one timeline, played once when the section arrives ---------- */
@@ -123,12 +124,23 @@ export default function Blessings() {
         .fromTo(q(".altar__diya-img"), { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.12 }, 2.3)
         .fromTo(q(".altar__flame, .altar__light"), { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.7, ease: "back.out(2)", stagger: 0.06 }, 2.85);
 
-      // Hidden behind the intro until the site is shown; then plays once.
-      if (!ready) return;
-      ScrollTrigger.create({ trigger: ref.current, start: "top 72%", once: true, onEnter: () => tl.play() });
+      entrance.current = tl;
     }, ref);
-    return () => ctx.revert();
+    return () => {
+      entrance.current = null;
+      ctx.revert();
+    };
     // Language changes re-render the text but must not replay the entrance.
+  }, [reducedMotion]);
+
+  // Hidden behind the intro until the site is shown; then plays once, as the
+  // section arrives. Only this trigger waits for the reveal, so revealing the
+  // site does not rebuild the (already prepared) entrance.
+  useLayoutEffect(() => {
+    if (!ready || !entrance.current) return undefined;
+    const tl = entrance.current;
+    const st = ScrollTrigger.create({ trigger: ref.current, start: "top 72%", once: true, onEnter: () => tl.play() });
+    return () => st.kill();
   }, [ready, reducedMotion]);
 
   return (

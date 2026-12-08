@@ -4,6 +4,7 @@ import { useApp } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { FloralCorner } from "../components/Drapery.jsx";
+import "../styles/story.css";
 
 /** Scene 10 — milestones of the couple's story (fully configurable / optional). */
 export default function LoveStory() {

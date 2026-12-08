@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-import { useApp } from "../../context/AppContext.jsx";
+import { useApp, useSiteReady } from "../../context/AppContext.jsx";
 import { useInView } from "../../hooks/useInView.js";
-import { gsap, ScrollTrigger } from "../../animations/gsap.js";
+import { gsap, refreshScrollTriggers } from "../../animations/gsap.js";
 import Particles from "../../components/Particles.jsx";
 import { SaptapadiDefs } from "./SaptapadiArt.jsx";
 import DivineDecorations from "./DivineDecorations.jsx";
@@ -19,6 +19,19 @@ const WIDE = "(min-width: 1024px) and (orientation: landscape)";
 const BAND = { top: 210, bottom: 826 };
 const CARD_H = { left: 150, right: 136 };
 
+/** Queries and state flags shared by both steps of the reveal. */
+function parts(root) {
+  const q = (sel, el = root) => Array.from(el.querySelectorAll(sel));
+  const one = (sel, el) => el.querySelector(sel);
+  return {
+    q,
+    one,
+    cards: q("[data-sp='vow']").sort((a, b) => a.dataset.n - b.dataset.n),
+    light: () => (root.dataset.lit = ""),
+    bless: () => (root.dataset.blessed = ""),
+  };
+}
+
 /**
  * The entry sequence, played once:
  *  1 the arch, footprints, heading and ribbon rise in with a soft glow
@@ -32,19 +45,17 @@ const CARD_H = { left: 150, right: 136 };
  * mantra, so each vow is revealed as it scrolls into view instead.
  */
 function useSaptapadiReveal(scope) {
-  const { reducedMotion, phase } = useApp();
-  const ready = phase === "done";
+  const { reducedMotion } = useApp();
+  const ready = useSiteReady();
+  // the scroll-triggered timelines (step 2), reverted before the start states
+  const played = useRef(null);
 
+  // 1 · start states, applied on mount (possibly behind the closed kankotri)
   useLayoutEffect(() => {
     const root = scope.current;
     if (!root) return undefined;
-    let mm;
     const ctx = gsap.context(() => {
-      const q = (sel, el = root) => Array.from(el.querySelectorAll(sel));
-      const one = (sel, el) => el.querySelector(sel);
-      const cards = q("[data-sp='vow']").sort((a, b) => a.dataset.n - b.dataset.n);
-      const light = () => (root.dataset.lit = "");
-      const bless = () => (root.dataset.blessed = "");
+      const { q, one, cards, light, bless } = parts(root);
 
       if (reducedMotion) {
         light();
@@ -71,7 +82,31 @@ function useSaptapadiReveal(scope) {
         gsap.set(one("[data-sp='badge']", c), { opacity: 0, scale: 0.4 });
         gsap.set(q("[data-sp='icon'], [data-sp='text']", c), { opacity: 0, y: 8 });
       });
-      if (!ready) return;
+    }, root);
+    return () => {
+      played.current?.();
+      ctx.revert();
+      // state flags live in data attributes, outside React-managed className
+      delete root.dataset.lit;
+      delete root.dataset.blessed;
+      root.querySelectorAll("[data-traced]").forEach((c) => delete c.dataset.traced);
+    };
+  }, [reducedMotion, scope]);
+
+  // 2 · once the site is revealed: the choreography, played on scroll
+  useLayoutEffect(() => {
+    const root = scope.current;
+    if (!root || !ready || reducedMotion) return undefined;
+    let mm;
+    const ctx = gsap.context(() => {
+      const { q, one, cards, light, bless } = parts(root);
+      const head = q("[data-sp='arch'], .sp-head__feet, [data-sp='title'], [data-sp='ribbon']");
+      const frame = one("[data-sp='couple']", root);
+      const photo = q("[data-sp='photo']");
+      const kund = q("[data-sp='kund']");
+      const shlok = q("[data-sp='shlok']");
+      const lines = q("[data-sp='line']");
+      const lotus = q("[data-sp='lotus']");
 
       const intro = (tl) =>
         tl
@@ -123,15 +158,14 @@ function useSaptapadiReveal(scope) {
         gsap.to(lotus, { opacity: 1, y: 0, duration: 0.8, scrollTrigger: { trigger: lotus[0], start: "top 95%", once: true } });
       });
     }, root);
-    if (ready) requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => {
+    refreshScrollTriggers();
+    const undo = () => {
+      played.current = null;
       mm?.revert();
       ctx.revert();
-      // state flags live in data attributes, outside React-managed className
-      delete root.dataset.lit;
-      delete root.dataset.blessed;
-      root.querySelectorAll("[data-traced]").forEach((c) => delete c.dataset.traced);
     };
+    played.current = undo;
+    return () => played.current === undo && undo();
   }, [reducedMotion, ready, scope]);
 }
 

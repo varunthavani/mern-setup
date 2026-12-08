@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import config from "../config/weddingConfig.js";
 import translations from "../config/translations.js";
 import { pick } from "../utils/content.js";
@@ -6,6 +6,8 @@ import { useMusic } from "../hooks/useMusic.js";
 import { useReducedMotion } from "../hooks/useReducedMotion.js";
 
 const AppContext = createContext(null);
+const PhaseContext = createContext(null);
+const MusicPlayingContext = createContext(false);
 
 const LANG_KEY = "wedding:lang";
 const INTRO_KEY = "wedding:intro";
@@ -36,6 +38,30 @@ function detectQuality() {
 }
 
 /**
+ * The intro phase lives in a tiny store rather than in the app context: it
+ * changes four times while the kankotri opens, and each component re-renders
+ * only when the value it selects changes (most sections only care whether the
+ * site is ready), instead of the whole invitation re-rendering mid-animation.
+ */
+function createPhaseStore(initial) {
+  let state = initial;
+  const subs = new Set();
+  return {
+    get: () => state,
+    set(patch) {
+      const next = { ...state, ...patch };
+      if (next.phase === state.phase && next.introSettled === state.introSettled) return;
+      state = next;
+      subs.forEach((fn) => fn());
+    },
+    subscribe(fn) {
+      subs.add(fn);
+      return () => subs.delete(fn);
+    },
+  };
+}
+
+/**
  * Intro phases:
  *  "cover"   – closed invitation card is showing
  *  "opening" – flaps are opening (curtains behind)
@@ -50,12 +76,20 @@ export function AppProvider({ children }) {
   });
   // The cinematic intro plays once per browser session; reloads go straight
   // to the revealed palace.
-  const [phase, setPhase] = useState(() =>
-    config.animation.showIntro && readStorage("sessionStorage", INTRO_KEY) !== "seen" ? "cover" : "done"
+  // `introSettled`: the closed kankotri has finished its entry and simply waits
+  // for the guest's tap, the quiet moment used to prepare the rest of the site.
+  const [store] = useState(() =>
+    createPhaseStore({
+      phase: config.animation.showIntro && readStorage("sessionStorage", INTRO_KEY) !== "seen" ? "cover" : "done",
+      introSettled: false,
+    })
   );
+  const phase = useSyncExternalStore(store.subscribe, () => store.get().phase);
+  const setPhase = useCallback((p) => store.set({ phase: p }), [store]);
+  const setIntroSettled = useCallback((v) => store.set({ introSettled: v }), [store]);
   const [introRun, setIntroRun] = useState(0);
   const quality = useMemo(() => (reducedMotion ? "lite" : detectQuality()), [reducedMotion]);
-  const music = useMusic(config.music);
+  const { actions: music, playing } = useMusic(config.music);
 
   useEffect(() => {
     if (phase === "done") writeStorage("sessionStorage", INTRO_KEY, "seen");
@@ -112,14 +146,38 @@ export function AppProvider({ children }) {
     window.scrollTo({ top: 0, behavior: "instant" });
     setIntroRun((n) => n + 1);
     setPhase(config.animation.showIntro ? "cover" : "done");
-  }, []);
+  }, [setPhase]);
 
   const value = useMemo(
-    () => ({ config, lang, setLang, t, tx, phase, setPhase, introRun, replay, reducedMotion, quality, music }),
-    [lang, setLang, t, tx, phase, introRun, replay, reducedMotion, quality, music]
+    () => ({ config, lang, setLang, t, tx, setPhase, introRun, setIntroSettled, replay, reducedMotion, quality, music }),
+    [lang, setLang, t, tx, setPhase, introRun, setIntroSettled, replay, reducedMotion, quality, music]
   );
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      <PhaseContext.Provider value={store}>
+        <MusicPlayingContext.Provider value={playing}>{children}</MusicPlayingContext.Provider>
+      </PhaseContext.Provider>
+    </AppContext.Provider>
+  );
 }
+
+/**
+ * The intro phase, or a value derived from it: `usePhase((s) => s.phase === "done")`.
+ * The selector must return a primitive; the caller re-renders when it changes.
+ */
+export function usePhase(select = (s) => s.phase) {
+  const store = useContext(PhaseContext);
+  return useSyncExternalStore(store.subscribe, () => select(store.get()));
+}
+
+/** The phase store itself, for reading the current phase outside render. */
+export const usePhaseStore = () => useContext(PhaseContext);
+
+/** True once the invitation is revealed and scrollable. */
+export const useSiteReady = () => usePhase((s) => s.phase === "done");
+
+/** Whether the background music is playing (only the toggle needs this). */
+export const useMusicPlaying = () => useContext(MusicPlayingContext);
 
 export function useApp() {
   const ctx = useContext(AppContext);

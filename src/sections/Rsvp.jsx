@@ -7,6 +7,7 @@ import { whatsappUrl } from "../utils/links.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { GoldFrame } from "../components/Ornaments.jsx";
+import "../styles/rsvp.css";
 
 const WhatsAppIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">

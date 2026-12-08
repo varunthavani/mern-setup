@@ -1,7 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "../animations/gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { useCountdown } from "../hooks/useCountdown.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
@@ -160,6 +159,35 @@ function Bell({ id }) {
   );
 }
 
+const NUM_SWAP_MS = 450; // matches .shubh__num > .is-in / .is-out in countdown.css
+
+/**
+ * A number that crossfades to its next value: the old one slides down and
+ * fades while the new one drops in (both stacked in one grid cell). The first
+ * value simply appears.
+ */
+function SwapNumber({ value }) {
+  const [s, setS] = useState({ cur: value, prev: null, n: 0 });
+  if (s.cur !== value) setS({ cur: value, prev: s.cur, n: s.n + 1 });
+  useEffect(() => {
+    if (!s.n) return undefined;
+    const id = setTimeout(() => setS((p) => ({ ...p, prev: null })), NUM_SWAP_MS);
+    return () => clearTimeout(id);
+  }, [s.n]);
+  return (
+    <>
+      {s.prev !== null && (
+        <span key={`out${s.n}`} className="is-out">
+          {s.prev}
+        </span>
+      )}
+      <span key={`in${s.n}`} className={s.n ? "is-in" : undefined}>
+        {s.cur}
+      </span>
+    </>
+  );
+}
+
 /** One countdown card. The number crossfades gently and never changes width. */
 function Unit({ value, label, reduced }) {
   const v = String(value).padStart(2, "0");
@@ -167,21 +195,7 @@ function Unit({ value, label, reduced }) {
     <div className="shubh__card">
       <Art className="shubh__frame" src={`${C}card-frame-sm.webp`} srcSet={srcSet("card-frame", 560, 340)} sizes="(max-width: 640px) 34vw, 16vw" w="340" h="407" lazy={false} />
       <span className="shubh__num" aria-hidden="true">
-        {reduced ? (
-          <span>{v}</span>
-        ) : (
-          <AnimatePresence initial={false}>
-            <motion.span
-              key={v}
-              initial={{ y: "-28%", opacity: 0 }}
-              animate={{ y: "0%", opacity: 1 }}
-              exit={{ y: "28%", opacity: 0 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              {v}
-            </motion.span>
-          </AnimatePresence>
-        )}
+        {reduced ? <span>{v}</span> : <SwapNumber value={v} />}
       </span>
       <span className="shubh__label">{label}</span>
     </div>
@@ -208,10 +222,11 @@ const RESTING_PETALS = [
  * Every image is decorative, absolutely positioned and ignores the pointer.
  */
 export default function Countdown() {
-  const { config, t, tx, lang, phase, reducedMotion } = useApp();
+  const { config, t, tx, lang, reducedMotion } = useApp();
   const ref = useRef(null);
+  const entrance = useRef(null);
   const live = useInView(ref, { rootMargin: "80px" });
-  const ready = phase === "done";
+  const ready = useSiteReady();
   const { wedding } = config;
   const target = useMemo(() => zonedToDate(wedding.date, wedding.time, wedding.timezone), [wedding.date, wedding.time, wedding.timezone]);
   const cd = useCountdown(target);
@@ -233,12 +248,23 @@ export default function Countdown() {
         .fromTo(q(".shubh__flourish"), { opacity: 0, scaleX: 0.4 }, { opacity: 1, scaleX: 1, duration: 1.2 }, 0.9)
         .fromTo(q(".shubh__diya"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.9);
 
-      // Hidden behind the intro until the site is shown; then plays once.
-      if (!ready) return;
-      ScrollTrigger.create({ trigger: ref.current, start: "top 75%", once: true, onEnter: () => tl.play() });
+      entrance.current = tl;
     }, ref);
-    return () => ctx.revert();
+    return () => {
+      entrance.current = null;
+      ctx.revert();
+    };
     // Language changes and countdown ticks re-render the text but must not replay the entrance.
+  }, [reducedMotion]);
+
+  // Hidden behind the intro until the site is shown; then plays once, as the
+  // section arrives. Only this trigger waits for the reveal, so revealing the
+  // site does not rebuild the (already prepared) entrance.
+  useLayoutEffect(() => {
+    if (!ready || !entrance.current) return undefined;
+    const tl = entrance.current;
+    const st = ScrollTrigger.create({ trigger: ref.current, start: "top 75%", once: true, onEnter: () => tl.play() });
+    return () => st.kill();
   }, [ready, reducedMotion]);
 
   return (

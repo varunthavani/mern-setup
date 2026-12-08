@@ -3,8 +3,20 @@
  * times in `wedding.timezone`; guests may be anywhere in the world.
  */
 
+/**
+ * Intl.DateTimeFormat instances are costly to build and these helpers run on
+ * every render (and every countdown tick): build each distinct one once.
+ */
+const formatters = new Map();
+function dtf(loc, opts) {
+  const key = loc + JSON.stringify(opts);
+  let f = formatters.get(key);
+  if (!f) formatters.set(key, (f = new Intl.DateTimeFormat(loc, opts)));
+  return f;
+}
+
 function offsetMs(utcMs, timeZone) {
-  const dtf = new Intl.DateTimeFormat("en-US", {
+  const f = dtf("en-US", {
     timeZone,
     hourCycle: "h23",
     year: "numeric",
@@ -14,7 +26,7 @@ function offsetMs(utcMs, timeZone) {
     minute: "2-digit",
     second: "2-digit",
   });
-  const p = Object.fromEntries(dtf.formatToParts(new Date(utcMs)).map((x) => [x.type, x.value]));
+  const p = Object.fromEntries(f.formatToParts(new Date(utcMs)).map((x) => [x.type, x.value]));
   const asUtc = Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second);
   return asUtc - utcMs;
 }
@@ -41,7 +53,7 @@ export function eventRange(ev, timeZone) {
 const locale = (lang) => (lang === "gu" ? "gu-IN" : "en-GB");
 
 export function formatDate(date, lang, timeZone, opts = {}) {
-  return new Intl.DateTimeFormat(locale(lang), {
+  return dtf(locale(lang), {
     timeZone,
     day: "numeric",
     month: "long",
@@ -51,11 +63,11 @@ export function formatDate(date, lang, timeZone, opts = {}) {
 }
 
 export function formatWeekday(date, lang, timeZone, style = "long") {
-  return new Intl.DateTimeFormat(locale(lang), { timeZone, weekday: style }).format(date);
+  return dtf(locale(lang), { timeZone, weekday: style }).format(date);
 }
 
 export function formatTime(date, lang, timeZone) {
-  return new Intl.DateTimeFormat(lang === "gu" ? "gu-IN" : "en-IN", {
+  return dtf(lang === "gu" ? "gu-IN" : "en-IN", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",
@@ -66,7 +78,7 @@ export function formatTime(date, lang, timeZone) {
 /** Friendly timezone label, e.g. "India Standard Time". */
 export function timeZoneName(timeZone, lang) {
   try {
-    const parts = new Intl.DateTimeFormat(locale(lang), { timeZone, timeZoneName: "long" }).formatToParts(new Date());
+    const parts = dtf(locale(lang), { timeZone, timeZoneName: "long" }).formatToParts(new Date());
     return parts.find((p) => p.type === "timeZoneName")?.value || timeZone;
   } catch {
     return timeZone;
@@ -75,7 +87,7 @@ export function timeZoneName(timeZone, lang) {
 
 /** Day parts for the scratch card / save-the-date tiles. */
 export function dateParts(date, lang, timeZone) {
-  const get = (o) => new Intl.DateTimeFormat(locale(lang), { timeZone, ...o }).format(date);
+  const get = (o) => dtf(locale(lang), { timeZone, ...o }).format(date);
   return {
     day: get({ day: "numeric" }),
     month: get({ month: "long" }),
@@ -87,5 +99,5 @@ export function dateParts(date, lang, timeZone) {
 
 /** Calendar-day key in the wedding timezone (for grouping). */
 export function dayKey(date, timeZone) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+  return dtf("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }

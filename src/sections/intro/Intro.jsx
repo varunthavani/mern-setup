@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { ChevronRight, SkipForward } from "lucide-react";
 import { gsap } from "../../animations/gsap.js";
-import { useApp } from "../../context/AppContext.jsx";
+import { useApp, usePhase } from "../../context/AppContext.jsx";
 import { coupleOrder, pick } from "../../utils/content.js";
 import Particles from "../../components/Particles.jsx";
 import { Arrow, Fleuron, LotusDivider, Mandala, ScrollDivider } from "./KankotriArt.jsx";
@@ -46,7 +46,8 @@ const decode = (src) => {
  * entry (the emerald curtains part there).
  */
 export default function Intro() {
-  const { phase, setPhase, t, tx, config, music, reducedMotion, introRun } = useApp();
+  const { setPhase, t, tx, config, music, reducedMotion, introRun, setIntroSettled } = useApp();
+  const phase = usePhase();
   const root = useRef(null);
   const tlRef = useRef(null);
   const entryRef = useRef(null);
@@ -67,11 +68,20 @@ export default function Intro() {
 
   /* ---------- Scene 01a: divine entry ---------- */
   useLayoutEffect(() => {
-    if (phase !== "cover" || reducedMotion) return undefined;
+    if (phase !== "cover") return undefined;
+    // the card now simply waits for the tap: prepare the music and the site
+    const settle = () => {
+      setIntroSettled(true);
+      music.prepare();
+    };
+    if (reducedMotion) {
+      settle();
+      return undefined;
+    }
     const q = gsap.utils.selector(root);
     let cancelled = false;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" }, onComplete: settle });
       // 1 · background, lamps, particles, mandala (0 – 0.8 s)
       tl.from(q(".kk-bg"), { opacity: 0, duration: 0.8 }, 0)
         .from(q(".kk-lamp"), { opacity: 0, y: -24, duration: 0.8, stagger: 0.08 }, 0.05)

@@ -14,11 +14,13 @@ function weddingMeta() {
     // Absolute URL is required by WhatsApp/Facebook previews once deployed.
     WEDDING_IMAGE: `${base}${share.image}`,
     WEDDING_URL: base || "/",
+    // read by the inline preload script (a JS literal, not text)
+    WEDDING_SHOW_INTRO: config.animation.showIntro ? "true" : "false",
   };
   return {
     name: "wedding-meta",
     transformIndexHtml(html) {
-      return html.replace(/%(WEDDING_[A-Z]+)%/g, (_, key) => escapeHtml(values[key] ?? ""));
+      return html.replace(/%(WEDDING_[A-Z_]+)%/g, (_, key) => escapeHtml(values[key] ?? ""));
     },
   };
 }
@@ -34,10 +36,15 @@ export default defineConfig({
     cssCodeSplit: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ["react", "react-dom", "react-dom/client", "scheduler"],
-          gsap: ["gsap"],
-          motion: ["framer-motion"],
+        // Vendor chunks by package path. React's jsx-runtime must sit with
+        // React: otherwise Rollup files it in the first chunk sharing it (it
+        // landed in framer-motion's), and every visit then preloads that chunk.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return "react";
+          if (/node_modules[\\/]gsap[\\/]/.test(id)) return "gsap";
+          if (/node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/.test(id)) return "motion";
+          return undefined;
         },
       },
     },

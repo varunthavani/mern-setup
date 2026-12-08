@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Clock, MapPin } from "lucide-react";
 import { gsap } from "../animations/gsap.js";
-import { useApp } from "../context/AppContext.jsx";
+import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
 import { useInView } from "../hooks/useInView.js";
 import { scheduleDays } from "../utils/content.js";
@@ -416,7 +416,8 @@ const PETALS = [
    Section
    ========================================================================== */
 export default function Timeline() {
-  const { config, t, tx, lang, reducedMotion, phase } = useApp();
+  const { config, t, tx, lang, reducedMotion } = useApp();
+  const ready = useSiteReady();
   const ref = useRef(null);
   const live = useInView(ref, { rootMargin: "80px" });
   const tz = config.wedding.timezone;
@@ -425,7 +426,7 @@ export default function Timeline() {
 
   // the golden spine draws itself as you scroll
   useLayoutEffect(() => {
-    if (reducedMotion || phase !== "done") return undefined;
+    if (reducedMotion || !ready) return undefined;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ".tlx__spine-fill",
@@ -434,7 +435,7 @@ export default function Timeline() {
       );
     }, ref);
     return () => ctx.revert();
-  }, [reducedMotion, phase]);
+  }, [reducedMotion, ready]);
 
   let n = 0;
   let dayNo = 0;
