@@ -8,7 +8,7 @@
      swinging bell, lantern glows · 7 text · 8 petals & gold dust
 
    Sizing model
-     --avail  viewport height left after the fixed bottom nav
+     --avail  viewport height (one full screen)
      --fw     frame width: the smaller of a width-based and a height-based
               size, so on laptops the whole card fits one screen; on narrow
               phones the width wins and the section simply grows.
@@ -22,16 +22,14 @@
   --gold-deep: #a5762a;
   --gold-soft: #d9b46a;
 
-  --nav-space: calc(var(--nav-h) + var(--safe-b));
-  --avail: calc(100svh - var(--nav-space));
+  --avail: 100svh;
   /* height left for the frame ≈ 100svh − nav − heading − text (text scales with svh) */
   --fw: clamp(260px, min(90vw, 700px, calc((100svh - 158px - 38svh) * 1.32)), 700px);
   --gap: clamp(4px, 0.9svh, 10px);
 
   position: relative;
   isolation: isolate;
-  /* fills the screen above the fixed bottom nav, with no blank room
-     reserved under it for the nav (no gap at the section divider) */
+  /* fills one screen (no gap at the section divider) */
   min-height: var(--avail);
   display: grid;
   align-content: center;

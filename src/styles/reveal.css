@@ -7,7 +7,7 @@
      diyas, lotus diyas · 5 Ganesha, heading and the scratch heart
 
    Sizing
-     --H        height of one screen above the bottom navigation
+     --H        height of one screen
      --u        px per pillar-artwork unit (see familyArt.json)
      --heart-w  width of the heart (its box is 100 × 90)
    Landscape screens follow the laptop reference; phones and portrait
@@ -20,8 +20,7 @@
   --brown: #5a2e10;
   --green: #3d6a31;
 
-  --nav-space: calc(var(--nav-h) + var(--safe-b));
-  --H: calc(100svh - var(--nav-space));
+  --H: 100svh;
   --u: clamp(0.13px, min(calc(100vw / 3000), calc(var(--H) / 1500)), 0.55px);
   --bleed: 0;
   --heart-w: clamp(230px, min(28vw, calc(var(--H) * 0.47 * 100 / 90)), 620px);

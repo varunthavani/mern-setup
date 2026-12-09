@@ -26,7 +26,6 @@
 
   --u: clamp(0.13px, min(calc(100vw / 2800), calc((100svh - 130px) / 1580)), 0.6px);
   --bleed: 0;
-  --nav-space: calc(var(--nav-h) + var(--safe-b));
   --floor-h: max(44px, calc(150 * var(--u)));
   --arch-x: 10.5%;
   --arch-top: clamp(10px, 2.4svh, 28px);
@@ -35,7 +34,7 @@
 
   position: relative;
   isolation: isolate;
-  min-height: calc(100svh - var(--nav-space));
+  min-height: 100svh;
   display: grid;
   align-content: center;
   justify-items: center;

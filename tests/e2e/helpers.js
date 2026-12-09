@@ -28,7 +28,7 @@ export async function waitSiteReady(page) {
   await expect(page.locator("html")).not.toHaveClass(/is-locked/);
   // MainSite is a lazy chunk: wait for it, not just for the overlay to go
   await expect(page.locator("#welcome")).toBeVisible();
-  await expect(page.locator(".bottom-nav a").first()).toBeVisible();
+  await expect(page.locator(".rmenu__toggle")).toBeVisible();
 }
 
 /** Scroll down until every section and the footer have mounted. */

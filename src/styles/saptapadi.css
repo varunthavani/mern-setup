@@ -11,7 +11,7 @@
        The stage is the reference picture itself: a 1600 × 900 canvas in which
        every piece sits where the reference has it (positions measured from
        it). One canvas unit is --u = the smaller of width / 1600 and
-       (screen height − bottom nav) / 900, so the whole section always fits
+       screen height / 900, so the whole section always fits
        on one screen, at 1366 × 768 as at 1920 × 1080 or 2560 × 1440.
        Vows 1–3 left, heading · couple · Agni · mantra · lotus centre,
        vows 4–7 right. Card tops come from SaptapadiSection (--top, --h).
@@ -967,7 +967,7 @@ html[data-lang="en"] .spv__text {
      which the vow columns and the outer lamps move out into */
   .sp__stage,
   .sp-decor {
-    --u: min(calc(100cqw / 1600), calc((100svh - var(--nav-h, 64px)) / 900));
+    --u: min(calc(100cqw / 1600), calc(100svh / 900));
     --ex: calc(min(100cqw - var(--u) * 1600, var(--u) * 400) / 2);
   }
   .sp__stage {

@@ -40,6 +40,17 @@ test.describe("responsive layout", () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(400);
       await page.screenshot({ path: info.outputPath(`site-${w}x${h}.png`), fullPage: true });
+
+      // the open menu fits the screen at every size
+      await page.locator(".rmenu__toggle").click();
+      const drawer = page.locator(".rmenu__drawer");
+      await expect(drawer).toBeVisible();
+      await page.waitForTimeout(700);
+      const box = await drawer.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(-1);
+      expect(box.width).toBeLessThanOrEqual(Math.min(w * 0.88, 360) + 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      await page.screenshot({ path: info.outputPath(`menu-${w}x${h}.png`) });
     });
   }
 });

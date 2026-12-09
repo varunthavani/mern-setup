@@ -306,7 +306,7 @@ html[data-lang="gu"] .contacts__label {
 }
 .mandap__kalash {
   position: absolute;
-  bottom: calc(10px + var(--nav-h) * 0);
+  bottom: 10px;
   width: clamp(48px, 12vw, 80px);
   z-index: 1;
 }

@@ -779,16 +779,15 @@ html[data-lang="gu"] .ftc__names {
 
 /* ---------- Wide layout: trees side by side (tablets and up) ---------- */
 @media (min-width: 740px) {
-  /* the whole scene fits one screen above the bottom navigation: the trees
+  /* the whole scene fits one screen: the trees
      take the height left after the heading (≈ 22svh), and trees + couple
      frame together are ≈ 1.025 × the tree width tall */
   .ft {
-    --nav-space: calc(var(--nav-h) + var(--safe-b));
-    --tree-w: clamp(330px, min(44.5vw, calc((78svh - var(--nav-space)) / 1.025)), 820px);
+    --tree-w: clamp(330px, min(44.5vw, calc(78svh / 1.025)), 820px);
     --center-w: clamp(44px, 5vw, 100px);
     --corner-w: clamp(150px, min(18.5vw, 36svh), 340px);
     padding-top: clamp(14px, min(6vw, 3.4svh), 64px);
-    padding-bottom: calc(var(--nav-space) + clamp(8px, 1.6svh, 24px));
+    padding-bottom: calc(var(--safe-b) + clamp(8px, 1.6svh, 24px));
   }
   .ft__head {
     padding: 0 calc(var(--corner-w) * 0.8);
@@ -884,7 +883,7 @@ html[data-lang="gu"] .ftc__names {
 /* laptops keep the exact-spot plates (a wide tree) even on short screens */
 @media (min-width: 1100px) {
   .ft {
-    --tree-w: clamp(440px, min(44.5vw, calc((78svh - var(--nav-space)) / 1.025)), 820px);
+    --tree-w: clamp(440px, min(44.5vw, calc(78svh / 1.025)), 820px);
   }
 }
 /* tablets: the couple frame rises less, as compact trees fill their height */

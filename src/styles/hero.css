@@ -10,7 +10,7 @@
    container units of the stage (1cqh = 1% of the plate's height), so the
    whole composition scales as one piece and never drifts apart.
 
-   .hero__view   the area above the bottom navigation (a size container)
+   .hero__view   the full-screen view (a size container)
    .hero__stage  the plate, scaled to cover the view; on very wide or square
                  views it stops short of cropping the valance or the scroll
                  button, and mirrored copies of the plate continue its edges
@@ -31,14 +31,11 @@
   --gold-ink: #92520d;
   --divine: #ffe5a3;
   --gu-green: #1c4a2b;
-  --nav-space: calc(var(--nav-h) + var(--safe-b));
 
   position: relative;
   isolation: isolate;
-  /* exactly the space above the fixed bottom navigation, so scrolling never
-     uncovers an empty strip behind it */
-  height: calc(100vh - var(--nav-space));
-  height: calc(100svh - var(--nav-space));
+  height: 100vh;
+  height: 100svh;
   min-height: 400px;
   overflow: hidden;
   background: var(--forest);
@@ -59,15 +56,6 @@
     --ar: 0.5628; /* 941 / 1672 */
     --cap: 1.03;
   }
-}
-/* while the intro plays there is no navigation yet: the hero fills the
-   screen, and the stage keeps exactly the same size (no jump at hand-off) */
-html[data-intro] .hero {
-  height: 100vh;
-  height: 100svh;
-}
-html[data-intro] .hero__view {
-  inset: 0 0 var(--nav-space);
 }
 /* While the closed kankotri (an opaque overlay) is showing, the palace
    beneath is never seen: skip painting it and hold its ambient loops. It is

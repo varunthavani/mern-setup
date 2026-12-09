@@ -12,6 +12,7 @@ import "./styles/ceremonies.css";
 import "./styles/timeline.css";
 import "./styles/saptapadi.css";
 import "./styles/divider.css";
+import "./styles/menu.css";
 
 import { Fragment, lazy, memo, startTransition, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -32,7 +33,7 @@ import Gallery from "./sections/Gallery.jsx";
 import Venue from "./sections/Venue.jsx";
 import Invitees from "./sections/Invitees.jsx";
 import Closing from "./sections/Closing.jsx";
-import BottomNav from "./components/BottomNav.jsx";
+import NavMenu from "./components/NavMenu.jsx";
 import DivineSectionDivider from "./components/DivineSectionDivider.jsx";
 
 const SECTION_COMPONENTS = {
@@ -159,7 +160,7 @@ export default function MainSite() {
     if (id && ids.includes(id)) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
   }, [phase, complete, ids]);
 
-  /** Bottom-nav jumps: make sure the target (and all above it) exist first. */
+  /** Menu jumps: make sure the target (and all above it) exist first. */
   const goTo = useCallback(
     (id) => {
       if (!document.getElementById(id)) flushSync(() => setCount(total));
@@ -203,7 +204,7 @@ export default function MainSite() {
           <div ref={sentinel} className="site-sentinel" aria-hidden="true" />
         )}
       </main>
-      {phase === "done" && <BottomNav sections={ids} mounted={count} onNavigate={goTo} />}
+      {phase === "done" && <NavMenu sections={ids} mounted={count} onNavigate={goTo} />}
     </>
   );
 }

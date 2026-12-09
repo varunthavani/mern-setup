@@ -31,32 +31,106 @@ test("language switch updates text, lang attribute and persists", async ({ page 
   await en.click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(en).toHaveAttribute("aria-pressed", "true");
-  const enLabel = await page.locator(".bottom-nav").innerText();
+  const menuText = () => page.locator(".rmenu__nav").evaluate((el) => el.textContent);
+  const enLabel = await menuText();
+  await expect(page.locator(".rmenu__toggle")).toHaveAttribute("aria-label", "Open menu");
 
   await gu.click();
   await expect(page.locator("html")).toHaveAttribute("lang", "gu");
-  expect(await page.locator(".bottom-nav").innerText()).not.toBe(enLabel);
+  expect(await menuText()).not.toBe(enLabel);
+  await expect(page.locator(".rmenu__toggle")).toHaveAttribute("aria-label", "મેનુ ખોલો");
 
   await en.click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-test("bottom navigation jumps to each section", async ({ page }) => {
+const MENU = ["welcome", "couple", "familyTree", "family", "ceremonies", "timeline", "saptapadi", "gallery", "venue", "closing"];
+
+test("the menu lists the ten sections and jumps to each one", async ({ page }) => {
+  const errors = watchErrors(page);
   await page.goto("/");
   await waitSiteReady(page);
-  const links = page.locator(".bottom-nav a");
-  const n = await links.count();
-  expect(n).toBeGreaterThan(3);
-  for (const i of [n - 1, Math.floor(n / 2), 0]) {
-    const href = await links.nth(i).getAttribute("href");
-    await links.nth(i).click();
-    const target = page.locator(href);
-    await expect(target).toBeAttached();
+  const toggle = page.locator(".rmenu__toggle");
+  const links = page.locator(".rmenu__nav a");
+  expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href").slice(1)))).toEqual(MENU);
+  for (const id of [...MENU].reverse()) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await page.locator(`.rmenu__nav a[href="#${id}"]`).click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("html")).not.toHaveClass(/is-menu/);
+    const target = page.locator(`#${id}`);
     await expect
       .poll(async () => target.evaluate((el) => Math.abs(el.getBoundingClientRect().top) < window.innerHeight * 0.6), { timeout: 8000 })
       .toBe(true);
+    // the scroll-spy highlights the section reached
+    await expect(page.locator(`.rmenu__nav a[href="#${id}"]`)).toHaveAttribute("aria-current", "true", { timeout: 4000 });
   }
+  expect(errors).toEqual([]);
+});
+
+test("the menu opens, locks the page and closes every way", async ({ page }) => {
+  await page.goto("/");
+  await waitSiteReady(page);
+  const toggle = page.locator(".rmenu__toggle");
+  const drawer = page.locator(".rmenu__drawer");
+  await expect(drawer).toBeHidden();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+  const opened = async () => {
+    await toggle.click();
+    await expect(drawer).toBeVisible();
+    await expect(page.locator("html")).toHaveClass(/is-menu/);
+    // focus moves into the drawer
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest(".rmenu__drawer"))).toBe(true);
+  };
+  const closed = async () => {
+    await expect(drawer).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("html")).not.toHaveClass(/is-menu/);
+    await expect(toggle).toBeFocused();
+  };
+
+  // the close icon (the morphed toggle)
+  await opened();
+  await expect(toggle).toHaveAttribute("aria-label", /close|બંધ/i);
+  await page.waitForTimeout(450);
+  await toggle.click();
+  await closed();
+
+  // Escape
+  await opened();
+  await page.keyboard.press("Escape");
+  await closed();
+
+  // a click outside the drawer
+  await opened();
+  const vp = page.viewportSize();
+  await page.mouse.click(vp.width - 20, vp.height / 2);
+  await closed();
+
+  // Tab stays within the toggle and the drawer
+  await opened();
+  for (let i = 0; i < 14; i += 1) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest(".rmenu"))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await closed();
+
+  // the page behind does not scroll while the menu is open
+  await opened();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe("hidden");
+  if (!test.info().project.name.startsWith("mobile-safari")) {
+    // (mobile WebKit has no mouse wheel in Playwright)
+    const y = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 800);
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.scrollY)).toBe(y);
+  }
+  await page.keyboard.press("Escape");
+  await closed();
 });
 
 test("a direct #venue link lands on the venue", async ({ page }) => {

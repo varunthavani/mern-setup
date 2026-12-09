@@ -64,7 +64,7 @@ function Flowers({ pos }) {
 /**
  * Choreographed entrance. The card is sized to fit one screen, so per-element
  * "top 88%" triggers would leave the lowest lines (date badge) hidden behind
- * the bottom nav; instead the heading & frame play when the section arrives
+ * the screen's bottom edge; instead the heading & frame play when the section arrives
  * and the text block follows as soon as its top enters the viewport.
  */
 function useEntrance(ref, ready, reducedMotion) {

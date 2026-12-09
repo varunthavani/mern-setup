@@ -13,7 +13,7 @@ test.describe("kankotri intro", () => {
     await waitSiteReady(page);
     await expect(page.locator("#welcome")).toBeVisible();
     await expect(page.locator(".controls")).toBeVisible();
-    await expect(page.locator(".bottom-nav")).toBeVisible();
+    await expect(page.locator(".rmenu__toggle")).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem("wedding:intro"))).toBe("seen");
     expect(errors).toEqual([]);
   });

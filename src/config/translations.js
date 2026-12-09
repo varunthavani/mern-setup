@@ -135,6 +135,8 @@ const translations = {
   musicOff: { en: "Pause music", gu: "સંગીત બંધ કરો" },
   language: { en: "Language", gu: "ભાષા" },
   sectionNav: { en: "Sections", gu: "વિભાગો" },
+  menuOpen: { en: "Open menu", gu: "મેનુ ખોલો" },
+  menuClose: { en: "Close menu", gu: "મેનુ બંધ કરો" },
   sampleBadge: { en: "Sample", gu: "નમૂનો" },
 };
 

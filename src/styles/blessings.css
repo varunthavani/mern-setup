@@ -11,7 +11,7 @@
    two lotuses and two diyas on the floor.
 
    Sizing model
-     --avail  viewport height left after the fixed bottom nav (+ safe area)
+     --avail  viewport height (one full screen)
      --aw     arch width: the smaller of a width-based and a height-based size,
               so wide-but-short laptops shrink the arch instead of overflowing
      --ra     one reference pixel for the arch, Om and altar (arch = 808 ra)
@@ -31,10 +31,7 @@
   --shlok: #5e2a1e;
   --deep-brown: #593719;
 
-  /* the section fills the screen above the fixed bottom nav instead of
-     reserving blank room under its floor for it (no gap at the divider) */
-  --nav-space: 0px;
-  --avail: calc(100svh - var(--nav-h) - var(--safe-b));
+  --avail: 100svh;
   --toran-h: clamp(44px, min(6vw, 10svh), 100px);
   --toran-top: clamp(0px, 0.5svh, 6px);
   /* the old ornamental bottom border is gone: the golden lotus section
@@ -51,12 +48,12 @@
 
   position: relative;
   isolation: isolate;
-  min-height: calc(100vh - var(--nav-h) - var(--safe-b));
+  min-height: 100vh;
   min-height: var(--avail);
   display: grid;
   align-content: end;
   justify-items: center;
-  padding: var(--peak) 0 calc(var(--nav-space) + var(--border-h) + var(--ra) * 36);
+  padding: var(--peak) 0 calc(var(--border-h) + var(--ra) * 36);
   /* land flush under the global 12px scroll padding, so the hero's border never peeks in */
   scroll-margin-top: -12px;
   overflow: hidden;
@@ -102,7 +99,7 @@
   /* faint, and faded out behind the arch so its detail lives on the sides */
   position: absolute;
   left: 50%;
-  bottom: calc(var(--nav-space) + var(--border-h) + var(--ra) * 20);
+  bottom: calc(var(--border-h) + var(--ra) * 20);
   width: min(96vw, calc(var(--avail) * 1.7), 1600px);
   height: auto;
   translate: -50% 0;
@@ -114,7 +111,7 @@
 }
 .divine__pillar {
   position: absolute;
-  bottom: calc(var(--nav-space) + var(--border-h) + var(--ra) * 30);
+  bottom: calc(var(--border-h) + var(--ra) * 30);
   height: min(56svh, 540px);
   width: auto;
   opacity: 0.32;
@@ -141,7 +138,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(var(--nav-space) + var(--border-h));
+  bottom: var(--border-h);
   height: calc(var(--ra) * 56);
   background:
     linear-gradient(90deg, rgba(196, 154, 72, 0), rgba(196, 154, 72, 0.32) 20%, rgba(196, 154, 72, 0.32) 80%, rgba(196, 154, 72, 0)) top / 100% 1px no-repeat,
@@ -157,7 +154,7 @@
 }
 .divine__banana {
   position: absolute;
-  bottom: calc(var(--nav-space) + var(--border-h) - 4px);
+  bottom: calc(var(--border-h) - 4px);
   /* tall like the reference, but never reaching into the arch */
   width: min(29svh, calc(var(--side) - 24px), 280px);
   height: auto;
