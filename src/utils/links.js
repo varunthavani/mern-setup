@@ -11,18 +11,6 @@ export function mapsSearchUrl(venue) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue?.mapsQuery || "")}`;
 }
 
-export function mapsDirectionsUrl(venue) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue?.mapsQuery || "")}`;
-}
-
-export function mapsEmbedUrl(venue) {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(venue?.mapsQuery || "")}&z=15&output=embed`;
-}
-
-export function telUrl(phone) {
-  return `tel:${String(phone || "").replace(/[^\d+]/g, "")}`;
-}
-
 export function siteUrl(config) {
   return config.share.siteUrl || (typeof window !== "undefined" ? window.location.origin + window.location.pathname : "");
 }

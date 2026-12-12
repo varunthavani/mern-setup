@@ -212,22 +212,35 @@ test("music toggle switches state", async ({ page }) => {
   await expect(btn).toHaveAttribute("aria-pressed", was);
 });
 
-test("venue tabs and map links", async ({ page }) => {
+test("venue: one venue, bilingual, and its Google Maps button", async ({ page }) => {
   await page.goto("/#venue");
   await waitSiteReady(page);
   const sec = page.locator("#venue");
-  const tabs = sec.locator("[role=tab]");
-  const n = await tabs.count();
-  if (n > 1) {
-    await tabs.nth(1).click();
-    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  }
-  const maps = sec.locator("a[href*='google.com/maps']");
-  await expect(maps.first()).toBeAttached();
-  for (const a of await maps.all()) {
-    await expect(a).toHaveAttribute("target", "_blank");
-    await expect(a).toHaveAttribute("rel", /noopener/);
-  }
+  // a single venue: no tabs or filters
+  await expect(sec.locator("[role=tab], [role=tablist]")).toHaveCount(0);
+  await expect(sec.locator(".vn-card")).toHaveCount(1);
+
+  const maps = sec.locator("a.vn-maps");
+  await expect(maps).toHaveCount(1);
+  await expect(maps).toHaveAttribute("href", /^https:\/\/(www\.google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/);
+  await expect(maps).toHaveAttribute("target", "_blank");
+  await expect(maps).toHaveAttribute("rel", /noopener/);
+
+  const buttons = page.locator(".lang-switch button");
+  await buttons.filter({ hasText: "EN" }).click();
+  await expect(sec.locator(".vn-head__title")).toHaveText("Wedding Venue");
+  await expect(maps).toContainText("Click here to view location");
+  await buttons.filter({ hasText: "ગુ" }).click();
+  await expect(sec.locator(".vn-head__title")).toHaveText("લગ્ન સ્થળ");
+  await expect(maps).toContainText("સ્થળનું લોકેશન જોવા અહીં ક્લિક કરો");
+
+  // the button opens the configured Google Maps link in a new tab (stubbed,
+  // so the test needs no network)
+  const href = await maps.getAttribute("href");
+  await page.context().route(/google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/, (r) => r.fulfill({ body: "maps", contentType: "text/plain" }));
+  const [popup] = await Promise.all([page.waitForEvent("popup"), maps.click()]);
+  await popup.waitForURL(href);
+  await popup.close();
 });
 
 test("closing: replay reopens the kankotri", async ({ page }) => {

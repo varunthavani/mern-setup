@@ -276,7 +276,9 @@ const weddingConfig = {
   },
 
   /* ------------------------------------------------------------------------
-   * Venues — ceremonies refer to these by id
+   * Venues — ceremonies refer to these by id. The "લગ્ન સ્થળ" section shows
+   * only the wedding's main venue (wedding.mainVenueId), with the date and
+   * time of wedding.date / wedding.time.
    * --------------------------------------------------------------------- */
   venues: {
     palace: {
@@ -285,34 +287,23 @@ const weddingConfig = {
         en: "SG Highway, Ahmedabad, Gujarat", // SAMPLE
         gu: "એસ.જી. હાઈવે, અમદાવાદ, ગુજરાત",
       },
-      // Text used for Google Maps search / directions and calendar location.
+      // Text used for the Google Maps search and the calendar location.
       mapsQuery: "SG Highway, Ahmedabad, Gujarat", // SAMPLE
-      // Optional exact link, e.g. a shared Google Maps URL. Overrides mapsQuery.
+      // Exact link opened by the venue's maps button, e.g. a shared Google
+      // Maps URL (https://maps.app.goo.gl/…). Overrides mapsQuery when set.
       mapsUrl: null,
-      photo: "/assets/backgrounds/venue-night.webp",
-      contact: { name: { en: "Venue desk", gu: "વેન્યુ ડેસ્ક" }, phone: "+91 00000 00000" }, // SAMPLE
-      parking: {
-        en: "Valet parking available at the main gate.",
-        gu: "મુખ્ય દ્વાર પર વેલે પાર્કિંગ ઉપલબ્ધ છે.",
-      },
     },
     home: {
       name: { en: "Family Residence", gu: "પરિવાર નિવાસ" }, // SAMPLE
       address: { en: "[Residence address], Ahmedabad", gu: "[નિવાસ સ્થાનનું સરનામું], અમદાવાદ" },
       mapsQuery: "Ahmedabad, Gujarat", // SAMPLE
       mapsUrl: null,
-      photo: null,
-      contact: null,
-      parking: null,
     },
     lawn: {
       name: { en: "Garden Lawns", gu: "ગાર્ડન લૉન્સ" }, // SAMPLE
       address: { en: "[Lawn address], Ahmedabad", gu: "[લૉનનું સરનામું], અમદાવાદ" },
       mapsQuery: "Ahmedabad, Gujarat", // SAMPLE
       mapsUrl: null,
-      photo: null,
-      contact: null,
-      parking: { en: "Parking available inside the lawns.", gu: "લૉન્સની અંદર પાર્કિંગ ઉપલબ્ધ છે." },
     },
   },
 
@@ -719,14 +710,6 @@ const weddingConfig = {
     enabled: true,
     whatsappNumber: "910000000000", // SAMPLE
   },
-
-  /* ------------------------------------------------------------------------
-   * Contacts shown in the venue section
-   * --------------------------------------------------------------------- */
-  contacts: [
-    { label: { en: "Groom's family", gu: "વર પક્ષ" }, name: { en: "[Contact name]", gu: "[સંપર્ક નામ]" }, phone: "+91 00000 00000" }, // SAMPLE
-    { label: { en: "Bride's family", gu: "કન્યા પક્ષ" }, name: { en: "[Contact name]", gu: "[સંપર્ક નામ]" }, phone: "+91 00000 00000" }, // SAMPLE
-  ],
 
   /* ------------------------------------------------------------------------
    * Traditional invitee groups (Scene 15). Add as many names as needed.

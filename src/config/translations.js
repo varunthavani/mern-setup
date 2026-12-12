@@ -78,13 +78,7 @@ const translations = {
   viewPhoto: { en: "Open photo {n} of {total}: {alt}", gu: "ફોટો {n} / {total} ખોલો: {alt}" },
 
   // Venue
-  directions: { en: "Get Directions", gu: "રસ્તો જુઓ" },
-  openInMaps: { en: "Open in Google Maps", gu: "ગૂગલ મેપ્સમાં ખોલો" },
-  showMap: { en: "Show map", gu: "નકશો બતાવો" },
-  parking: { en: "Parking", gu: "પાર્કિંગ" },
-  contact: { en: "Contact", gu: "સંપર્ક" },
-  call: { en: "Call", gu: "કૉલ" },
-  usedFor: { en: "Hosting", gu: "અહીં યોજાશે" },
+  viewLocation: { en: "Click here to view location", gu: "સ્થળનું લોકેશન જોવા અહીં ક્લિક કરો" },
 
   // Calendar
   addToCalendar: { en: "Add to Calendar", gu: "કેલેન્ડરમાં ઉમેરો" },

@@ -1,0 +1,578 @@
+/* ==========================================================================
+   લગ્ન સ્થળ — Wedding Venue (src/sections/Venue.jsx)
+     < 1024px   stacked: heading, framed palace, name, details, maps button
+     ≥ 1024px   framed palace | golden divider | details, side by side
+   Layers: 0 paper · 1 faint corners & palaces · 2 lanterns · 3 heading & card
+   ========================================================================== */
+.vn {
+  --vn-green: #0f4b11;
+  --vn-green-hi: #17621b;
+  --vn-ink: #2a2118;
+  --vn-gold: #d9a441;
+  --lw: clamp(20px, 3.7vw, 34px);
+  /* the golden lotus divider already separates the sections: stay compact */
+  padding: clamp(26px, 4vw, 52px) clamp(14px, 5vw, 40px) clamp(30px, 4.4vw, 60px);
+}
+/* warm cream paper: the shared .paper grain under a light cream wash */
+.vn.paper {
+  background-color: #fdf1de;
+  background-image: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 251, 242, 0.75), transparent 72%),
+    linear-gradient(rgba(254, 240, 216, 0.5), rgba(254, 240, 216, 0.5)), url("/assets/backgrounds/paper.webp");
+  background-size: 100% 100%, 100% 100%, 512px 512px;
+}
+.vn__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.vn img {
+  pointer-events: none;
+  user-select: none;
+}
+/* the ambient motion runs only while the section is on screen */
+.vn:not(.is-live) *,
+.vn:not(.is-live) *::before,
+.vn:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- faint background: arch corners, palaces, a soft dune ---------- */
+.vn-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.vn-bg::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: clamp(60px, 12vw, 150px);
+  background: radial-gradient(ellipse 60% 100% at 30% 100%, rgba(236, 206, 160, 0.32), transparent 70%),
+    radial-gradient(ellipse 60% 100% at 75% 100%, rgba(236, 206, 160, 0.28), transparent 70%);
+  -webkit-mask: linear-gradient(180deg, #000 40%, transparent);
+  mask: linear-gradient(180deg, #000 40%, transparent);
+}
+.vn-bg__corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(96px, 17vw, 240px);
+  height: auto;
+  color: rgba(201, 150, 55, 0.3);
+}
+.vn-bg__corner--r {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.vn-bg__palace {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(130px, 18vw, 300px);
+  height: auto;
+  color: rgba(214, 172, 112, 0.2);
+  /* fade into the lotus divider band below */
+  -webkit-mask: linear-gradient(180deg, #000 55%, transparent 98%);
+  mask: linear-gradient(180deg, #000 55%, transparent 98%);
+}
+.vn-bg__palace--r {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* ---------- hanging lanterns ---------- */
+.vn-lantern {
+  --len: calc(var(--lw) * 4.6);
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: var(--lw);
+  height: var(--len);
+  transform-origin: 50% 0;
+  animation: vn-swing 6.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.vn-lantern__chain {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  bottom: calc(var(--lw) * 2.5);
+  width: 1.5px;
+  translate: -50% 0;
+  background: linear-gradient(180deg, rgba(184, 134, 46, 0.35), #c4923a 30%);
+}
+.vn-lantern__img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 3px 5px rgba(120, 70, 20, 0.22));
+}
+.vn-lantern__glow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--lw) * 0.95);
+  width: calc(var(--lw) * 2.4);
+  aspect-ratio: 1;
+  translate: -50% 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 222, 140, 0.62) 0%, rgba(255, 200, 100, 0.2) 40%, rgba(255, 190, 90, 0) 68%);
+  animation: vn-flicker 3.6s ease-in-out infinite;
+}
+.vn-lantern--l1 {
+  left: calc(14.8% - var(--lw) / 2);
+}
+.vn-lantern--l2 {
+  --len: calc(var(--lw) * 6.9);
+  left: calc(10.7% - var(--lw) / 2);
+  animation-duration: 7.4s;
+  animation-delay: -2.6s;
+}
+.vn-lantern--r1 {
+  right: calc(14.8% - var(--lw) / 2);
+  animation-duration: 6.9s;
+  animation-delay: -1.3s;
+}
+.vn-lantern--r2 {
+  --len: calc(var(--lw) * 6.9);
+  right: calc(10.7% - var(--lw) / 2);
+  animation-duration: 7.8s;
+  animation-delay: -3.8s;
+}
+@keyframes vn-swing {
+  0%,
+  100% {
+    rotate: -2.2deg;
+  }
+  50% {
+    rotate: 2.2deg;
+  }
+}
+@keyframes vn-flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+    scale: 1;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  70% {
+    opacity: 0.85;
+    scale: 0.98;
+  }
+}
+
+/* ---------- heading ---------- */
+.vn-head {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  margin: 0 auto clamp(12px, 2.2vw, 26px);
+}
+.vn-head__feather {
+  width: clamp(88px, 29vw, 124px);
+  height: auto;
+  margin: 0 0 calc(clamp(88px, 29vw, 124px) * -0.12);
+  translate: 9% 0;
+  transform-origin: 20% 80%;
+  animation: vn-float 6s ease-in-out infinite;
+}
+@keyframes vn-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-1.6deg);
+  }
+}
+.vn-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.4vw, 16px);
+  max-width: 100%;
+}
+.vn-head__flourish {
+  flex: 0 1 auto;
+  width: clamp(40px, 11vw, 130px);
+  min-width: 0;
+  height: auto;
+}
+.vn-head__flourish--r {
+  transform: scaleX(-1);
+}
+.vn-head__title {
+  margin: 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.3rem);
+  line-height: 1.25;
+  color: var(--vn-green);
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-lang="en"] .vn-head__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 0.75rem + 2.9vw, 3.3rem);
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+.vn-rule {
+  display: block;
+  height: auto;
+}
+.vn-head__rule {
+  width: clamp(120px, 34vw, 170px);
+  margin-top: clamp(2px, 0.6vw, 8px);
+}
+
+/* ---------- the card ---------- */
+.vn-card {
+  --u: 16px;
+  position: relative;
+  z-index: 3;
+  width: min(100%, 540px);
+  margin: 0 auto;
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 2.3) calc(var(--u) * 4.4);
+}
+.vn-card__frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 16px rgba(196, 146, 62, 0.22)) drop-shadow(0 0 3px rgba(250, 210, 120, 0.45));
+}
+.vn-card__shimmer {
+  stroke-dasharray: 60 940;
+  stroke-dashoffset: 1000;
+  opacity: 0;
+  animation: vn-shimmer 11s linear infinite 1.5s;
+}
+@keyframes vn-shimmer {
+  0% {
+    stroke-dashoffset: 1000;
+    opacity: 0;
+  }
+  6%,
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.vn-card__body {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 2.6vw, 16px);
+}
+
+/* the palace in its golden arch frame */
+.vn-card__art {
+  margin: 0;
+  width: 100%;
+  max-width: 470px;
+}
+.vn-card__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vn-card__divider {
+  display: none;
+}
+
+/* the details */
+.vn-card__info {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.vn-card__name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  margin: 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 1.05rem + 1.7vw, 2.5rem);
+  line-height: 1.3;
+  color: var(--vn-green);
+  text-wrap: balance;
+}
+html[data-lang="en"] .vn-card__name {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 0.95rem + 1.3vw, 2.1rem);
+  letter-spacing: 0.03em;
+}
+.vn-card__name-pin {
+  flex: none;
+  width: 0.92em;
+  height: 0.92em;
+  margin-top: -0.06em;
+}
+.vn-card__rule {
+  width: min(100%, 360px);
+  margin: clamp(4px, 1.2vw, 8px) 0 clamp(8px, 2vw, 12px);
+}
+
+.vn-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(6px, 1.4vw, 12px);
+  width: fit-content;
+  max-width: 100%;
+  font-family: "Cormorant Garamond", var(--f-gu);
+  font-size: clamp(1.02rem, 0.88rem + 0.6vw, 1.42rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--vn-ink);
+  text-align: left;
+}
+html[data-lang="gu"] .vn-facts {
+  font-size: clamp(0.98rem, 0.85rem + 0.55vw, 1.32rem);
+}
+.vn-facts li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(10px, 2.4vw, 18px);
+}
+.vn-facts li span {
+  overflow-wrap: anywhere;
+}
+.vn-facts__icon {
+  width: 1.3em;
+  height: 1.3em;
+  color: var(--vn-green);
+}
+.vn-facts__icon--gold {
+  color: #e0a632;
+}
+
+/* the Google Maps button */
+.vn-maps {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 14px);
+  width: min(calc(100% + var(--u) * 1.4), 440px);
+  min-height: 50px;
+  margin-top: clamp(14px, 3.2vw, 22px);
+  padding: 9px clamp(14px, 3.4vw, 22px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--vn-green-hi), var(--vn-green) 55%, #0b3f0d);
+  box-shadow: 0 6px 14px rgba(15, 75, 17, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-family: var(--f-gu);
+  font-weight: 600;
+  font-size: clamp(0.92rem, 0.8rem + 0.5vw, 1.18rem);
+  line-height: 1.3;
+  text-decoration: none;
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), filter 0.35s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+html[data-lang="en"] .vn-maps {
+  font-family: var(--f-serif);
+  font-size: clamp(1rem, 0.88rem + 0.5vw, 1.28rem);
+  letter-spacing: 0.01em;
+}
+.vn-maps__icon {
+  flex: none;
+  width: 1.65em;
+  height: 1.65em;
+}
+.vn-maps__label {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+.vn-maps__chevron {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  transition: transform 0.35s var(--ease);
+}
+@media (hover: hover) {
+  .vn-maps:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 2px rgba(240, 200, 110, 0.8), 0 10px 26px rgba(214, 160, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .vn-maps:hover .vn-maps__chevron {
+    transform: translateX(3px);
+  }
+}
+.vn-maps:active {
+  transform: scale(0.97);
+  filter: brightness(1.08);
+  box-shadow: 0 0 0 2px rgba(240, 200, 110, 0.7), 0 4px 10px rgba(15, 75, 17, 0.3);
+  transition-duration: 0.12s;
+}
+.vn-maps:focus-visible {
+  outline: 2px solid var(--vn-gold);
+  outline-offset: 3px;
+}
+
+/* the golden lotus on the card's bottom point */
+.vn-card__lotus {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--u) * 0.42);
+  width: calc(var(--u) * 6.4);
+  height: auto;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  opacity: 0;
+}
+.vn.is-seen .vn-card__lotus {
+  animation: vn-bloom 1.3s var(--ease) both 0.2s;
+}
+@keyframes vn-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- tablets: same stack, a little roomier ---------- */
+@media (min-width: 768px) {
+  .vn-card {
+    width: min(100%, 600px);
+  }
+  .vn-head__feather {
+    width: 132px;
+    margin-bottom: -16px;
+  }
+}
+
+/* ---------- laptops & desktops: side by side ---------- */
+@media (min-width: 1024px) {
+  .vn {
+    --lw: clamp(30px, 2.15vw, 46px);
+    padding-top: clamp(30px, 2.6vw, 50px);
+  }
+  .vn-lantern--l1 {
+    left: calc(10% - var(--lw) / 2);
+  }
+  .vn-lantern--l2 {
+    left: calc(7% - var(--lw) / 2);
+  }
+  .vn-lantern--r1 {
+    right: calc(10% - var(--lw) / 2);
+  }
+  .vn-lantern--r2 {
+    right: calc(7% - var(--lw) / 2);
+  }
+  .vn-head__feather {
+    width: clamp(120px, 7.6vw, 160px);
+    margin-bottom: calc(clamp(120px, 7.6vw, 160px) * -0.14);
+  }
+  .vn-head__flourish {
+    width: clamp(90px, 7vw, 140px);
+  }
+  .vn-card {
+    width: min(100%, clamp(860px, 70vw, 1300px));
+    padding: calc(var(--u) * 2.3) calc(var(--u) * 2.2) calc(var(--u) * 3.9);
+  }
+  .vn-card__body {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.1fr);
+    align-items: center;
+    justify-items: stretch;
+    column-gap: clamp(20px, 2.4vw, 46px);
+  }
+  .vn-card__art {
+    max-width: none;
+  }
+  .vn-card__divider {
+    position: relative;
+    display: block;
+    align-self: stretch;
+    width: 14px;
+    margin: 4% 0;
+    background: linear-gradient(180deg, transparent, rgba(201, 150, 55, 0.75) 18%, rgba(201, 150, 55, 0.75) 82%, transparent) center / 1px 100% no-repeat;
+  }
+  .vn-card__divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 9px;
+    translate: -50% -50%;
+    rotate: 45deg;
+    background: var(--vn-gold);
+    box-shadow: 0 0 0 3px #fef5e5, 0 0 0 4px rgba(201, 150, 55, 0.6);
+  }
+  .vn-card__info {
+    justify-items: start;
+    align-content: center;
+  }
+  .vn-card__name {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .vn-card__rule {
+    display: none;
+  }
+  .vn-facts {
+    width: auto;
+    margin-top: clamp(12px, 1.4vw, 22px);
+  }
+  .vn-maps {
+    width: min(100%, 520px);
+    min-height: clamp(52px, 3.6vw, 64px);
+    margin-top: clamp(18px, 1.8vw, 28px);
+    padding-inline: clamp(14px, 1.3vw, 24px);
+    font-size: clamp(0.9rem, 0.45rem + 0.65vw, 1.2rem);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- small phones ---------- */
+@media (max-width: 374px) {
+  .vn-card {
+    padding-inline: calc(var(--u) * 1.75);
+  }
+  .vn-maps {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vn-lantern,
+  .vn-lantern__glow,
+  .vn-head__feather,
+  .vn-card__shimmer,
+  .vn.is-seen .vn-card__lotus {
+    animation: none !important;
+  }
+  .vn-card__lotus {
+    opacity: 1;
+  }
+}

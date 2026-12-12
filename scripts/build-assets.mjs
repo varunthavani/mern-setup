@@ -114,7 +114,6 @@ async function main() {
   await render("garden sky (sm)", art.gardenSky(), pub("assets/backgrounds/garden-sky-sm.webp"), { width: 900, quality: 72 });
   await render("garden mid", art.gardenMid(), pub("assets/backgrounds/garden-mid.webp"), { width: 1600, quality: 78, alpha: true });
   await render("garden mid (sm)", art.gardenMid(), pub("assets/backgrounds/garden-mid-sm.webp"), { width: 900, quality: 76, alpha: true });
-  await render("venue night", art.gardenSky({ night: true }), pub("assets/backgrounds/venue-night.webp"), { width: 1200, quality: 76 });
   await render("paper", art.paper(), pub("assets/backgrounds/paper.webp"), { width: 512, quality: 70 });
 
   console.log("Decorations…");

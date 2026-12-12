@@ -442,28 +442,6 @@ html[data-lang="gu"] .btn {
   color: var(--c-heritage);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 26px;
-}
-.chip {
-  border: 1px solid rgba(181, 138, 69, 0.6);
-  background: rgba(255, 252, 245, 0.8);
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 0.95rem;
-  color: var(--c-brown);
-  transition: background 0.25s, color 0.25s;
-}
-.chip.is-active {
-  background: var(--c-heritage);
-  border-color: var(--c-heritage);
-  color: var(--c-ivory);
-}
-
 .field {
   display: grid;
   gap: 6px;

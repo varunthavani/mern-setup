@@ -8,7 +8,7 @@ Every visual and audio asset in this project is **original work generated from c
 | --- | --- | --- |
 | `public/assets/invitation/flap*.webp` | Embossed sage botanical card flaps (paper grain, letterpress vines, lotus). No longer used by the opening card, which now comes from `build-intro-assets.mjs` | `scripts/art/scenes.mjs → invitationFlap()` |
 | `public/assets/invitation/seal.webp` | Antique gold scalloped seal (no longer used) | `seal()` |
-| `public/assets/backgrounds/garden-*.webp`, `venue-night.webp` | Royal palace, sky, cypress garden, fountain | `gardenSky()`, `gardenMid()` |
+| `public/assets/backgrounds/garden-*.webp` | Royal palace, sky, cypress garden, fountain | `gardenSky()`, `gardenMid()` |
 | `public/assets/backgrounds/paper.webp` | Tileable ivory paper texture | `paper()` |
 | `public/assets/decorations/floral-*.webp` | Rose, blossom and leaf clusters | `floralCorner()`, `floralBorder()` |
 | `public/assets/gallery/placeholder-story-*.svg` | Labelled love-story photo placeholders, to be replaced | `build-assets.mjs` |
@@ -63,6 +63,20 @@ To rebuild them, run `npm run assets:blessings` (optionally `-- <folder>`). The 
 The section also reuses the hero’s palace (as the faded temple backdrop), scroll divider and petal sprites. The slim double‑line golden arch, the bottom border, the dividers, the cartouche fleurons and the bell chains are inline CSS/SVG. `arch-crown`, `arch-shaft` and `bed-l/r` are still produced but no longer used by the redesigned section.
 
 Licence: supplied for this invitation by the couple.
+
+## Wedding Venue artwork, cut from the supplied reference by `scripts/build-venue-assets.mjs`
+
+The "લગ્ન સ્થળ" section (`public/assets/venue/`). Only the approved laptop and mobile reference pictures were supplied, with no layered masters. They live in `assets-src/venue/` (git‑ignored) as `ref-desktop.png` and `ref-mobile.png`. The script cuts three layers out of the mobile picture, the larger of the two:
+
+* **`frame`**: the palace illustration inside its cusped golden arch frame, frame and soft glow included. Everything that cannot be reached from the crop's edge over cream paper is the framed picture. The bits of the card border and text that fall into the crop are dropped.
+* **`feather`**: the peacock feather above the heading.
+* **`lotus`**: the golden lotus with its leaf sprigs and the small diamond. The card's border under it is painted out, because the page draws that border as SVG.
+
+Each layer is keyed over a clean plate (the picture with the layer refilled from the cream around it), so it sits on the section's cream exactly as in the reference. Each comes in a full size and a `-sm` size. The card's cusped border is SVG, drawn at the card's measured size. So are the dividers, corner arches, palace silhouettes and icons. All text is live and bilingual. The lanterns reuse `hero/lantern-hanging.webp`.
+
+To rebuild them, run `npm run assets:venue` (optionally `-- <folder>`). The venue's name, address, maps link, date and time are edited in `src/config/weddingConfig.js`, not in any image.
+
+Licence: the reference pictures were supplied for this invitation by the couple.
 
 ## Family Tree artwork, cut from the supplied reference by `scripts/build-family-tree-assets.mjs`
 

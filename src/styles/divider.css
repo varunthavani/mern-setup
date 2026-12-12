@@ -90,7 +90,7 @@
 .dsd[data-from="timeline"] { --dsd-top: #f8ead0; }
 .dsd[data-from="saptapadi"] { --dsd-top: #fbe9cd; }
 .dsd[data-from="gallery"] { --dsd-top: #fdf3e4; }
-.dsd[data-from="venue"] { --dsd-top: var(--c-ivory); }
+.dsd[data-from="venue"] { --dsd-top: #fdf1de; }
 .dsd[data-from="closing"] { --dsd-top: #f2e6d4; }
 
 .dsd[data-to="blessings"] { --dsd-bot: #fdeed6; }
@@ -103,30 +103,22 @@
 .dsd[data-to="timeline"] { --dsd-bot: #fef7ed; }
 .dsd[data-to="saptapadi"] { --dsd-bot: #fef7ec; }
 .dsd[data-to="gallery"] { --dsd-bot: #fef7ec; }
-.dsd[data-to="venue"] { --dsd-bot: var(--c-ivory); }
+.dsd[data-to="venue"] { --dsd-bot: #fdf1de; }
 .dsd[data-to="closing"] { --dsd-bot: #f0e2cf; }
 
-/* the venue is printed on textured paper (.paper): carry that grain into
-   the band — fully when leaving the venue, fading in when arriving at it */
+/* the venue is printed on cream textured paper (.vn.paper in venue.css):
+   carry that grain and wash into the band — fully when leaving the venue,
+   fading in when arriving at it */
 .dsd[data-from="venue"]::before,
 .dsd[data-to="venue"]::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/assets/backgrounds/paper.webp") 0 0 / 512px 512px;
+  background: linear-gradient(rgba(254, 240, 216, 0.5), rgba(254, 240, 216, 0.5)), url("/assets/backgrounds/paper.webp") 0 0 / 512px 512px;
 }
 .dsd[data-to="venue"]::before {
   -webkit-mask: linear-gradient(180deg, transparent 15%, #000 100%);
   mask: linear-gradient(180deg, transparent 15%, #000 100%);
-}
-/* …and the soft white light the venue's paper starts with */
-.dsd[data-to="venue"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent calc(50% - 42vw), rgba(255, 255, 255, 0.6) 50%, transparent calc(50% + 42vw));
-  -webkit-mask: linear-gradient(180deg, transparent 10%, #000 100%);
-  mask: linear-gradient(180deg, transparent 10%, #000 100%);
 }
 .dsd__art {
   z-index: 1;
