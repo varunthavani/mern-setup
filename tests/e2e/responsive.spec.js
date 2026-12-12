@@ -41,6 +41,39 @@ test.describe("responsive layout", () => {
       await page.waitForTimeout(400);
       await page.screenshot({ path: info.outputPath(`site-${w}x${h}.png`), fullPage: true });
 
+      // the blessings crest and bell rods stay clear of the menu toggle and controls
+      await page.locator("#blessings").evaluate((el) => el.scrollIntoView());
+      await page.waitForTimeout(300);
+      const clash = await page.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const fixed = [".rmenu__toggle", ".lang-switch", ".music-toggle"].map((s) => [s, box(document.querySelector(s))]);
+        const crest = box(document.querySelector(".crest"));
+        const deco = [
+          [".crest__feather", box(document.querySelector(".crest__feather"))],
+          // the golden scrolls and lines: the crest's lower 30 %
+          ["crest lines", new DOMRect(crest.left, crest.top + crest.height * 0.7, crest.width, crest.height * 0.3)],
+          ...[...document.querySelectorAll(".divine__rod")].map((r) => [".divine__rod", box(r)]),
+        ];
+        const feather = deco[0][1];
+        const vw = document.documentElement.clientWidth;
+        const [rl, rr] = [...document.querySelectorAll(".divine__rod")].map(box);
+        // each bell hangs from its own rod, and each rod starts at its screen edge
+        const bells = [...document.querySelectorAll(".divine__bell")].map((b) => box(b).left + box(b).width / 2);
+        return {
+          rods: Math.abs(rl.left) <= 1 && Math.abs(rr.right - vw) <= 1 && bells[0] > rl.left && bells[0] < rl.right && bells[1] > rr.left && bells[1] < rr.right,
+          hits: deco.flatMap(([n, d]) => fixed.filter(([, f]) => hit(d, f)).map(([s]) => `${n} × ${s}`)),
+          centred: Math.abs(crest.left + crest.width / 2 - document.documentElement.clientWidth / 2) <= 1,
+          featherIn: feather.left >= 0 && feather.right <= document.documentElement.clientWidth,
+        };
+      });
+      expect(clash.hits).toEqual([]);
+      expect(clash.centred).toBe(true);
+      expect(clash.featherIn).toBe(true);
+      expect(clash.rods).toBe(true);
+      await page.screenshot({ path: info.outputPath(`blessings-${w}x${h}.png`) });
+      await page.evaluate(() => window.scrollTo(0, 0));
+
       // the open menu fits the screen at every size
       await page.locator(".rmenu__toggle").click();
       const drawer = page.locator(".rmenu__drawer");

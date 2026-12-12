@@ -2,12 +2,12 @@
    Divine Blessings — a calm royal temple sanctum
    Layer order (z-index inside the isolated .divine):
      0 ivory light, faded palace, marble floor · 3 golden arch, text, altar
-     4 corner foliage · 5 toran, strands & bells
+     4 corner foliage · 5 Morpichh crest, bell rods, strands & bells
      8 petals & gold dust · (9 global controls are fixed, outside)
 
    Composition follows the reference artwork (1672 x 941): a slim double‑line
-   golden Mughal arch rising from a marble floor to just under the marigold
-   toran, the Om in its crown, the shlok centred below, and a kalash between
+   golden Mughal arch rising from a marble floor to just under the Morpichh
+   crest, the Om in its crown, the shlok centred below, and a kalash between
    two lotuses and two diyas on the floor.
 
    Sizing model
@@ -32,13 +32,21 @@
   --deep-brown: #593719;
 
   --avail: 100svh;
-  --toran-h: clamp(44px, min(6vw, 10svh), 100px);
-  --toran-top: clamp(0px, 0.5svh, 6px);
+  /* the Morpichh crest (1000 × 140 units, see Blessings.jsx): its golden
+     lines sit at 110/140 of its height, the knot under the feather at 122 */
+  --crest-w: clamp(260px, min(40vw, 70svh), 760px);
+  --crest-h: calc(var(--crest-w) * 0.14);
+  --crest-top: clamp(4px, 0.8svh, 12px);
+  --crest-line: calc(var(--crest-top) + var(--crest-h) * 0.786);
+  /* the bell rods: level with the crest's lines, always below the fixed
+     menu toggle and controls (10px + up to 52px) */
+  --rod-y: max(var(--crest-line), calc(var(--safe-t) + 74px));
+  --bell-x: 7.8%;
   /* the old ornamental bottom border is gone: the golden lotus section
      divider (divider.css) now marks the edge, so the floor runs to it */
   --border-h: 0px;
-  /* the arch peak tucks just under the toran's leaves, as in the reference */
-  --peak: calc(var(--toran-top) + var(--toran-h) * 0.26);
+  /* the arch peak sits just under the crest's knot, as in the reference */
+  --peak: calc(var(--crest-top) + var(--crest-h) * 0.95);
   --arch-room: calc(var(--avail) - var(--border-h) - var(--peak));
   /* arch (852 ra tall) + floor below it (36 ra) must fit the room */
   --aw: min(92vw, 860px, calc(var(--arch-room) * 808 / 896));
@@ -171,38 +179,96 @@
   animation-delay: -3s;
 }
 
-/* ---------- 5 toran, mango strands & bells ---------- */
+/* ---------- 5 Morpichh crest, bell rods, mango strands & bells ---------- */
 .divine__top {
   position: absolute;
   inset: 0 0 auto;
   z-index: 5;
   pointer-events: none;
 }
-.toran {
+.crest {
   position: absolute;
-  top: var(--toran-top);
-  left: 0;
-  right: 0;
+  top: var(--crest-top);
+  left: 50%;
+  z-index: 2;
+  width: var(--crest-w);
+  height: var(--crest-h);
+  margin-left: calc(var(--crest-w) / -2);
+}
+.crest__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(255, 214, 120, 0.85)) drop-shadow(0 1px 1px rgba(120, 80, 20, 0.25));
+}
+.crest__feather {
+  /* quill end just left of the knot, eye up and to the right */
+  position: absolute;
+  left: 41.5%;
+  top: -4%;
+  width: 17%;
+  height: auto;
+  transform-origin: 30% 95%;
+  filter: drop-shadow(0 2px 3px rgba(89, 55, 25, 0.22));
+  animation: crest-float 5.5s ease-in-out infinite;
+}
+.crest__aura {
+  /* soft divine glow behind the feather */
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 34%;
+  aspect-ratio: 1.6;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 222, 140, 0.55), rgba(255, 230, 160, 0.18) 60%, rgba(255, 236, 180, 0));
+  animation: crest-glow 4.5s ease-in-out infinite;
+}
+.divine__rod {
+  /* a gilded rod from the corner to just past the bell, ending in a scroll */
+  position: absolute;
+  top: var(--rod-y);
   z-index: 2;
   display: flex;
-  height: var(--toran-h);
-  filter: drop-shadow(0 3px 3px rgba(89, 55, 25, 0.16));
+  align-items: center;
+  width: calc(var(--bell-x) + clamp(26px, 4.5vw, 86px));
+  height: clamp(12px, 1.4vw, 22px);
+  translate: 0 -50%;
+  filter: drop-shadow(0 0 2px rgba(255, 214, 120, 0.8)) drop-shadow(0 1px 1px rgba(120, 80, 20, 0.25));
 }
-.toran__end {
+.divine__rod--l {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.divine__rod--r {
+  /* mirrored contents (not the box), so it stays anchored to the right edge */
+  right: 0;
+  flex-direction: row-reverse;
+  transform-origin: 100% 50%;
+}
+.divine__rod--r .divine__rod-cap {
+  margin: 0 -1px 0 0;
+  scale: -1 1;
+}
+.divine__rod-bar {
+  flex: 1;
+  height: 2.5px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f8e3a4, #c8962f);
+  box-shadow: 0 0 8px rgba(255, 210, 110, 0.55);
+}
+.divine__rod-cap {
   flex: none;
   height: 100%;
   width: auto;
-}
-.toran__run {
-  flex: 1;
-  margin-inline: -1px;
-  background: url("/assets/blessings/toran-tile.webp") 0 0 / auto 100%;
-  /* whole tiles only, so the run always meets the ends in a full marigold */
-  background-repeat: round no-repeat;
+  margin-left: -1px;
+  overflow: visible;
 }
 .divine__vine {
   position: absolute;
-  top: calc(var(--toran-top) + var(--toran-h) * 0.3);
+  top: calc(var(--rod-y) - 3px);
   z-index: 1;
   height: min(25svh, 250px);
   width: auto;
@@ -218,11 +284,11 @@
   animation-delay: -2.5s;
 }
 .divine__bell {
-  /* a temple bell on a long beaded chain, swinging from the toran */
+  /* a temple bell on a long beaded chain, swinging from its rod */
   --bell-w: clamp(24px, min(4vw, 7.2svh), 70px);
   --chain: calc(var(--bell-w) * 1.55);
   position: absolute;
-  top: calc(var(--toran-top) + var(--toran-h) * 0.32);
+  top: var(--rod-y);
   z-index: 1;
   width: var(--bell-w);
   margin-left: calc(var(--bell-w) / -2);
@@ -244,10 +310,10 @@
   filter: drop-shadow(0 4px 6px rgba(89, 55, 25, 0.2));
 }
 .divine__bell--l {
-  left: 7.8%;
+  left: var(--bell-x);
 }
 .divine__bell--r {
-  left: 92.2%;
+  left: calc(100% - var(--bell-x));
   animation-duration: 7.1s;
   animation-delay: -2.1s;
 }
@@ -631,6 +697,26 @@ html[data-lang="gu"] .divine__kuldevi-text {
     rotate: -2.6deg;
   }
 }
+@keyframes crest-float {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  50% {
+    translate: 0 -4%;
+    rotate: -1.5deg;
+  }
+}
+@keyframes crest-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 @keyframes vine-sway {
   0%,
   100% {
@@ -753,18 +839,20 @@ html[data-lang="gu"] .divine__kuldevi-text {
   .divine__banana {
     width: min(16vw, 17svh);
   }
-  .divine__bell--l {
-    left: 5%;
-  }
-  .divine__bell--r {
-    left: 95%;
+  .divine {
+    --bell-x: 5%;
   }
 }
 
 /* Phones: the arch takes the full width and height; decoration hugs the edges */
 @media (max-width: 640px) {
   .divine {
-    --toran-h: clamp(36px, 10.5vw, 48px);
+    /* the crest's lines and the bell rods run just under the controls row;
+       only the feather's crown rises between the toggle and the controls */
+    --crest-w: min(80vw, 380px);
+    --crest-top: calc(var(--safe-t) + 64px - var(--crest-h) * 0.786);
+    --rod-y: calc(var(--safe-t) + 64px);
+    --bell-x: 6%;
     --aw: min(92vw, 520px);
     --rt: min(calc(var(--aw) / 470), calc(var(--arch-room) / 880));
     --ra: calc(var(--aw) / 808);
@@ -791,12 +879,6 @@ html[data-lang="gu"] .divine__kuldevi-text {
   .divine__bell {
     --bell-w: clamp(17px, 5vw, 26px);
     --chain: calc(var(--bell-w) * 1.1);
-  }
-  .divine__bell--l {
-    left: 6%;
-  }
-  .divine__bell--r {
-    left: 94%;
   }
   .divine__banana {
     width: min(15vw, 10svh);
@@ -859,6 +941,15 @@ html[data-lang="gu"] .divine__kuldevi-text {
   .divine__particles {
     -webkit-mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.15) 16%, rgba(0, 0, 0, 0.15) 84%, #000 100%);
     mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.15) 16%, rgba(0, 0, 0, 0.15) 84%, #000 100%);
+  }
+}
+
+/* the narrowest phones: the controls reach the centre, so the whole crest
+   sits below them */
+@media (max-width: 374px) {
+  .divine {
+    --crest-top: calc(var(--safe-t) + 60px);
+    --rod-y: calc(var(--crest-line));
   }
 }
 

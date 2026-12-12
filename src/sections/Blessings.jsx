@@ -25,6 +25,90 @@ function Diya({ side }) {
 }
 
 /*
+ * The Morpichh crest crowning the arch: the hero's peacock feather between
+ * two leaves, over symmetric golden scrolls that run out into fine lines with
+ * diamonds. Units: 1000 × 140, the knot under the feather at (500, 122), the
+ * lines at y 110 (blessings.css positions the arch peak and bell rods from
+ * these). The right half is drawn once and mirrored.
+ */
+const FEATHER = "/assets/palace/morpichh";
+
+function Leaf({ x, y, len, w, rot }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <path d={`M0 0C${len * 0.3} ${-w} ${len * 0.7} ${-w} ${len} 0C${len * 0.7} ${w * 0.7} ${len * 0.3} ${w * 0.8} 0 0Z`} fill="url(#crest-leaf)" />
+      <path d={`M2 0Q${len * 0.5} ${-w * 0.12} ${len - 4} 0`} fill="none" stroke="#c9dc8f" strokeWidth="1" strokeOpacity=".7" />
+    </g>
+  );
+}
+
+function Crest() {
+  return (
+    <div className="crest">
+      <span className="crest__aura" />
+      <svg className="crest__lines" viewBox="0 0 1000 140" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="crest-gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#f7e2a0" />
+            <stop offset=".5" stopColor="#d9a93e" />
+            <stop offset="1" stopColor="#b17f26" />
+          </linearGradient>
+          <linearGradient id="crest-fade" gradientUnits="userSpaceOnUse" x1="830" y1="0" x2="1000" y2="0">
+            <stop offset="0" stopColor="#d4a537" />
+            <stop offset=".7" stopColor="#e6c26a" stopOpacity=".8" />
+            <stop offset="1" stopColor="#e6c26a" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="crest-leaf" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#7fae4a" />
+            <stop offset="1" stopColor="#2f6324" />
+          </linearGradient>
+          <g id="crest-half" fill="none" stroke="url(#crest-gold)" strokeLinecap="round">
+            {/* upper scroll, curling back in on itself */}
+            <path d="M506 120C530 110 548 84 580 76C616 68 650 82 648 100C646 114 628 116 624 106C621 98 630 94 636 99" strokeWidth="3.4" />
+            {/* long sweep out to the line */}
+            <path d="M506 124C560 134 640 130 700 118C735 111 765 107 792 108" strokeWidth="3" />
+            {/* small lower curl */}
+            <path d="M548 129C566 141 594 142 604 133C610 127 605 121 598 124" strokeWidth="2.2" />
+            <path d="M800 108L812 101.5L824 108L812 114.5Z" fill="url(#crest-gold)" stroke="none" />
+            <circle cx="792" cy="108" r="2.6" fill="#d9a93e" stroke="none" />
+            <path d="M834 108H1000" stroke="url(#crest-fade)" strokeWidth="1.6" />
+          </g>
+        </defs>
+        <Leaf x={494} y={117} len={84} w={17} rot={-158} />
+        <Leaf x={508} y={119} len={64} w={13} rot={-14} />
+        <use href="#crest-half" />
+        <use href="#crest-half" transform="matrix(-1 0 0 1 1000 0)" />
+        <path d="M500 113L507 122L500 131L493 122Z" fill="url(#crest-gold)" />
+      </svg>
+      <img
+        className="crest__feather"
+        src={`${FEATHER}-d.webp`}
+        srcSet={`${FEATHER}-d.webp 196w, ${FEATHER}-m.webp 256w`}
+        sizes="(max-width: 640px) 64px, 130px"
+        width="196"
+        height="162"
+        alt=""
+        decoding="async"
+        draggable="false"
+      />
+    </div>
+  );
+}
+
+/** The gilded rod a corner bell hangs from, ending in a small scroll. */
+function BellRod({ side }) {
+  return (
+    <div className={`divine__rod divine__rod--${side}`}>
+      <span className="divine__rod-bar" />
+      <svg className="divine__rod-cap" viewBox="0 0 44 20" aria-hidden="true" focusable="false">
+        <path d="M0 10H18C26 10 30 4 25 2.5C21 1.5 19 6 23 7" fill="none" stroke="#d4a537" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M30 10L37 5.5L44 10L37 14.5Z" fill="#d9a93e" />
+      </svg>
+    </div>
+  );
+}
+
+/*
  * The golden Mughal arch: a fine double gold line, drawn as vector so it stays
  * crisp at every size. Units: the arch is 1000 wide, its peak at y 0; the
  * crown ends at y 400 where the straight legs (a second, stretchable SVG) take
@@ -78,7 +162,7 @@ function ArchLines() {
  *
  * Layers (z-index inside the isolated section):
  *   1 ivory & light · 2 temple architecture · 3 golden arch · 4 foliage
- *   5 toran, vines & bells · 6 Om & sacred text · 7 kalash, lotus & diyas
+ *   5 Morpichh crest, bell rods, vines & bells · 6 Om & sacred text · 7 kalash, lotus & diyas
  *   8 petals & gold particles · 9 global controls (fixed, outside)
  * Text sits in normal flow inside the arch; every image is decorative,
  * absolutely positioned and ignores the pointer.
@@ -97,11 +181,12 @@ export default function Blessings() {
     const q = gsap.utils.selector(ref);
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
-      // 0.0 – 0.8  temple & toran
+      // 0.0 – 0.8  temple & Morpichh crest
       // from(): the faint backdrop settles on its CSS opacity, not on 1
       tl.from(q(".divine__temple"), { opacity: 0, scale: 1.06, duration: 1.4, ease: "power2.out" }, 0)
         .from(q(".divine__pillar"), { opacity: 0, y: 30, duration: 1.2 }, 0.1)
-        .fromTo(q(".toran"), { yPercent: -110 }, { yPercent: 0, duration: 0.9 }, 0)
+        .fromTo(q(".crest"), { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 1.1, ease: "power2.out" }, 0.1)
+        .fromTo(q(".divine__rod"), { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 1, duration: 0.9 }, 0.15)
         .fromTo(q(".divine__vine"), { yPercent: -40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.1 }, 0.2)
         // 0.5 – 1.2  bells & arch with a golden sweep
         .fromTo(q(".divine__bell"), { yPercent: -70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "back.out(1.4)", stagger: 0.12 }, 0.5)
@@ -167,15 +252,13 @@ export default function Blessings() {
         <Art className="divine__banana divine__banana--r" src={`${B}banana-r-sm.webp`} srcSet={`${B}banana-r-sm.webp 380w, ${B}banana-r.webp 720w`} sizes="(max-width: 700px) 34vw, 24vw" w="380" h="405" />
       </div>
 
-      {/* ---------- 5 toran, mango strands & bells ---------- */}
+      {/* ---------- 5 Morpichh crest, bell rods, mango strands & bells ---------- */}
       <div className="divine__top" aria-hidden="true">
         <Art className="divine__vine divine__vine--l" src={`${B}vine-marigold-sm.webp`} srcSet={`${B}vine-marigold-sm.webp 143w, ${B}vine-marigold.webp 251w`} sizes="10vw" w="143" h="400" />
         <Art className="divine__vine divine__vine--r" src={`${B}vine-sm.webp`} srcSet={`${B}vine-sm.webp 152w, ${B}vine.webp 265w`} sizes="10vw" w="152" h="400" />
-        <div className="toran">
-          <Art className="toran__end" src={`${B}toran-end-l.webp`} w="119" h="110" lazy={false} />
-          <span className="toran__run" />
-          <Art className="toran__end" src={`${B}toran-end-r.webp`} w="94" h="110" lazy={false} />
-        </div>
+        <Crest />
+        <BellRod side="l" />
+        <BellRod side="r" />
         {["l", "r"].map((s) => (
           <div key={s} className={`divine__bell divine__bell--${s}`}>
             <span className="divine__chain" />

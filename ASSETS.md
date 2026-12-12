@@ -49,14 +49,13 @@ Licence: the reference pictures were supplied for this invitation by the couple.
 
 ## Divine Blessing artwork, supplied masters optimised by `scripts/build-blessing-assets.mjs`
 
-The temple sanctum in `public/assets/blessings/` is built from the transparent PNG masters supplied for the Divine Blessing redesign: golden arch with kalash, diyas and lotuses, Om medallion, temple bell, marigold toran, two mango‑leaf strands, carved temple pillars and two banana‑leaf corner arrangements. The masters live in `assets-src/blessings/` (git‑ignored, like the hero masters).
+The temple sanctum in `public/assets/blessings/` is built from the transparent PNG masters supplied for the Divine Blessing redesign: golden arch with kalash, diyas and lotuses, Om medallion, temple bell, two mango‑leaf strands, carved temple pillars and two banana‑leaf corner arrangements. The masters live in `assets-src/blessings/` (git‑ignored, like the hero masters).
 
 To rebuild them, run `npm run assets:blessings` (optionally `-- <folder>`). The script:
 
 * tints the faint red/yellow glow halo in the masters’ edge pixels towards ivory, then trims and encodes alpha WebP
 * splits the combined arch picture into independent layers: crown, a stretchable pillar shaft, two diyas, their flames, the kalash and two flower beds, cut with complementary masks so no pixel appears twice
 * builds a symmetric lotus bloom for beneath the Om by mirroring the unobstructed half of a lotus
-* cuts a seamless toran repeat tile (marigold centre to marigold centre) plus its two tasselled ends
 
 * cuts the reference altar layout's pieces from the flower beds: a symmetric floor lotus on two leaves (`lotus-floor`, mirrored from the clean outer half of the left bloom) and the two jasmine clusters that hug the kalash (`jasmine-l`, `jasmine-r`), sharing the leaves along a feathered line
 

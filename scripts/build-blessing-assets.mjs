@@ -9,7 +9,6 @@
  *   golden-arch-altar.png   golden temple arch with kalash, diyas and lotuses
  *   divine-om.png           Om medallion with golden rays
  *   golden-bell.png         hanging temple bell with chain
- *   marigold-toran.png      marigold & mango-leaf toran with tassels
  *   mango-vine-marigold.png / mango-vine.png   hanging mango-leaf strands
  *   temple-pillar.png       carved sandstone pillar arch (background)
  *   banana-leaves-left.png / banana-leaves-right.png   corner foliage
@@ -367,7 +366,7 @@ async function tight(buf, rect) {
 }
 
 /* ==========================================================================
-   Om, bell, toran, vines, pillars, foliage
+   Om, bell, vines, pillars, foliage
    ========================================================================== */
 await emit("om", await trimmed("divine-om", { drop: 30, soft: 150 }), [["", { width: 520 }], ["-sm", { width: 300 }]]);
 await emit("bell", await trimmed("golden-bell", { drop: 26, soft: 140 }), [["", { height: 520 }], ["-sm", { height: 300 }]]);
@@ -376,27 +375,5 @@ await emit("vine", await trimmed("mango-vine", { drop: 30, soft: 140 }), [["", {
 await emit("temple-pillar", await trimmed("temple-pillar", { drop: 30, soft: 140 }), [["", { height: 900 }], ["-sm", { height: 560 }]], { quality: 78 });
 await emit("banana-l", await trimmed("banana-leaves-left"), [["", { width: 720 }], ["-sm", { width: 380 }]]);
 await emit("banana-r", await trimmed("banana-leaves-right"), [["", { width: 720 }], ["-sm", { width: 380 }]]);
-
-/*
- * Marigold toran: a seamless repeat tile cut from one marigold centre to
- * another three units along (so tiles meet in a whole flower), plus the two
- * real tasselled ends. All three share the same rows, so the rod lines up.
- */
-{
-  const { data, W, H } = await raw(src("marigold-toran"));
-  deHalo(data, { drop: 30, soft: 140 });
-  const box = alphaBox(data, W, H, 60);
-  const top = box.top - 4;
-  const height = box.height + 8;
-  const strip = (left, right) => fromRaw(data, W, H).extract({ left, top, width: right - left, height });
-  const T0 = 358; // centre of the 2nd marigold
-  const T1 = 893; // centre of the 5th marigold
-  const E1 = 1890; // centre of the 2nd-to-last marigold
-  const h = 110;
-  await emit("toran-tile", strip(T0, T1), [["", { height: h }]]);
-  await emit("toran-end-l", strip(box.left - 4, T0), [["", { height: h }]]);
-  await emit("toran-end-r", strip(E1, box.left + box.width + 4), [["", { height: h }]]);
-  console.log("toran rows", top, height, "→ aspect tile", ((T1 - T0) / height).toFixed(4));
-}
 
 console.log(written.join("\n"));
