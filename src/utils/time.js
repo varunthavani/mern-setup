@@ -66,8 +66,24 @@ export function formatWeekday(date, lang, timeZone, style = "long") {
   return dtf(locale(lang), { timeZone, weekday: style }).format(date);
 }
 
+/**
+ * Gujarati time, as a kankotri writes it: "રાત્રે 8:30 કલાકે",
+ * "વહેલી સવારે 5:00 કલાકે". (Intl's gu-IN prints an English "AM/PM".)
+ */
+function gujaratiTime(date, timeZone) {
+  const p = Object.fromEntries(
+    dtf("en-US", { timeZone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" })
+      .formatToParts(date)
+      .map((x) => [x.type, x.value])
+  );
+  const h = +p.hour % 24;
+  const period = h < 4 ? "રાત્રે" : h < 6 ? "વહેલી સવારે" : h < 11 ? "સવારે" : h < 16 ? "બપોરે" : h < 20 ? "સાંજે" : "રાત્રે";
+  return `${period} ${h % 12 || 12}:${p.minute} કલાકે`;
+}
+
 export function formatTime(date, lang, timeZone) {
-  return dtf(lang === "gu" ? "gu-IN" : "en-IN", {
+  if (lang === "gu") return gujaratiTime(date, timeZone);
+  return dtf("en-IN", {
     timeZone,
     hour: "numeric",
     minute: "2-digit",

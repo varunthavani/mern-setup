@@ -33,14 +33,18 @@ export function ritualCeremonies(config) {
   return (config.ritualIds || []).map((id) => byId.get(id)).filter(Boolean);
 }
 
+/** A list of relatives in the ceremonies list (બેન - બનેવી, ભાણેજ), not a dated ceremony. */
+export const isNamesEntry = (c) => c.kind === "names";
+
 /**
- * The "લગ્નોત્સવ કાર્યક્રમ" schedule: the same rituals as "લગ્નની વિધિઓ", grouped by
- * day in chronological order. Rituals without a confirmed date follow in a last
- * group with `start: null`, so nothing is guessed for them.
+ * The "લગ્નોત્સવ કાર્યક્રમ" schedule: the same ceremonies as "મંગલિક પ્રસંગો" (without
+ * the lists of relatives), grouped by day in chronological order. Ceremonies
+ * without a confirmed date follow in a last group with `start: null`, so
+ * nothing is guessed for them.
  */
 export function scheduleDays(config) {
   const tz = config.wedding.timezone;
-  const list = ritualCeremonies(config);
+  const list = ritualCeremonies(config).filter((c) => !isNamesEntry(c));
   const dated = list.filter((c) => c.confirmed && c.start).sort((a, b) => a.start - b.start);
   const days = new Map();
   for (const c of dated) {
@@ -57,7 +61,7 @@ export function scheduleDays(config) {
 /** Confirmed ceremonies, sorted chronologically. */
 export function confirmedCeremonies(config) {
   return enabledCeremonies(config)
-    .filter((c) => c.confirmed && c.start)
+    .filter((c) => !isNamesEntry(c) && c.confirmed && c.start)
     .sort((a, b) => a.start - b.start);
 }
 

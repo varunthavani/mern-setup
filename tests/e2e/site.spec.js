@@ -228,11 +228,12 @@ test("venue: one venue, bilingual, and its Google Maps button", async ({ page })
 
   const buttons = page.locator(".lang-switch button");
   await buttons.filter({ hasText: "EN" }).click();
-  await expect(sec.locator(".vn-head__title")).toHaveText("Wedding Venue");
-  await expect(maps).toContainText("Click here to view location");
+  await expect(sec.locator(".vn-head__title")).toHaveText("Auspicious Venue");
+  await expect(maps).toContainText("Click here for directions");
   await buttons.filter({ hasText: "ગુ" }).click();
-  await expect(sec.locator(".vn-head__title")).toHaveText("લગ્ન સ્થળ");
-  await expect(maps).toContainText("સ્થળનું લોકેશન જોવા અહીં ક્લિક કરો");
+  await expect(sec.locator(".vn-head__title")).toHaveText("શુભ સ્થળ");
+  await expect(maps).toContainText("રસ્તો જોવા અહીં ક્લિક કરો");
+  await expect(maps).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=Sarsai/);
 
   // the button opens the configured Google Maps link in a new tab (stubbed,
   // so the test needs no network)

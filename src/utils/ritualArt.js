@@ -7,12 +7,9 @@
 export const RITUAL_ART_DIR = "/assets/rituals/";
 
 export const RITUAL_ART = {
-  "ganesh-sthapana": { src: "ganesh", w: 380, h: 256, big: { src: "ganesh-lg", w: 716, h: 494 } },
-  mandvo: { src: "mandap", w: 278, h: 242 },
-  "grah-shanti": { src: "havan", w: 282, h: 232 },
-  pithi: { src: "pithi", w: 358, h: 190 },
-  vana: { src: "vana", w: 296, h: 240 },
-  garba: { src: "garba", w: 272, h: 212 },
+  "geet-gunjan": { src: "ganesh", w: 380, h: 256, big: { src: "ganesh-lg", w: 716, h: 494 } },
+  "mandap-muhurat": { src: "mandap", w: 278, h: 242 },
+  "dandiya-raas": { src: "garba", w: 272, h: 212 },
+  bhanej: { src: "vana", w: 296, h: 240 },
   "hast-melap": { src: "hastmelap", w: 356, h: 140 },
-  fera: { src: "fera", w: 260, h: 222 },
 };

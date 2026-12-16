@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Clock, MapPin } from "lucide-react";
+import { Clock, MapPin, UserRound } from "lucide-react";
 import { gsap } from "../animations/gsap.js";
 import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
@@ -10,8 +10,9 @@ import { formatDate, formatTime, formatWeekday } from "../utils/time.js";
 import CeremonyArt from "../components/art/CeremonyArt.jsx";
 
 /* ==========================================================================
-   Scene 09 — "લગ્નોત્સવ કાર્યક્રમ": the eight wedding rituals (same list as
-   "લગ્નની વિધિઓ") on a golden timeline, grouped under maroon date banners.
+   Scene 09 — "લગ્નોત્સવ કાર્યક્રમ": the dated ceremonies of "મંગલિક પ્રસંગો"
+   (not its lists of relatives) on a golden timeline, grouped under maroon
+   date banners, in chronological order.
    Cards alternate left / right on wide screens and stack on phones.
    ========================================================================== */
 
@@ -537,6 +538,12 @@ export default function Timeline() {
                           <h4 id={`tl-${c.id}`} className="tlx-card__name">
                             {tx(c.name)}
                           </h4>
+                          {c.host && (
+                            <p className="tlx-card__venue tlx-card__host">
+                              <UserRound aria-hidden="true" />
+                              <span>{tx(c.host)}</span>
+                            </p>
+                          )}
                           {c.venue && (
                             <p className="tlx-card__venue">
                               <MapPin aria-hidden="true" />

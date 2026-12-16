@@ -651,14 +651,16 @@ svg.vidhi-slide__img {
   width: clamp(160px, 17vw, 220px);
   height: auto;
 }
-.vidhi-slide__facts {
+.vidhi-slide__facts,
+.vidhi-slide__names {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   gap: clamp(8px, 1vw, 14px);
 }
-.vidhi-slide__facts li {
+.vidhi-slide__facts li,
+.vidhi-slide__names li {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -668,11 +670,18 @@ svg.vidhi-slide__img {
   line-height: 1.35;
   color: var(--ink);
 }
-.vidhi-slide__facts svg {
+.vidhi-slide__facts svg,
+.vidhi-slide__names svg {
   flex: none;
   width: 1.35em;
   height: 1.35em;
   stroke-width: 1.8;
+  color: var(--maroon);
+}
+/* the kankotri's host of the ceremony, and the names of a list of relatives */
+.vidhi-slide__facts li.vidhi-slide__host,
+.vidhi-slide__names li {
+  font-weight: 600;
   color: var(--maroon);
 }
 .vidhi-slide__facts li.vidhi-slide__tbd {
@@ -921,7 +930,8 @@ html[data-lang="en"] .vidhi-slide__desc {
     justify-items: center;
     text-align: center;
   }
-  .vidhi-slide__facts li {
+  .vidhi-slide__facts li,
+  .vidhi-slide__names li {
     justify-content: center;
   }
   .vidhi__nav {

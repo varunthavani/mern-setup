@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Shirt } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Clock, MapPin, Shirt, UserRound, Users } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
 import { useInView } from "../hooks/useInView.js";
-import { ritualCeremonies } from "../utils/content.js";
+import { isNamesEntry, ritualCeremonies } from "../utils/content.js";
 import { formatDate, formatTime, formatWeekday } from "../utils/time.js";
 import CeremonyArt from "../components/art/CeremonyArt.jsx";
 import { RITUAL_ART as ART, RITUAL_ART_DIR as R } from "../utils/ritualArt.js";
@@ -236,6 +236,19 @@ const HALO_CROWN = { max: 460, ratio: 0.46, h: 44, r: 36 };
    Detail slide
    ========================================================================== */
 function Facts({ c, tz, lang, t, tx }) {
+  // a list of relatives (બેન - બનેવી, ભાણેજ): their names, no date or time
+  if (isNamesEntry(c)) {
+    return (
+      <ul className="vidhi-slide__names">
+        {c.names.map((name, i) => (
+          <li key={i}>
+            <Users aria-hidden="true" />
+            <span>{tx(name)}</span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="vidhi-slide__facts">
       {c.confirmed && c.start ? (
@@ -256,6 +269,12 @@ function Facts({ c, tz, lang, t, tx }) {
         </>
       ) : (
         <li className="vidhi-slide__tbd">{t("detailsSoon")}</li>
+      )}
+      {c.host && (
+        <li className="vidhi-slide__host">
+          <UserRound aria-hidden="true" />
+          <span>{tx(c.host)}</span>
+        </li>
       )}
       {c.venue && (
         <li>

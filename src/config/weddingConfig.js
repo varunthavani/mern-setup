@@ -8,9 +8,9 @@
  *  You should never need to edit a React component to personalise the site.
  *
  *  ⚠️  SAMPLE CONTENT
- *  Values marked  // SAMPLE  are placeholders taken from the design mock-ups.
- *  Replace them with your real details before sharing the invitation.
- *  Family / guest names are intentionally left as descriptive placeholders.
+ *  Values marked  // SAMPLE  or in [brackets] are placeholders taken from the
+ *  design mock-ups. Replace them with your real details before sharing.
+ *  The ceremonies, venue and relatives' names come from the family's kankotri.
  *
  *  Bilingual text:
  *  Any text field can be a plain string (same in both languages) or an object
@@ -28,6 +28,7 @@
 
 import familyTree from "./familyTree.js";
 import saptapadi from "./saptapadi.js";
+import relatives from "./relatives.js";
 
 const weddingConfig = {
   /* ------------------------------------------------------------------------
@@ -70,11 +71,11 @@ const weddingConfig = {
    * Main wedding moment (used by countdown, scratch card, Save the Date)
    * --------------------------------------------------------------------- */
   wedding: {
-    date: "2027-02-22", // SAMPLE
-    time: "19:30", // SAMPLE — Hast Melap muhurat
-    endTime: "23:00",
+    date: "2027-02-22", // સોમવાર — હસ્ત મેળાપ
+    time: "11:00", // બપોરે 11:00 કલાકે
+    endTime: null,
     timezone: "Asia/Kolkata",
-    mainVenueId: "palace",
+    mainVenueId: "home",
     // The ceremony the "Save the Date" button adds by default.
     mainCeremonyId: "hast-melap",
   },
@@ -160,7 +161,8 @@ const weddingConfig = {
   blessings: {
     // "om" (ૐ in a glowing lotus halo), "kalash" or "none"
     symbol: "om",
-    invocation: "॥ શ્રી ગણેશાય નમઃ ॥",
+    // one line each, in the kankotri's order (Gujarati in both languages)
+    invocation: ["॥ જય શ્રી ચામુંડા માતાજી ॥", "॥ શ્રી ગણેશાય નમઃ ॥"],
     shloka: [
       "મંગલમ્ ભગવાન વિષ્ણુઃ",
       "મંગલમ્ ગરુડધ્વજઃ ।",
@@ -276,250 +278,145 @@ const weddingConfig = {
   },
 
   /* ------------------------------------------------------------------------
-   * Venues — ceremonies refer to these by id. The "લગ્ન સ્થળ" section shows
-   * only the wedding's main venue (wedding.mainVenueId), with the date and
-   * time of wedding.date / wedding.time.
+   * Venue — "શુભ સ્થળ", from the kankotri. The venue section shows the
+   * wedding's main venue (wedding.mainVenueId): its hosts, address, phone
+   * numbers and a Google Maps directions button.
+   *   mapsQuery  the place Google Maps routes to (the village: the street is
+   *              shown on the card). Set mapsUrl to a shared Google Maps link
+   *              (https://maps.app.goo.gl/…) to point at the exact house.
+   *   phones     10-digit Indian mobile numbers, shown as tap-to-call links
    * --------------------------------------------------------------------- */
   venues: {
-    palace: {
-      name: { en: "The Royal Palace", gu: "ધ રોયલ પેલેસ" }, // SAMPLE
-      address: {
-        en: "SG Highway, Ahmedabad, Gujarat", // SAMPLE
-        gu: "એસ.જી. હાઈવે, અમદાવાદ, ગુજરાત",
-      },
-      // Text used for the Google Maps search and the calendar location.
-      mapsQuery: "SG Highway, Ahmedabad, Gujarat", // SAMPLE
-      // Exact link opened by the venue's maps button, e.g. a shared Google
-      // Maps URL (https://maps.app.goo.gl/…). Overrides mapsQuery when set.
-      mapsUrl: null,
-    },
     home: {
-      name: { en: "Family Residence", gu: "પરિવાર નિવાસ" }, // SAMPLE
-      address: { en: "[Residence address], Ahmedabad", gu: "[નિવાસ સ્થાનનું સરનામું], અમદાવાદ" },
-      mapsQuery: "Ahmedabad, Gujarat", // SAMPLE
-      mapsUrl: null,
-    },
-    lawn: {
-      name: { en: "Garden Lawns", gu: "ગાર્ડન લૉન્સ" }, // SAMPLE
-      address: { en: "[Lawn address], Ahmedabad", gu: "[લૉનનું સરનામું], અમદાવાદ" },
-      mapsQuery: "Ahmedabad, Gujarat", // SAMPLE
+      name: { gu: "શુભ સ્થળ", en: "Auspicious Venue" },
+      hosts: [
+        { gu: "શ્રી મુકેશભાઈ ઉકાભાઈ પાથર", en: "Shri Mukeshbhai Ukabhai Pathar" },
+        { gu: "શ્રી ઉકાભાઈ હીરાભાઈ પાથર", en: "Shri Ukabhai Hirabhai Pathar" },
+      ],
+      // one entry per printed line
+      addressLines: [
+        { gu: "અપરાસરા ચોક, સુથાર શેરી,", en: "Aparasara Chowk, Suthar Sheri," },
+        { gu: "ગામ – સરસઈ, તા. વિસાવદર,", en: "Village – Sarsai, Ta. Visavadar," },
+        { gu: "જિ. જૂનાગઢ.", en: "Dist. Junagadh." },
+      ],
+      phones: ["9909658738", "9712636204", "7201944748"],
+      mapsQuery: "Sarsai, Visavadar, Junagadh, Gujarat",
       mapsUrl: null,
     },
   },
 
   /* ------------------------------------------------------------------------
-   * Ceremonies
-   *  - enabled:   false hides it everywhere
-   *  - confirmed: false shows "details to be shared" instead of a date, and
-   *               keeps it out of the timeline and calendar exports
-   *  - art:       illustration key (see src/components/art/CeremonyArt.jsx)
+   * Ceremonies — "મંગલિક પ્રસંગો", from the kankotri.
+   *  - date / startTime: "YYYY-MM-DD" / 24-hour "HH:mm" (the kankotri gives
+   *               start times only, so there are no end times)
+   *  - host:      the name printed under the ceremony in the kankotri
+   *  - kind:      "names" for an entry of the kankotri's list that is a group
+   *               of relatives, not a dated ceremony (બેન - બનેવી, ભાણેજ): it
+   *               shows its `names` in the ritual cards and slides, and stays
+   *               out of the schedule and calendar
+   *  - confirmed: false shows "details to be shared" instead of a date
+   *  - art:       illustration key (see src/components/art/CeremonyArt.jsx,
+   *               or src/utils/ritualArt.js for the HD pictures by id)
    *  - theme:     palette key  (see src/styles/ceremonies.css)
-   *  - shortName: optional shorter label for the ritual cards
-   *  Reorder by moving entries; rename by editing `name`.
+   *  - venueId:   null: the kankotri names no place for the ceremony
    * --------------------------------------------------------------------- */
-  /** The rituals shown as cards + slides in "લગ્નની વિધિઓ", in this order (ceremony ids). */
-  ritualIds: ["ganesh-sthapana", "mandvo", "grah-shanti", "pithi", "vana", "garba", "hast-melap", "fera"],
+  /** The cards + slides in "મંગલિક પ્રસંગો", in the kankotri's order (ceremony ids). */
+  ritualIds: ["geet-gunjan", "mandap-muhurat", "ben-banevi", "dandiya-raas", "bhanej", "bhojan", "hast-melap", "jaan"],
 
   ceremonies: [
     {
-      id: "kankotri",
-      enabled: true,
-      confirmed: true,
-      art: "kankotri",
-      theme: "kumkum",
-      name: { en: "Kankotri Lekhan", gu: "કંકોત્રી લેખન" },
-      date: "2027-02-12", // SAMPLE
-      startTime: "10:00",
-      endTime: "12:00",
-      venueId: "home",
-      description: {
-        en: "The first invitation is written with kumkum and offered to Lord Ganesha, inviting the divine before anyone else.",
-        gu: "કંકુથી પ્રથમ કંકોત્રી લખી શ્રી ગણેશજીને અર્પણ કરી સૌ પ્રથમ ભગવાનને આમંત્રણ આપવામાં આવે છે.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "ganesh-sthapana",
+      id: "geet-gunjan",
       enabled: true,
       confirmed: true,
       art: "ganesh",
       theme: "divine",
-      name: { en: "Ganesh Sthapana", gu: "ગણેશ સ્થાપના" },
-      date: "2027-02-18", // SAMPLE
-      startTime: "09:00",
-      endTime: "11:00",
-      venueId: "home",
-      description: {
-        en: "Lord Ganesha, remover of obstacles, is installed at home so that every ritual unfolds auspiciously.",
-        gu: "વિઘ્નહર્તા શ્રી ગણેશજીની સ્થાપના કરી સર્વ વિધિ નિર્વિઘ્ને સંપન્ન થાય તેવી પ્રાર્થના.",
-      },
-      dressCode: { en: "Traditional pastels", gu: "પરંપરાગત હળવા રંગો" },
-    },
-    {
-      id: "mandvo",
-      enabled: true,
-      confirmed: true,
-      art: "mandap",
-      theme: "marigold",
-      name: { en: "Mandap Muhurat", gu: "માંડવા મુહૂર્ત" },
-      date: "2027-02-18", // SAMPLE
-      startTime: "11:30",
-      endTime: "13:00",
-      venueId: "home",
-      description: {
-        en: "The wedding canopy is blessed with mango leaves, marigolds and a sacred kalash.",
-        gu: "આસોપાલવનાં પાન, ગલગોટા અને કળશથી માંડવાનું શુભ મુહૂર્ત કરવામાં આવે છે.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "grah-shanti",
-      enabled: true,
-      confirmed: true,
-      art: "havan",
-      theme: "agni",
-      name: { en: "Grah Shanti", gu: "ગ્રહ શાંતિ" },
-      date: "2027-02-19", // SAMPLE
-      startTime: "08:30",
-      endTime: "11:30",
-      venueId: "home",
-      description: {
-        en: "A sacred havan invoking peace from the nine planets for a harmonious married life.",
-        gu: "નવગ્રહોની શાંતિ માટે પવિત્ર હવન, જેથી દાંપત્યજીવન સુખમય બને.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "mehendi",
-      enabled: true,
-      confirmed: true,
-      art: "mehendi",
-      theme: "mehndi",
-      name: { en: "Mehendi", gu: "મહેંદી" },
-      date: "2027-02-19", // SAMPLE
-      startTime: "16:00",
-      endTime: "20:00",
-      venueId: "lawn",
-      description: {
-        en: "An afternoon of henna, folk songs and laughter as the bride's hands bloom with intricate designs.",
-        gu: "લોકગીતો અને હાસ્ય વચ્ચે કન્યાના હાથ પર મહેંદીની સુંદર ભાત ખીલે છે.",
-      },
-      dressCode: { en: "Shades of green", gu: "લીલા રંગની છટા" },
-    },
-    {
-      id: "pithi",
-      enabled: true,
-      confirmed: true,
-      art: "haldi",
-      theme: "haldi",
-      name: { en: "Pithi (Haldi)", gu: "પીઠી" },
-      date: "2027-02-20", // SAMPLE
-      startTime: "10:00",
-      endTime: "12:30",
-      venueId: "home",
-      description: {
-        en: "Turmeric paste is lovingly applied by family members, bringing glow and blessings before the wedding.",
-        gu: "વિવાહ પૂર્વેની આ પવિત્ર વિધિમાં સ્નેહીજનો હળદરની પીઠી ચોળી આશીર્વાદ આપે છે.",
-      },
-      dressCode: { en: "Yellow & white", gu: "પીળો અને સફેદ" },
-    },
-    {
-      id: "vana",
-      enabled: true,
-      confirmed: false, // date, time and place not decided yet — shown as "to be shared"
-      art: "mandap",
-      theme: "marigold",
-      name: { en: "Vana Ni Rasam", gu: "વાનાની રસમ" },
-      date: null,
-      startTime: null,
+      name: { gu: "ગીત ગૂંજન", en: "Geet Gunjan" },
+      date: "2027-02-20", // શનિવાર
+      startTime: "20:30", // રાત્રે 8:30 કલાકે
       endTime: null,
       venueId: null,
-      description: null, // add { en, gu } text to show it on the ritual slide
-      dressCode: null,
-    },
-    {
-      id: "mameru",
-      enabled: true,
-      confirmed: false, // timing still being decided — shown as "to be shared"
-      art: "mameru",
-      theme: "rose",
-      name: { en: "Mosalu / Mameru", gu: "મોસાળું / મામેરું" },
-      date: "2027-02-20", // SAMPLE
-      startTime: "15:00",
-      endTime: "17:00",
-      venueId: "home",
+      host: { gu: "અ.સૌ. રસીલાબેન મનસુખભાઈ", en: "A.Sau. Rasilaben Mansukhbhai" },
       description: {
-        en: "The maternal uncle's family arrives with gifts, sarees and jewellery — a joyous tradition of love.",
-        gu: "મામા પક્ષ તરફથી સાડી, ઘરેણાં અને ભેટ સોગાદો સાથે મામેરું ભરવાની સ્નેહભરી પરંપરા.",
+        gu: "પરંપરાગત લગ્નગીતોના મધુર સૂર સાથે મંગલ પ્રસંગોની શુભ શરૂઆત.",
+        en: "The celebrations begin with an evening of traditional wedding songs.",
       },
       dressCode: null,
     },
     {
-      id: "garba",
+      id: "mandap-muhurat",
+      enabled: true,
+      confirmed: true,
+      art: "mandap",
+      theme: "marigold",
+      name: { gu: "મંડપ મુહૂર્ત", en: "Mandap Muhurat" },
+      date: "2027-02-21", // રવિવાર
+      startTime: "06:30", // સવારે 6:30 કલાકે
+      endTime: null,
+      venueId: null,
+      host: { gu: "અ.સૌ. સંજનાબેન સાવનભાઈ", en: "A.Sau. Sanjanaben Savanbhai" },
+      description: {
+        gu: "આસોપાલવનાં પાન, ગલગોટા અને કળશથી મંડપનું શુભ મુહૂર્ત કરવામાં આવે છે.",
+        en: "The wedding canopy is blessed with ashopalav leaves, marigolds and a sacred kalash.",
+      },
+      dressCode: null,
+    },
+    {
+      id: "ben-banevi",
+      kind: "names",
+      enabled: true,
+      art: "aarti",
+      theme: "rose",
+      name: { gu: "બેન - બનેવી", en: "Sisters & Brothers-in-law" },
+      names: [
+        { gu: "જીગ્નાબેન પ્રકાશકુમાર ચાવડા", en: "Jignaben Prakashkumar Chavda" },
+        { gu: "ભાવિકાબેન ચિરાગકુમાર સાદુળકા", en: "Bhavikaben Chiragkumar Sadulka" },
+      ],
+    },
+    {
+      id: "dandiya-raas",
       enabled: true,
       confirmed: true,
       art: "garba",
       theme: "garba",
-      name: { en: "Sangeet & Raas Garba", gu: "સંગીત અને રાસ ગરબા" },
-      shortName: { en: "Raas Garba", gu: "રાસ ગરબા" }, // ritual card label
-      date: "2027-02-20", // SAMPLE
-      startTime: "20:00",
-      endTime: "23:59",
-      venueId: "lawn",
+      name: { gu: "દાંડિયા રાસ", en: "Dandiya Raas" },
+      date: "2027-02-21", // રવિવાર
+      startTime: "20:30", // રાત્રે 8:30 કલાકે
+      endTime: null,
+      venueId: null,
+      host: { gu: "અ.સૌ. વિલાસબેન નરેશભાઈ", en: "A.Sau. Vilasben Nareshbhai" },
       description: {
-        en: "A night of dhol, dandiya and garba under festive lights. Bring your best steps!",
-        gu: "ઢોલના તાલે, દાંડિયા અને ગરબાની રમઝટ સાથે ઉત્સવની રાત્રિ.",
-      },
-      dressCode: { en: "Chaniya choli & kediyu", gu: "ચણિયાચોળી અને કેડિયું" },
-    },
-    {
-      id: "jaan",
-      enabled: true,
-      confirmed: true,
-      art: "baraat",
-      theme: "royal",
-      name: { en: "Jaan Prasthan", gu: "જાન પ્રસ્થાન" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "16:30",
-      endTime: "17:30",
-      venueId: "home",
-      description: {
-        en: "The groom sets out with his family in a royal procession of music, dance and celebration.",
-        gu: "ઢોલ-શરણાઈના સૂર સાથે વરરાજા પરિવારજનો સાથે શાહી જાન લઈને પ્રસ્થાન કરે છે.",
-      },
-      dressCode: { en: "Safa & festive wear", gu: "સાફો અને ઉત્સવનો પોશાક" },
-    },
-    {
-      id: "swagat",
-      enabled: true,
-      confirmed: true,
-      art: "aarti",
-      theme: "kumkum",
-      name: { en: "Jaan Swagat & Ponkhvanu", gu: "જાન સ્વાગત અને પોંખણું" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "18:00",
-      endTime: "18:45",
-      venueId: "palace",
-      description: {
-        en: "The bride's mother welcomes the groom with an aarti, rice pestle and the playful ponkhvanu ritual.",
-        gu: "કન્યાના માતા આરતી અને સંપુટ વડે વરરાજાનું પોંખણું કરી ઉમળકાભેર સ્વાગત કરે છે.",
+        gu: "ઢોલના તાલે દાંડિયા રાસની રમઝટ સાથે ઉત્સવની રાત્રિ.",
+        en: "A festive night of dandiya raas to the beat of the dhol.",
       },
       dressCode: null,
     },
     {
-      id: "jaimala",
+      id: "bhanej",
+      kind: "names",
+      enabled: true,
+      art: "mameru",
+      theme: "haldi",
+      name: { gu: "ભાણેજ", en: "Nephews" },
+      names: [
+        { gu: "ધ્રુવભાઈ", en: "Dhruvbhai" },
+        { gu: "દિવ્યાંશ", en: "Divyansh" },
+      ],
+    },
+    {
+      id: "bhojan",
       enabled: true,
       confirmed: true,
-      art: "jaimala",
-      theme: "rose",
-      name: { en: "Jaimala", gu: "જયમાળા" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "19:00",
-      endTime: "19:30",
-      venueId: "palace",
+      art: "thali",
+      theme: "marigold",
+      name: { gu: "ભોજન સમારંભ", en: "Bhojan Samarambh" },
+      date: "2027-02-21", // રવિવાર
+      startTime: "11:00", // બપોરે 11:00 કલાકે
+      endTime: null,
+      venueId: null,
+      host: { gu: "અ.સૌ. સરોજબેન રમેશભાઈ", en: "A.Sau. Sarojben Rameshbhai" },
       description: {
-        en: "Bride and groom exchange flower garlands, accepting each other with love and respect.",
-        gu: "વર-કન્યા પુષ્પમાળાની આપ-લે કરી પરસ્પર પ્રેમ અને સન્માનથી એકબીજાનો સ્વીકાર કરે છે.",
+        gu: "પરંપરાગત ગુજરાતી ભોજન — આપ સૌ પ્રેમપૂર્વક ભોજન લેવા પધારશો.",
+        en: "A traditional Gujarati feast, served with warmth — please dine with us.",
       },
       dressCode: null,
     },
@@ -529,101 +426,35 @@ const weddingConfig = {
       confirmed: true,
       art: "hastmelap",
       theme: "sacred",
-      name: { en: "Hast Melap", gu: "હસ્ત મેળાપ" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "19:30",
-      endTime: "20:30",
-      venueId: "palace",
+      name: { gu: "હસ્ત મેળાપ", en: "Hast Melap" },
+      date: "2027-02-22", // સોમવાર
+      startTime: "11:00", // બપોરે 11:00 કલાકે
+      endTime: null,
+      venueId: null,
+      host: { gu: "અ.સૌ. વિલાસબેન મુકેશભાઈ", en: "A.Sau. Vilasben Mukeshbhai" },
       description: {
-        en: "The bride's hand is placed in the groom's — the sacred moment two lives become one.",
         gu: "કન્યાનો હાથ વરના હાથમાં સોંપાય છે — બે જીવન એક બનવાની પવિત્ર ક્ષણ.",
+        en: "The bride's hand is placed in the groom's — the sacred moment two lives become one.",
       },
-      dressCode: { en: "Traditional royal attire", gu: "પરંપરાગત શાહી પોશાક" },
+      dressCode: null,
     },
     {
-      id: "fera",
+      id: "jaan",
       enabled: true,
       confirmed: true,
-      art: "fera",
-      theme: "agni",
-      name: { en: "Mangal Fera & Saptapadi", gu: "મંગળ ફેરા અને સપ્તપદી" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "20:30",
-      endTime: "21:30",
-      venueId: "palace",
-      description: {
-        en: "Four rounds around the sacred fire and seven steps together, each a lifelong promise.",
-        gu: "અગ્નિની સાક્ષીએ ચાર મંગળ ફેરા અને સાત પગલાં — દરેક એક આજીવન વચન.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "bhojan",
-      enabled: true,
-      confirmed: true,
-      art: "thali",
-      theme: "marigold",
-      name: { en: "Wedding Feast", gu: "લગ્ન ભોજન સમારંભ" },
-      date: "2027-02-22", // SAMPLE
-      startTime: "20:00",
-      endTime: "23:00",
-      venueId: "palace",
-      description: {
-        en: "A traditional Gujarati feast, served with warmth — please dine with us.",
-        gu: "પરંપરાગત ગુજરાતી ભોજન — આપ સૌ પ્રેમપૂર્વક ભોજન લેવા પધારશો.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "vidai",
-      enabled: true,
-      confirmed: false, // SAMPLE — shown as "to be shared"
-      art: "vidai",
-      theme: "dusk",
-      name: { en: "Vidai", gu: "વિદાય" },
-      date: "2027-02-23",
-      startTime: "00:30",
-      endTime: "01:30",
-      venueId: "palace",
-      description: {
-        en: "With tears of joy, the bride bids farewell to her parents' home and begins a new journey.",
-        gu: "હર્ષનાં આંસુ સાથે કન્યા પિયરને વિદાય આપી નવા જીવનની સફર શરૂ કરે છે.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "griha-pravesh",
-      enabled: true,
-      confirmed: false, // SAMPLE — shown as "to be shared"
-      art: "grihapravesh",
-      theme: "kumkum",
-      name: { en: "Griha Pravesh", gu: "ગૃહ પ્રવેશ" },
-      date: "2027-02-23",
-      startTime: "10:00",
-      endTime: "11:00",
-      venueId: "home",
-      description: {
-        en: "The new bride is welcomed home as she gently tips the kalash of rice and steps in with kumkum footprints.",
-        gu: "નવવધૂ ચોખા ભરેલો કળશ ઢોળી, કંકુ પગલાં સાથે નવા ઘરમાં પ્રવેશે છે.",
-      },
-      dressCode: null,
-    },
-    {
-      id: "reception",
-      enabled: true,
-      confirmed: true,
-      art: "reception",
+      art: "baraat",
       theme: "royal",
-      name: { en: "Wedding Reception", gu: "સ્વાગત સમારંભ" },
-      date: "2027-02-24", // SAMPLE
-      startTime: "19:30",
-      endTime: "23:00",
-      venueId: "palace",
+      name: { gu: "જાન પ્રસ્થાન", en: "Jaan Prasthan" },
+      date: "2027-02-22", // સોમવાર
+      startTime: "05:00", // વહેલી સવારે 5:00 કલાકે
+      endTime: null,
+      venueId: null,
+      host: { gu: "અ.સૌ. દિવ્યાબેન હરસુખભાઈ", en: "A.Sau. Divyaben Harsukhbhai" },
       description: {
-        en: "An evening of celebration under chandeliers, to meet the newly-weds and share in their joy.",
-        gu: "ઝુમ્મરોની રોશની નીચે નવદંપતીને મળવા અને આનંદ વહેંચવા માટે એક ભવ્ય સાંજ.",
+        gu: "જાન વહેલી સવારે નાજાપુર મુકામે જશે.",
+        en: "The wedding procession (jaan) will set out for Najapur early in the morning.",
       },
-      dressCode: { en: "Indo-western / evening formal", gu: "ઇન્ડો-વેસ્ટર્ન / સાંજનો ઔપચારિક પોશાક" },
+      dressCode: null,
     },
   ],
 
@@ -712,54 +543,10 @@ const weddingConfig = {
   },
 
   /* ------------------------------------------------------------------------
-   * Traditional invitee groups (Scene 15). Add as many names as needed.
+   * The kankotri's name pages (મોસાળ પક્ષ, દર્શનાભિલાષી, લી. સ્નેહાધિન),
+   * shown in the "સ્નેહભર્યું નિમંત્રણ" section — names live in ./relatives.js
    * --------------------------------------------------------------------- */
-  invitees: [
-    {
-      id: "nimantrak",
-      title: { gu: "નિમંત્રક", en: "Hosts" },
-      names: [
-        { en: "[Grandparents' names]", gu: "[દાદા-દાદીનાં નામ]" },
-        { en: "[Parents' names]", gu: "[માતા-પિતાનાં નામ]" },
-      ],
-    },
-    {
-      id: "darshanabhilashi",
-      title: { gu: "દર્શનાભિલાષી", en: "Eager to see you" },
-      names: [
-        { en: "[Uncle & aunt's names]", gu: "[કાકા-કાકીનાં નામ]" },
-        { en: "[Family names]", gu: "[પરિવારજનોનાં નામ]" },
-      ],
-    },
-    {
-      id: "snehadhin",
-      title: { gu: "સ્નેહાધીન", en: "With affection" },
-      names: [
-        { en: "[Relatives' names]", gu: "[સગાં-સંબંધીઓનાં નામ]" },
-      ],
-    },
-    {
-      id: "swagatotsuk",
-      title: { gu: "સ્વાગતોત્સુક", en: "Awaiting to welcome you" },
-      names: [
-        { en: "[Brothers' & sisters' names]", gu: "[ભાઈ-બહેનનાં નામ]" },
-      ],
-    },
-    {
-      id: "tahuko",
-      title: { gu: "ટહુકો", en: "A little chirp" },
-      names: [
-        { en: "[Children's names] — \"Mara kaka/fai na lagan ma jarur aavjo!\"", gu: "[બાળકોનાં નામ] — \"મારા કાકા/ફઈનાં લગ્નમાં જરૂર આવજો!\"" },
-      ],
-    },
-    {
-      id: "vishesh",
-      title: { gu: "વિશેષ આમંત્રણ", en: "Special invitation" },
-      names: [
-        { en: "[Special guests / well-wishers]", gu: "[વિશેષ મહેમાનો / શુભેચ્છકો]" },
-      ],
-    },
-  ],
+  invitees: relatives,
 
   /* ------------------------------------------------------------------------
    * Closing
@@ -783,7 +570,7 @@ const weddingConfig = {
     siteUrl: "", // e.g. "https://maulik-weds-radhika.netlify.app"
     title: "Maulik & Radhika · Wedding Invitation",
     description:
-      "You are warmly invited to celebrate the wedding of Maulik & Radhika · 22 February 2027 · Ahmedabad",
+      "You are warmly invited to celebrate the wedding of Maulik & Radhika · 22 February 2027",
     shareText: {
       en: "You're invited! Open our wedding invitation 💐",
       gu: "આપને સહપરિવાર આમંત્રણ! અમારી લગ્ન કંકોત્રી ખોલો 💐",

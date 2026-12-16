@@ -285,9 +285,11 @@ export default function Blessings() {
             <h2 id="blessings-title" className="visually-hidden">
               {t("sections.blessings")}
             </h2>
-            <p className="divine__invocation gu" lang="gu">
-              {blessings.invocation}
-            </p>
+            {[].concat(blessings.invocation).map((line, i) => (
+              <p key={i} className="divine__invocation gu" lang="gu">
+                {line}
+              </p>
+            ))}
             <span className="divine__divider" aria-hidden="true" />
             <div className="divine__shloka gu" lang="gu">
               {blessings.shloka.map((line, i) => (

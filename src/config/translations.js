@@ -19,7 +19,7 @@ const translations = {
     couple: { en: "Couple", gu: "યુગલ" },
     familyTree: { en: "Family Tree", gu: "વંશવૃક્ષ" },
     family: { en: "Family", gu: "પરિવાર" },
-    ceremonies: { en: "Rituals", gu: "વિધિ" },
+    ceremonies: { en: "Ceremonies", gu: "પ્રસંગો" },
     timeline: { en: "Schedule", gu: "કાર્યક્રમ" },
     saptapadi: { en: "Vows", gu: "સપ્તપદી" },
     story: { en: "Story", gu: "કહાની" },
@@ -37,12 +37,12 @@ const translations = {
     reveal: { en: "Scratch to Reveal", gu: "ઘસીને જુઓ" },
     revealSub: { en: "Our Special Day", gu: "અમારો શુભ દિવસ" },
     countdown: { en: "Counting Down to Forever", gu: "શુભ ઘડીની પ્રતીક્ષા" },
-    ceremonies: { en: "Our Wedding Journey", gu: "લગ્નની વિધિઓ" },
-    ceremoniesSub: { en: "The main Gujarati wedding rituals", gu: "મુખ્ય ગુજરાતી લગ્નવિધિઓ" },
+    ceremonies: { en: "Auspicious Ceremonies", gu: "મંગલિક પ્રસંગો" },
+    ceremoniesSub: { en: "|| Shri Gaurishankar Namah ||", gu: "॥ શ્રી ગૌરીશંકર નમઃ ॥" },
     timeline: { en: "Celebration Schedule", gu: "લગ્નોત્સવ કાર્યક્રમ" },
     story: { en: "Our Love Story", gu: "અમારી પ્રેમ કહાની" },
     gallery: { en: "Moments", gu: "યાદગાર પળો" },
-    venue: { en: "Wedding Venue", gu: "લગ્ન સ્થળ" },
+    venue: { en: "Auspicious Venue", gu: "શુભ સ્થળ" },
     saveTheDate: { en: "Save the Date", gu: "તારીખ યાદ રાખો" },
     rsvp: { en: "RSVP", gu: "આપની હાજરી" },
     rsvpSub: { en: "Will you join our celebration?", gu: "શું આપ અમારા ઉત્સવમાં પધારશો?" },
@@ -69,7 +69,7 @@ const translations = {
   venueLabel: { en: "Venue", gu: "સ્થળ" },
   previous: { en: "Previous", gu: "પાછળ" },
   next: { en: "Next", gu: "આગળ" },
-  ceremonyOf: { en: "Ritual {n} of {total}", gu: "વિધિ {n} / {total}" },
+  ceremonyOf: { en: "Ceremony {n} of {total}", gu: "પ્રસંગ {n} / {total}" },
   day: { en: "Day {n}", gu: "દિવસ {n}" },
   dateTba: { en: "Date to be announced", gu: "તારીખ હવે પછી જાહેર થશે" },
 
@@ -78,7 +78,9 @@ const translations = {
   viewPhoto: { en: "Open photo {n} of {total}: {alt}", gu: "ફોટો {n} / {total} ખોલો: {alt}" },
 
   // Venue
-  viewLocation: { en: "Click here to view location", gu: "સ્થળનું લોકેશન જોવા અહીં ક્લિક કરો" },
+  viewLocation: { en: "Click here for directions", gu: "રસ્તો જોવા અહીં ક્લિક કરો" },
+  mobile: { en: "Mob.", gu: "મો." },
+  callNumber: { en: "Call {n}", gu: "{n} પર ફોન કરો" },
 
   // Calendar
   addToCalendar: { en: "Add to Calendar", gu: "કેલેન્ડરમાં ઉમેરો" },

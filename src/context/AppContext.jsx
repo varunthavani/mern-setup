@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import config from "../config/weddingConfig.js";
 import translations from "../config/translations.js";
 import { pick } from "../utils/content.js";
@@ -115,10 +115,55 @@ export function AppProvider({ children }) {
     return cleanup;
   }, [introSkipped, musicStart]);
 
+  /*
+   * Gujarati and English wrap to different heights, so text above the guest
+   * would push the page under them. Before switching, note the element at the
+   * reading line; once the new language is laid out (before paint), scroll by
+   * however far it moved, so the guest stays exactly where they were.
+   */
+  const langAnchor = useRef(null);
   const setLang = useCallback((l) => {
+    if (window.scrollY > 0) {
+      // the smallest element on the reading line (a name, not the card around it)
+      const y = window.innerHeight * 0.35;
+      const hits = [0.5, 0.3, 0.7, 0.15, 0.85]
+        .map((x) => document.elementFromPoint(window.innerWidth * x, y))
+        .filter((el) => el?.closest("main section[id]"));
+      // the centre of the reading line wins, unless it is a large block (a card's padding)
+      const small = (el) => el.getBoundingClientRect().height < window.innerHeight * 0.25;
+      const target = hits[0] && small(hits[0]) ? hits[0] : hits.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height)[0];
+      if (target) langAnchor.current = { el: target, top: target.getBoundingClientRect().top };
+    }
     setLangState(l);
     writeStorage("localStorage", LANG_KEY, l);
   }, []);
+
+  useLayoutEffect(() => {
+    const a = langAnchor.current;
+    langAnchor.current = null;
+    if (!a || !a.el.isConnected) return undefined;
+    const hold = () => {
+      const shift = a.el.getBoundingClientRect().top - a.top;
+      if (Math.abs(shift) > 0.5) window.scrollTo({ top: window.scrollY + shift, behavior: "instant" });
+    };
+    hold();
+    // frames drawn to their measured size and late font swaps settle over the
+    // next frames: keep the anchor in place briefly, unless the guest scrolls
+    let raf = 0;
+    const end = performance.now() + 900;
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      ["wheel", "touchstart", "keydown"].forEach((n) => window.removeEventListener(n, stop));
+    };
+    const tick = () => {
+      if (!a.el.isConnected || performance.now() > end) return stop();
+      hold();
+      raf = requestAnimationFrame(tick);
+    };
+    ["wheel", "touchstart", "keydown"].forEach((n) => window.addEventListener(n, stop, { passive: true }));
+    raf = requestAnimationFrame(tick);
+    return stop;
+  }, [lang]);
 
   useEffect(() => {
     document.documentElement.lang = lang === "gu" ? "gu" : "en";

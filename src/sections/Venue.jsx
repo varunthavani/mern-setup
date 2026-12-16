@@ -1,15 +1,14 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
-import { mapsSearchUrl } from "../utils/links.js";
-import { formatDate, formatTime, zonedToDate } from "../utils/time.js";
+import { mapsDirectionsUrl, telUrl } from "../utils/links.js";
 
 /*
- * Scene 12 — "લગ્ન સ્થળ" (Wedding Venue). One venue: the wedding's main venue
- * (`wedding.mainVenueId` in weddingConfig.js), shown on a royal cream card.
+ * Scene 12 — "શુભ સ્થળ" (the kankotri's venue). One venue: the wedding's main
+ * venue (`wedding.mainVenueId` in weddingConfig.js), shown on a royal cream card.
  *
- *   < 1024px   heading, framed palace, name, address, date, time, maps button
- *              and the golden lotus, stacked (the mobile reference)
+ *   < 1024px   heading, framed palace, hosts, address, tap-to-call numbers,
+ *              Google Maps directions button and the golden lotus, stacked
  *   ≥ 1024px   the framed palace on the left, the details on the right, with a
  *              thin golden divider between them (the desktop reference)
  *
@@ -194,28 +193,16 @@ function PinIcon({ className }) {
   );
 }
 
-function CalendarIcon({ className }) {
+function PhoneIcon({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <rect x="3" y="4.5" width="18" height="16.5" rx="2.6" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-      <g fill="#d9a441">
-        <circle cx="8" cy="13.2" r="1.15" />
-        <circle cx="12" cy="13.2" r="1.15" />
-        <circle cx="16" cy="13.2" r="1.15" />
-        <circle cx="8" cy="17" r="1.15" />
-        <circle cx="12" cy="17" r="1.15" />
-        <circle cx="16" cy="17" r="1.15" />
-      </g>
-    </svg>
-  );
-}
-
-function ClockIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="9.6" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M12 6.6V12h4.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M7.2 2.8h-2A2.2 2.2 0 0 0 3 5c0 8.8 7.2 16 16 16a2.2 2.2 0 0 0 2.2-2.2v-2l-4.4-2-2.2 2.2a12 12 0 0 1-5.6-5.6l2.2-2.2z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path d="M14.5 3.5a6.5 6.5 0 0 1 6 6M14.5 7a3 3 0 0 1 2.5 2.5" stroke="#d9a441" strokeWidth="1.7" strokeLinecap="round" />
     </svg>
   );
 }
@@ -243,7 +230,7 @@ function ChevronIcon({ className }) {
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
 export default function Venue() {
-  const { config, t, tx, lang } = useApp();
+  const { config, t, tx } = useApp();
   const ref = useRef(null);
   const cardRef = useRef(null);
   const lotusRef = useRef(null);
@@ -278,7 +265,6 @@ export default function Venue() {
   const { wedding } = config;
   const venue = config.venues[wedding.mainVenueId];
   if (!venue) return null;
-  const when = zonedToDate(wedding.date, wedding.time, wedding.timezone);
   const u = box ? unitFor(box.w) : null;
 
   return (
@@ -346,26 +332,36 @@ export default function Venue() {
           </figure>
           <span className="vn-card__divider" aria-hidden="true" />
           <div className="vn-card__info">
+            {/* the hosts, as the kankotri's "શુભ સ્થળ" lists them */}
             <h3 className="vn-card__name">
               <PinIcon className="vn-card__name-pin" />
-              <span>{tx(venue.name)}</span>
+              <span className="vn-card__hosts">
+                {venue.hosts?.length ? venue.hosts.map((h, i) => <span key={i}>{tx(h)}</span>) : <span>{tx(venue.name)}</span>}
+              </span>
             </h3>
             <DiamondRule className="vn-card__rule" />
             <ul className="vn-facts">
               <li>
                 <PinIcon className="vn-facts__icon vn-facts__icon--gold" />
-                <span>{tx(venue.address)}</span>
+                <address className="vn-facts__address">
+                  {venue.addressLines ? venue.addressLines.map((l, i) => <span key={i}>{tx(l)}</span>) : <span>{tx(venue.address)}</span>}
+                </address>
               </li>
-              <li>
-                <CalendarIcon className="vn-facts__icon" />
-                <span>{formatDate(when, lang, wedding.timezone, { weekday: "long" })}</span>
-              </li>
-              <li>
-                <ClockIcon className="vn-facts__icon" />
-                <span>{formatTime(when, lang, wedding.timezone)}</span>
-              </li>
+              {venue.phones?.length > 0 && (
+                <li>
+                  <PhoneIcon className="vn-facts__icon" />
+                  <span className="vn-phones">
+                    <span className="vn-phones__label">{t("mobile")}</span>
+                    {venue.phones.map((p) => (
+                      <a key={p} className="vn-phones__num" href={telUrl(p)} aria-label={t("callNumber", { n: p })}>
+                        {p}
+                      </a>
+                    ))}
+                  </span>
+                </li>
+              )}
             </ul>
-            <a className="vn-maps" href={mapsSearchUrl(venue)} target="_blank" rel="noopener noreferrer">
+            <a className="vn-maps" href={mapsDirectionsUrl(venue)} target="_blank" rel="noopener noreferrer">
               <MapIcon className="vn-maps__icon" />
               <span className="vn-maps__label">{t("viewLocation")}</span>
               <ChevronIcon className="vn-maps__chevron" />

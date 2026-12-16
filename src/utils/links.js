@@ -11,6 +11,18 @@ export function mapsSearchUrl(venue) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue?.mapsQuery || "")}`;
 }
 
+/** Google Maps directions to the venue from wherever the guest is (or its exact mapsUrl). */
+export function mapsDirectionsUrl(venue) {
+  if (venue?.mapsUrl) return venue.mapsUrl;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(venue?.mapsQuery || "")}`;
+}
+
+/** tel: link for a 10-digit Indian mobile number (or one given with its country code). */
+export function telUrl(number) {
+  const digits = String(number || "").replace(/\D/g, "");
+  return `tel:+${digits.length === 10 ? `91${digits}` : digits}`;
+}
+
 export function siteUrl(config) {
   return config.share.siteUrl || (typeof window !== "undefined" ? window.location.origin + window.location.pathname : "");
 }
