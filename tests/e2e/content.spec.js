@@ -97,7 +97,7 @@ for (const lang of ["gu", "en"]) {
     await expect(cards.nth(2).locator(".invitee-card__title")).toContainText(lang === "gu" ? "લી. સ્નેહાધિન" : "Yours Affectionately");
 
     const fams = cards.nth(2).locator(".invitee-family");
-    await expect(fams.locator(".invitee-family__no")).toHaveText(lang === "gu" ? ["૧.", "૨.", "૩.", "૪."] : ["1.", "2.", "3.", "4."]);
+    await expect(fams.locator(".invitee-family__no")).toHaveText(lang === "gu" ? ["૧", "૨", "૩", "૪"] : ["1", "2", "3", "4"]);
     for (const [i, g] of sneh.groups.entries()) {
       await expect(fams.nth(i).locator("li")).toHaveText(g.names.map((n) => n[lang]));
     }

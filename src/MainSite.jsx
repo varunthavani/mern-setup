@@ -12,6 +12,7 @@ import "./styles/ceremonies.css";
 import "./styles/timeline.css";
 import "./styles/saptapadi.css";
 import "./styles/venue.css";
+import "./styles/invitees.css";
 import "./styles/divider.css";
 import "./styles/menu.css";
 
