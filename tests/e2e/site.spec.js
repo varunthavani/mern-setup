@@ -244,13 +244,120 @@ test("venue: one venue, bilingual, and its Google Maps button", async ({ page })
   await popup.close();
 });
 
-test("closing: replay reopens the kankotri", async ({ page }) => {
+/** Opens the site straight on the thank-you section, its entrance played. */
+async function openClosing(page) {
   await page.goto("/#closing");
   await waitSiteReady(page);
   const sec = page.locator("#closing");
-  await expect(sec.locator("button.btn").first()).toBeVisible();
-  await sec.locator("button.btn--ghost").click();
-  await expect(page.locator(".intro")).toBeVisible();
-  await page.locator(".kk-skip").click();
-  await waitSiteReady(page);
+  await sec.scrollIntoViewIfNeeded();
+  await expect(sec.locator(".ty-btn--share")).toHaveCSS("opacity", "1", { timeout: 15_000 });
+  return sec;
+}
+
+test("closing: replay restarts only the thank-you entrance", async ({ page }) => {
+  const errors = watchErrors(page);
+  const sec = await openClosing(page);
+  await expect(sec.locator(".ty__title")).toHaveText("આભાર");
+  const y = await page.evaluate(() => Math.round(window.scrollY));
+  // clicked again and again, it restarts cleanly every time
+  for (let i = 0; i < 3; i += 1) await sec.locator(".ty-btn--replay").click();
+  // the title waits ~1 s into the entrance: just after a restart it is hidden again
+  const title = await sec.locator(".ty__title").evaluate((el) => +getComputedStyle(el).opacity);
+  expect(title).toBeLessThan(1);
+  await expect(sec.locator(".ty-btn--share")).toHaveCSS("opacity", "1", { timeout: 10_000 });
+  await expect(sec.locator(".ty__mandap")).toHaveCSS("opacity", "1");
+  await expect(sec.locator(".ty__title")).toHaveCSS("opacity", "1");
+  // the kankotri stays closed, the page does not move, the rest of the site is untouched
+  await expect(page.locator(".intro")).toHaveCount(0);
+  // (no jump to the top: at most the page settling around it)
+  expect(Math.abs((await page.evaluate(() => Math.round(window.scrollY))) - y)).toBeLessThan(80);
+  await expect(sec).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test("closing: native share sends the invitation, and a cancel stays quiet", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    window.__cancel = false;
+    Object.defineProperty(Navigator.prototype, "share", {
+      configurable: true,
+      value: async (data) => {
+        if (window.__cancel) throw new DOMException("cancelled", "AbortError");
+        window.__shared.push(data);
+      },
+    });
+    Object.defineProperty(Navigator.prototype, "canShare", { configurable: true, value: () => true });
+  });
+  const sec = await openClosing(page);
+  await sec.locator(".ty-btn--share").click();
+  const shared = await page.evaluate(() => window.__shared);
+  expect(shared).toHaveLength(1);
+  const origin = new URL(page.url()).origin;
+  expect(shared[0].url).toBe(origin + "/");
+  expect(shared[0].text).toContain("મૌલિક અને રાધિકા");
+  expect(shared[0].text).toContain("2027");
+  await expect(page.locator("dialog.ty-share")).not.toHaveAttribute("open", "");
+
+  await page.evaluate(() => (window.__cancel = true));
+  await sec.locator(".ty-btn--share").click();
+  await expect(page.locator("dialog.ty-share")).not.toHaveAttribute("open", "");
+  await expect(page.locator(".ty-toast")).toHaveText("");
+});
+
+test("closing: without a share sheet, WhatsApp and copy link work", async ({ page, context, browserName }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
+  });
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sec = await openClosing(page);
+  const origin = new URL(page.url()).origin;
+  const dialog = page.locator("dialog.ty-share");
+
+  // WhatsApp: a wa.me link carrying the message and the site's own address
+  await sec.locator(".ty-btn--share").click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "અન્ય રીતે શેર કરો" })).toHaveCount(0);
+  await context.route(/wa.me|api.whatsapp.com|web.whatsapp.com/, (r) => r.fulfill({ body: "wa", contentType: "text/plain" }));
+  const [popup] = await Promise.all([page.waitForEvent("popup"), dialog.getByRole("button", { name: "વોટ્સએપ પર મોકલો" }).click()]);
+  const wa = new URL(popup.url());
+  expect(wa.hostname).toBe("wa.me");
+  const text = wa.searchParams.get("text");
+  expect(text).toContain("મૌલિક અને રાધિકા");
+  expect(text).toContain(origin + "/");
+  await popup.close();
+  await expect(dialog).toBeHidden();
+
+  // copy link: the address on the clipboard, then the confirmation
+  await sec.locator(".ty-btn--share").click();
+  await dialog.getByRole("button", { name: "આમંત્રણની લિંક કૉપિ કરો" }).click();
+  await expect(page.locator(".ty-toast")).toHaveText("આમંત્રણની લિંક સફળતાપૂર્વક કૉપિ થઈ!");
+  if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(origin + "/");
+
+  // Escape closes the sheet
+  await sec.locator(".ty-btn--share").click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("closing: a failed copy never claims success", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "share", { configurable: true, value: undefined });
+    Object.defineProperty(Navigator.prototype, "clipboard", { configurable: true, get: () => ({ writeText: () => Promise.reject(new Error("denied")) }) });
+    document.execCommand = () => false;
+  });
+  const sec = await openClosing(page);
+  await sec.locator(".ty-btn--share").click();
+  await page.locator("dialog.ty-share").getByRole("button", { name: "આમંત્રણની લિંક કૉપિ કરો" }).click();
+  await expect(page.locator(".ty-toast")).toHaveText(/કૉપિ થઈ શકી નહીં/);
+});
+
+test("closing: English reads in full", async ({ page }) => {
+  const sec = await openClosing(page);
+  await page.locator("button", { hasText: "EN" }).first().click();
+  await expect(sec.locator(".ty__title")).toHaveText("Thank You");
+  await expect(sec.locator(".ty__names")).toHaveText("Maulik & Radhika");
+  await expect(sec.locator(".ty-btn--share")).toContainText("Share Invitation");
+  await expect(sec.locator(".ty-btn--replay")).toContainText("Replay");
+  await expect(sec.locator(".ty__date")).toContainText("2027");
 });

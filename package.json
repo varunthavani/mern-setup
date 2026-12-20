@@ -27,6 +27,7 @@
     "assets:palace": "node scripts/build-palace-assets.mjs",
     "assets:divider": "node scripts/build-divider-assets.mjs",
     "assets:venue": "node scripts/build-venue-assets.mjs",
+    "assets:closing": "node scripts/build-closing-assets.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -1,0 +1,654 @@
+/* ==========================================================================
+   Thank You (આભાર) — the ivory mandap
+
+   Sizing model
+   ------------
+   The scene is one "plate" (landscape 1864 × 843, or portrait 941 × 1672 on
+   screens a little narrower than square). The mandap, Om, feather and bells
+   are placed in % of that plate (closingArt.json) and the text column is
+   sized in container units of the stage (1cqh = 1% of the plate's height),
+   so the whole composition scales as one piece.
+
+   .ty__view    the full-screen view (a size container)
+   .ty__stage   the plate: it covers the view, but never crops more than 6 %
+                of its height, and never so much of its width that the
+                mandap (or, on phones, its pillars) would be cut. Where it
+                is then shorter than the view it sits at the bottom, under
+                more ivory sky; where it is narrower, the leafy corners stay
+                at the screen's corners.
+
+   Stacking (back → front): plate · mandap, Om, feather · bells · leaves
+   · petals · text and buttons
+   ========================================================================== */
+.ty {
+  --ty-maroon: #94192f;
+  --ty-ink: #6a1d12;
+  --ty-green: #164a22;
+  --ty-green-deep: #133f1a;
+  --ty-gold: #b06a10;
+  --ty-gold-line: #cfa152;
+  --ty-cream: #fff7e9;
+  --f-hind: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  /* continues the plate's own edges wherever the plate stops short */
+  background: linear-gradient(180deg, #fbe7cc 0%, #f9e1c0 40%, #fae2c0 70%, #fbe6ca 100%);
+}
+
+.ty__view {
+  --ar: 2.21115; /* 1864 / 843 */
+  --cap: 1.06; /* at most 6 % of the plate's height is cropped */
+  --fit: 0.8; /* the plate is never wider than 1.77 × the view: the mandap always fits */
+  --stage-h: min(max(100cqh, 100cqw / var(--ar)), 100cqh * var(--cap), 100cqw * var(--fit));
+  --stage-w: calc(var(--stage-h) * var(--ar));
+  /* centred when cropped, bottom-aligned when shorter than the view */
+  --stage-top: max(100cqh - var(--stage-h), (100cqh - var(--stage-h)) / 2);
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+
+@media (max-aspect-ratio: 17/20) {
+  .ty {
+    background: linear-gradient(180deg, #fee9ce 0%, #feeed7 35%, #feefd9 55%, #feeacc 85%, #fde3c0 100%);
+  }
+  .ty__view {
+    --ar: 0.56280; /* 941 / 1672 */
+    /* at most 4 % of the width is cropped: the pillars stay whole */
+    --fit: 1.848; /* 1.04 / 0.5628 */
+  }
+}
+
+/* ---------- the stage ---------- */
+.ty__stage {
+  position: absolute;
+  left: 50%;
+  top: var(--stage-top);
+  z-index: 1;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  translate: -50% 0;
+  container-type: size;
+}
+.ty__stage--text {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ty__plate,
+.ty__plate img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+/* its edges melt into the section's own ivory (seamless above, or beside,
+   wherever the plate stops short of the screen) */
+.ty__plate {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 8%), linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0, #000 8%), linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* a piece of artwork placed in % of the plate */
+.ty-art {
+  position: absolute;
+  display: block;
+  left: calc(var(--dx) * 1%);
+  top: calc(var(--dy) * 1%);
+  width: calc(var(--dw) * 1%);
+  height: calc(var(--dh) * 1%);
+  user-select: none;
+  pointer-events: none;
+}
+.ty-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (max-aspect-ratio: 17/20) {
+  .ty-art {
+    left: calc(var(--mx) * 1%);
+    top: calc(var(--my) * 1%);
+    width: calc(var(--mw) * 1%);
+    height: calc(var(--mh) * 1%);
+  }
+}
+
+.ty__mandap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 85%;
+}
+.ty__bell {
+  transform-origin: 50% 0;
+}
+.ty__feather {
+  transform-origin: 25% 95%;
+}
+
+/* the Om's golden glow: a halo around the medallion, breathing slowly while
+   the section is on screen (opacity only, on the compositor) */
+.ty__om-glow {
+  position: absolute;
+  left: calc((var(--dx) - var(--dw) * 0.45) * 1%);
+  top: calc((var(--dy) - var(--dh) * 0.3) * 1%);
+  width: calc(var(--dw) * 1.9 * 1%);
+  height: calc(var(--dh) * 1.6 * 1%);
+  pointer-events: none;
+}
+@media (max-aspect-ratio: 17/20) {
+  .ty__om-glow {
+    left: calc((var(--mx) - var(--mw) * 0.45) * 1%);
+    top: calc((var(--my) - var(--mh) * 0.3) * 1%);
+    width: calc(var(--mw) * 1.9 * 1%);
+    height: calc(var(--mh) * 1.6 * 1%);
+  }
+}
+.ty__om-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 216, 128, 0.85), rgba(255, 204, 110, 0.42) 52%, rgba(255, 214, 140, 0) 100%);
+}
+.ty.is-live .ty__om-glow::before {
+  animation: ty-breathe 5.5s ease-in-out 3s infinite;
+}
+@keyframes ty-breathe {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ---------- leaves and jasmine: at the plate's corners, or the screen's ---------- */
+.ty__leaves {
+  z-index: 2;
+  top: auto;
+  height: auto;
+  width: calc(var(--stage-w) * var(--dw) / 100);
+  bottom: calc(min(0px, (100cqh - var(--stage-h)) / 2) + var(--stage-h) * (100 - var(--dy) - var(--dh)) / 100);
+  transform-origin: 50% 100%;
+}
+.ty__leaves img {
+  height: auto;
+}
+.ty__leaves--l {
+  left: min(0px, calc(50cqw - var(--stage-w) / 2));
+}
+.ty__leaves--r {
+  left: auto;
+  right: min(0px, calc(50cqw - var(--stage-w) / 2));
+}
+@media (max-aspect-ratio: 17/20) {
+  .ty__leaves {
+    top: auto;
+    height: auto;
+    width: calc(var(--stage-w) * var(--mw) / 100);
+    bottom: calc(min(0px, (100cqh - var(--stage-h)) / 2) + var(--stage-h) * (100 - var(--my) - var(--mh)) / 100);
+  }
+  .ty__leaves--l {
+    left: min(0px, calc(50cqw - var(--stage-w) / 2));
+  }
+  .ty__leaves--r {
+    left: auto;
+  }
+}
+
+/* ---------- petals ---------- */
+.ty__petals {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.ty__petals canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   The text column. Font sizes and the space above each line were fitted so
+   that, at the reference's own size, every live line lands on the
+   reference's line (within 1–2 px). All sizes are in 1% of the plate's
+   height (cqh of the stage); widths in 1% of its width (cqw).
+   ========================================================================== */
+.ty__content {
+  /* landscape plate */
+  --axis: 49.946;
+  --top: 18.98;
+  --col: 27.4; /* % of the plate's width, between the bells */
+  --msg-w: 21.2;
+  --orn-k: 1;
+  --fs-msg: 3.08;
+  --lh-msg: 4.93;
+  --fs-title: 8.5;
+  --fs-names: 3.8;
+  --fs-date: 2.72;
+  --fs-family: 2.95;
+  --fs-tag: 2.06;
+  --btn-h: 7;
+  --btn-fs: 2.18;
+  --btn-gap: 2.05;
+  --mt-msg: 1.57;
+  --mt-rule: 1.07;
+  --mt-title: 1.8;
+  --mt-names: 2.32;
+  --mt-lotus: 0.34;
+  --mt-date: 1.51;
+  --mt-family: 2.14;
+  --mt-tag: 2.94;
+  --mt-btn: 3.77;
+
+  position: absolute;
+  left: calc(var(--axis) * 1%);
+  top: calc(var(--top) * 1%);
+  width: calc(var(--col) * 1cqw);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: auto;
+}
+@media (max-aspect-ratio: 17/20) {
+  .ty__content {
+    --top: 24.4;
+    --col: 54;
+    --msg-w: 53;
+    --fs-msg: 1.93;
+    --lh-msg: 3.12;
+    --fs-title: 5.95;
+    --fs-names: 2.73;
+    --fs-date: 2.04;
+    --fs-family: 2.2;
+    --fs-tag: 1.52;
+    --btn-h: 4.85;
+    --btn-fs: 1.62;
+    --btn-gap: 1.25;
+    --mt-msg: 1.03;
+    --mt-rule: 0.61;
+    --mt-title: 0.82;
+    --mt-names: 1.49;
+    --mt-lotus: 0.05;
+    --mt-date: 1.11;
+    --mt-family: 1.52;
+    --mt-tag: 1.93;
+    --mt-btn: 2.84;
+  }
+}
+
+.ty__content > * {
+  margin: 0;
+}
+
+/* the gold dividers keep their measured width */
+.ty__orn {
+  display: block;
+  width: calc(var(--dw) * 1cqw);
+  flex: none;
+}
+.ty__orn img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-aspect-ratio: 17/20) {
+  .ty__orn {
+    width: calc(var(--mw) * 1cqw);
+  }
+}
+.ty__orn--rule {
+  margin-top: calc(var(--mt-rule) * 1cqh);
+}
+.ty__orn--lotus {
+  margin-top: calc(var(--mt-lotus) * 1cqh);
+}
+
+.ty__message {
+  max-width: calc(var(--msg-w) * 1cqw);
+  margin-top: calc(var(--mt-msg) * 1cqh) !important;
+  font-family: var(--f-hind);
+  font-weight: 500;
+  font-size: max(12px, calc(var(--fs-msg) * 1cqh));
+  line-height: calc(var(--lh-msg) * 1cqh);
+  color: var(--ty-ink);
+}
+.ty__title {
+  margin-top: calc(var(--mt-title) * 1cqh) !important;
+  font-family: var(--f-hind);
+  font-weight: 700;
+  font-size: calc(var(--fs-title) * 1cqh);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: var(--ty-maroon);
+  text-shadow: 0 1px 0 rgba(255, 246, 228, 0.9), 0 3px 10px rgba(148, 25, 47, 0.12);
+}
+.ty__names {
+  margin-top: calc(var(--mt-names) * 1cqh) !important;
+  font-family: var(--f-hind);
+  font-weight: 700;
+  font-size: max(15px, calc(var(--fs-names) * 1cqh));
+  line-height: 1.3;
+  color: var(--ty-green);
+}
+.ty__date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: calc(var(--mt-date) * 1cqh) !important;
+  font-family: var(--f-hind);
+  font-weight: 500;
+  font-size: max(12px, calc(var(--fs-date) * 1cqh));
+  line-height: 1.3;
+  color: var(--ty-green-deep);
+}
+.ty__cal {
+  width: 1.22em;
+  height: 1.22em;
+  flex: none;
+  color: #b8741a;
+  translate: 0 -0.06em;
+}
+.ty__family {
+  margin-top: calc(var(--mt-family) * 1cqh) !important;
+  font-family: var(--f-hind);
+  font-weight: 600;
+  font-size: max(12px, calc(var(--fs-family) * 1cqh));
+  line-height: 1.3;
+  color: var(--ty-maroon);
+}
+.ty__hashtag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-top: calc(var(--mt-tag) * 1cqh) !important;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: max(10px, calc(var(--fs-tag) * 1cqh));
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ty-gold);
+  white-space: nowrap;
+}
+.ty__arrow {
+  width: 1.5em;
+  height: auto;
+  flex: none;
+  color: #b8781c;
+}
+.ty__arrow--r {
+  transform: scaleX(-1);
+}
+
+/* English: the same hierarchy in the site's Latin faces */
+html[data-lang="en"] .ty__message {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: max(13px, calc(var(--fs-msg) * 1.12 * 1cqh));
+}
+html[data-lang="en"] .ty__title {
+  font-family: var(--f-script);
+  font-weight: 400;
+  font-size: calc(var(--fs-title) * 1.12 * 1cqh);
+  line-height: 1;
+  letter-spacing: 0;
+  padding: 0 0.15em;
+}
+html[data-lang="en"] .ty__names {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: max(14px, calc(var(--fs-names) * 0.86 * 1cqh));
+  letter-spacing: 0.06em;
+}
+html[data-lang="en"] .ty__date {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-size: max(13px, calc(var(--fs-date) * 1.1 * 1cqh));
+}
+html[data-lang="en"] .ty__family {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: max(13px, calc(var(--fs-family) * 1.08 * 1cqh));
+}
+
+/* ---------- buttons ---------- */
+.ty__actions {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--btn-gap) * 1cqh);
+  margin-top: calc(var(--mt-btn) * 1cqh);
+}
+.ty-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  height: calc(var(--btn-h) * 1cqh);
+  min-height: 44px;
+  padding: 0 1.45em;
+  border-radius: 999px;
+  font-family: var(--f-hind);
+  font-weight: 600;
+  font-size: max(13px, calc(var(--btn-fs) * 1cqh));
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ty-btn svg {
+  width: 1.08em;
+  height: 1.08em;
+  flex: none;
+}
+html[data-lang="en"] .ty-btn {
+  font-family: var(--f-display);
+  font-size: max(12px, calc(var(--btn-fs) * 0.82 * 1cqh));
+  letter-spacing: 0.08em;
+}
+.ty-btn--share {
+  border: 1.5px solid #c49a48;
+  background: radial-gradient(120% 140% at 50% 0%, #4f6f3c 0%, #355a2a 45%, #22431c 100%);
+  color: #f8ecd0;
+  box-shadow: inset 0 0 0 2px rgba(255, 232, 178, 0.16), inset 0 1px 0 rgba(255, 245, 214, 0.35), 0 7px 16px -7px rgba(30, 48, 18, 0.7);
+}
+.ty-btn--replay {
+  padding: 0 1.3em;
+  border: 1.5px solid #d3a659;
+  background: linear-gradient(180deg, #fffbf3 0%, #fdf1de 100%);
+  color: var(--ty-green-deep);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6), 0 6px 14px -8px rgba(122, 80, 20, 0.45);
+}
+@media (hover: hover) {
+  .ty-btn:hover {
+    translate: 0 -2px;
+    filter: brightness(1.04);
+  }
+  .ty-btn--share:hover {
+    box-shadow: inset 0 0 0 2px rgba(255, 232, 178, 0.28), inset 0 1px 0 rgba(255, 245, 214, 0.35), 0 12px 22px -10px rgba(30, 48, 18, 0.75);
+  }
+}
+.ty-btn:active {
+  translate: 0 0;
+}
+.ty-btn:focus-visible {
+  outline: 2px solid #b58a45;
+  outline-offset: 3px;
+}
+
+/* ---------- share sheet ---------- */
+.ty-share {
+  width: min(92vw, 400px);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--c-ink, #302820);
+  overflow: visible;
+}
+.ty-share[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  height: fit-content;
+}
+.ty-share::backdrop {
+  background: rgba(36, 30, 14, 0.5);
+  backdrop-filter: blur(2px);
+}
+.ty-share__card {
+  position: relative;
+  padding: 30px 22px 20px;
+  border: 1px solid #d9b46a;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffaf1 0%, #fbefd9 100%);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.55), inset 0 0 0 5px rgba(201, 150, 63, 0.35), 0 24px 60px -18px rgba(40, 28, 8, 0.55);
+  text-align: center;
+}
+.ty-share[open] .ty-share__card {
+  animation: ty-sheet-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes ty-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+.ty-share__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #6b4a1c;
+}
+.ty-share__close:hover {
+  background: rgba(201, 150, 63, 0.14);
+}
+.ty-share__title {
+  margin: 0;
+  font-family: var(--f-hind, "Hind Vadodara", sans-serif);
+  font-weight: 700;
+  font-size: 1.45rem;
+  color: #94192f;
+}
+html[data-lang="en"] .ty-share__title {
+  font-family: var(--f-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+}
+.ty-share__text {
+  margin: 6px 0 18px;
+  font-size: 1rem;
+  color: #5a4632;
+}
+.ty-share__actions {
+  display: grid;
+  gap: 10px;
+}
+.ty-share__opt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 18px;
+  border: 1.5px solid #d3a659;
+  border-radius: 999px;
+  background: #fffaf2;
+  color: #133f1a;
+  font-family: "Hind Vadodara", var(--f-serif);
+  font-weight: 600;
+  font-size: 1.02rem;
+  cursor: pointer;
+  transition: background 0.2s ease, translate 0.2s ease;
+}
+.ty-share__opt:hover {
+  background: #fff3df;
+  translate: 0 -1px;
+}
+.ty-share__opt--wa {
+  border-color: #1f8a4c;
+  background: linear-gradient(180deg, #2fb463, #1e8f4b);
+  color: #fff;
+}
+.ty-share__opt--wa:hover {
+  background: linear-gradient(180deg, #33bd69, #1f964f);
+}
+.ty-share__opt:focus-visible,
+.ty-share__close:focus-visible {
+  outline: 2px solid #b58a45;
+  outline-offset: 2px;
+}
+.ty-share__url {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+  color: #8a7357;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- toast ---------- */
+.ty-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 95;
+  max-width: min(92vw, 420px);
+  margin: 0;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.ty-toast span {
+  display: block;
+  padding: 12px 22px;
+  border: 1px solid #d3a659;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2f5126, #1f3e19);
+  color: #fbf0d6;
+  font-family: "Hind Vadodara", var(--f-serif);
+  font-weight: 500;
+  font-size: 0.98rem;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 14px 30px -12px rgba(20, 30, 10, 0.6);
+  animation: ty-toast-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ty-toast.is-error span {
+  background: linear-gradient(180deg, #8a2234, #6d1828);
+}
+@keyframes ty-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ty.is-live .ty__om-glow::before,
+  .ty-share[open] .ty-share__card,
+  .ty-toast span {
+    animation: none;
+  }
+  .ty-btn {
+    transition: none;
+  }
+}

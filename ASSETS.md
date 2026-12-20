@@ -77,6 +77,20 @@ To rebuild them, run `npm run assets:venue` (optionally `-- <folder>`). The venu
 
 Licence: the reference pictures were supplied for this invitation by the couple.
 
+## Thank You artwork, cut from the supplied reference by `scripts/build-closing-assets.mjs`
+
+The "આભાર" section (`public/assets/closing/`). Only the approved laptop and mobile reference pictures were supplied, with no layered masters. They live in `assets-src/closing/` (git‑ignored) as `ref-desktop.png` (1864 × 843) and `ref-mobile.png` (941 × 1672). The script takes each picture apart:
+
+* **The plates** (`plate-d`, `plate-m`) are the ivory sky, the faded temples, the clouds and the floor glow. Everything else is painted out and refilled from the cream around it (pull‑push fill): the mandap with its warm halo, the bells, the feather, the leafy corners, the falling petals, the wedding text, the buttons and the page controls.
+* **The layers** (`mandap`, `om`, `feather`, `bell-l/r`, `leaves-l/r`, `flourish`, `rule`, `lotus`, each `-d` and `-m`) are keyed over the plate they sit on. Each pixel gets the smallest alpha that reproduces the reference over that plate, so the finished section matches the picture (the script checks this and prints the error). The arch under the peacock feather is rebuilt from its own mirror half, because the arch is symmetric.
+* **`petals`** is a 12‑cell sprite of the reference's own rose petals, which the section's falling petals are drawn from.
+
+The script writes every layer's box (in % of its plate) to `src/sections/closingArt.json`, which the section places everything from. The wedding text, the date, the hashtag and the buttons are live and bilingual. The hashtag's arrows and the icons are SVG.
+
+To rebuild them, run `npm run assets:closing` (optionally `-- <folder>`).
+
+Licence: the reference pictures were supplied for this invitation by the couple.
+
 ## Family Tree artwork, cut from the supplied reference by `scripts/build-family-tree-assets.mjs`
 
 The "અમારો પરિવાર · વંશવૃક્ષ" section (`public/assets/family-tree/`). Only the approved laptop and mobile reference pictures were supplied, with no layered masters. They live in `assets-src/family-tree/` (git‑ignored). The script cuts out only the layers that no other section already has:
