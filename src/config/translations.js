@@ -124,7 +124,26 @@ const translations = {
   // Closing / share
   shareInvitation: { en: "Share Invitation", gu: "આમંત્રણ શેર કરો" },
   replay: { en: "Replay", gu: "ફરી જુઓ" },
-  linkCopied: { en: "Link copied!", gu: "લિંક કૉપિ થઈ!" },
+  replayLabel: { en: "Replay the thank-you animation", gu: "આભાર વિભાગનું એનિમેશન ફરી જુઓ" },
+  shareSheetTitle: { en: "Share the invitation", gu: "આમંત્રણ શેર કરો" },
+  shareSheetText: {
+    en: "Send our wedding invitation to your loved ones.",
+    gu: "અમારું લગ્ન આમંત્રણ આપના સ્નેહીજનોને મોકલો.",
+  },
+  shareWhatsapp: { en: "Share on WhatsApp", gu: "વોટ્સએપ પર મોકલો" },
+  copyLink: { en: "Copy invitation link", gu: "આમંત્રણની લિંક કૉપિ કરો" },
+  moreOptions: { en: "More sharing options", gu: "અન્ય રીતે શેર કરો" },
+  close: { en: "Close", gu: "બંધ કરો" },
+  linkCopied: { en: "Invitation link copied successfully!", gu: "આમંત્રણની લિંક સફળતાપૂર્વક કૉપિ થઈ!" },
+  copyFailed: {
+    en: "Couldn't copy the link. Please copy it from the address bar.",
+    gu: "લિંક કૉપિ થઈ શકી નહીં. કૃપા કરી સરનામાં પટ્ટીમાંથી કૉપિ કરો.",
+  },
+  // The message shared with the link: {names} and {date} are filled in.
+  shareMessage: {
+    en: "🙏 Wedding Invitation 🙏\n\nWith great joy, we warmly invite you and your family to the wedding of {names}.\n\n📅 {date}\n\nPlease open our invitation:",
+    gu: "🙏 શુભ લગ્ન આમંત્રણ 🙏\n\n{names}ના શુભ લગ્ન પ્રસંગે આપને સહપરિવાર ભાવભર્યું આમંત્રણ છે.\n\n📅 {date}\n\nઅમારી કંકોત્રી અહીં જુઓ:",
+  },
 
   // Controls
   musicOn: { en: "Play music", gu: "સંગીત ચાલુ કરો" },

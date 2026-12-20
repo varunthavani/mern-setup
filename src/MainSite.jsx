@@ -1,6 +1,5 @@
 // Section styles, in cascade order after base.css and intro.css (main.jsx).
 // They load with this chunk, so they never block the kankotri's first paint.
-import "./styles/sections.css";
 import "./styles/hero.css";
 import "./styles/blessings.css";
 import "./styles/couple.css";
@@ -13,6 +12,7 @@ import "./styles/timeline.css";
 import "./styles/saptapadi.css";
 import "./styles/venue.css";
 import "./styles/invitees.css";
+import "./styles/closing.css";
 import "./styles/divider.css";
 import "./styles/menu.css";
 

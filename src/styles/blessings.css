@@ -920,6 +920,24 @@ html[data-lang="gu"] .divine__kuldevi-text {
   .altar__jasmine--r {
     left: calc(50% + var(--ra) * 42);
   }
+  /* phones: a smaller, quieter type scale (about 15–20 % below the arch's
+     own proportions), so the lines breathe inside the narrow arch */
+  .divine__invocation {
+    font-size: min(max(1.12rem, calc(var(--rt) * 38)), 5.2vw);
+  }
+  .divine__shloka {
+    font-size: max(0.94rem, calc(var(--rt) * 25));
+    line-height: max(1.45em, calc(var(--rt) * 35));
+  }
+  .divine__meaning {
+    font-size: max(0.9rem, calc(var(--rt) * 20.5));
+  }
+  html[data-lang="gu"] .divine__meaning {
+    font-size: max(0.88rem, calc(var(--rt) * 21));
+  }
+  .divine__kuldevi-text {
+    font-size: max(0.86rem, calc(var(--rt) * 19.5));
+  }
   .divine__meaning,
   html[data-lang="gu"] .divine__meaning {
     max-width: 30ch;
@@ -938,7 +956,7 @@ html[data-lang="gu"] .divine__kuldevi-text {
     padding-inline: 0.9em;
   }
   html[data-lang="gu"] .divine__kuldevi-text {
-    font-size: max(0.88rem, calc(var(--rt) * 19.5));
+    font-size: max(0.82rem, calc(var(--rt) * 17.5));
   }
   .divine__particles {
     -webkit-mask: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.15) 16%, rgba(0, 0, 0, 0.15) 84%, #000 100%);
