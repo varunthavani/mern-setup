@@ -1,6 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { BookHeart, CalendarCheck, CalendarDays, ChevronRight, Flower2, Footprints, Home, Images, ListOrdered, MapPin, MailOpen, Send, TreeDeciduous, Users, Heart } from "lucide-react";
+import { BookHeart, CalendarCheck, CalendarDays, ChevronRight, Flower2, Footprints, Home, Images, ListOrdered, MapPin, MailOpen, TreeDeciduous, Users, Heart } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { coupleOrder } from "../utils/content.js";
 
@@ -17,7 +17,6 @@ const ITEMS = [
   { id: "venue", key: "venue", Icon: MapPin },
   { id: "saveTheDate", key: "saveTheDate", Icon: CalendarDays },
   { id: "rsvp", key: "rsvp", Icon: CalendarCheck },
-  { id: "wishes", key: "wishes", Icon: Send },
   { id: "closing", key: "closing", Icon: MailOpen },
 ];
 

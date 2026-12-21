@@ -11,6 +11,7 @@ import "./styles/ceremonies.css";
 import "./styles/timeline.css";
 import "./styles/saptapadi.css";
 import "./styles/venue.css";
+import "./styles/rsvp.css";
 import "./styles/invitees.css";
 import "./styles/closing.css";
 import "./styles/divider.css";
@@ -33,6 +34,7 @@ import Timeline from "./sections/Timeline.jsx";
 import SaptapadiSection from "./sections/saptapadi/SaptapadiSection.jsx";
 import Gallery from "./sections/Gallery.jsx";
 import Venue from "./sections/Venue.jsx";
+import Rsvp from "./sections/Rsvp.jsx";
 import Invitees from "./sections/Invitees.jsx";
 import Closing from "./sections/Closing.jsx";
 import NavMenu from "./components/NavMenu.jsx";
@@ -51,14 +53,13 @@ const SECTION_COMPONENTS = {
   saptapadi: SaptapadiSection,
   gallery: Gallery,
   venue: Venue,
+  rsvp: Rsvp,
   invitees: Invitees,
   closing: Closing,
   // Optional sections, not in the current sections.order: they stay available
   // (add the id back in weddingConfig.js) but are only downloaded when shown.
   story: lazy(() => import("./sections/LoveStory.jsx")),
   saveTheDate: lazy(() => import("./sections/SaveTheDate.jsx")),
-  rsvp: lazy(() => import("./sections/Rsvp.jsx")),
-  wishes: lazy(() => import("./sections/Wishes.jsx")),
 };
 // Sections take no props: memo keeps them from re-rendering whenever this
 // component does (each intro phase, each newly mounted section).
@@ -92,7 +93,6 @@ export default function MainSite() {
   const introSettled = usePhase((s) => s.introSettled);
   const ids = visibleSections(config).filter((id) => {
     if (id === "rsvp") return config.rsvp?.enabled !== false;
-    if (id === "wishes") return config.wishes?.enabled !== false;
     return Boolean(SECTIONS[id]);
   });
   const total = ids.length;

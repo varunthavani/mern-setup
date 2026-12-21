@@ -27,7 +27,6 @@ const translations = {
     venue: { en: "Venue", gu: "સ્થળ" },
     saveTheDate: { en: "Save Date", gu: "તારીખ" },
     rsvp: { en: "RSVP", gu: "હાજરી" },
-    wishes: { en: "Blessings", gu: "આશીર્વાદ" },
     closing: { en: "Thanks", gu: "આભાર" },
   },
 
@@ -44,7 +43,7 @@ const translations = {
     gallery: { en: "Moments", gu: "યાદગાર પળો" },
     venue: { en: "Auspicious Venue", gu: "શુભ સ્થળ" },
     saveTheDate: { en: "Save the Date", gu: "તારીખ યાદ રાખો" },
-    rsvp: { en: "RSVP", gu: "આપની હાજરી" },
+    rsvp: { en: "RSVP & Blessings", gu: "હાજરી અને આશીર્વાદ" },
     rsvpSub: { en: "Will you join our celebration?", gu: "શું આપ અમારા ઉત્સવમાં પધારશો?" },
     wishes: { en: "Send Your Blessings", gu: "આપના આશીર્વાદ મોકલો" },
     invitees: { en: "With Warm Regards", gu: "સ્નેહભર્યું નિમંત્રણ" },
@@ -119,7 +118,6 @@ const translations = {
     gu: "આપનો પ્રેમ, શુભેચ્છા અને આશીર્વાદ અમારી સાથે વહેંચો.",
   },
   wishPlaceholder: { en: "Write your blessings…", gu: "આપના આશીર્વાદ લખો…" },
-  sendWishes: { en: "Send Wishes", gu: "શુભેચ્છા મોકલો" },
 
   // Closing / share
   shareInvitation: { en: "Share Invitation", gu: "આમંત્રણ શેર કરો" },
@@ -144,6 +142,55 @@ const translations = {
     en: "🙏 Wedding Invitation 🙏\n\nWith great joy, we warmly invite you and your family to the wedding of {names}.\n\n📅 {date}\n\nPlease open our invitation:",
     gu: "🙏 શુભ લગ્ન આમંત્રણ 🙏\n\n{names}ના શુભ લગ્ન પ્રસંગે આપને સહપરિવાર ભાવભર્યું આમંત્રણ છે.\n\n📅 {date}\n\nઅમારી કંકોત્રી અહીં જુઓ:",
   },
+
+  // Personal invitations (?to=Name)
+  dearGuest: { en: "Dear {name}", gu: "પ્રિય {name}" },
+  personalFor: { en: "Address it to (optional)", gu: "કોના માટે? (વૈકલ્પિક)" },
+  personalPlaceholder: { en: "e.g. Patel Family", gu: "દા.ત. પટેલ પરિવાર" },
+  personalHint: {
+    en: "The invitation will greet them by name.",
+    gu: "કંકોત્રી ખોલતાં જ તેમનું નામ દેખાશે.",
+  },
+
+  // Countdown · save the date
+  saveToCalendar: { en: "Save the date in your calendar", gu: "શુભ તારીખ આપના કેલેન્ડરમાં સાચવો" },
+  googleCalendar: { en: "Google Calendar", gu: "ગૂગલ કેલેન્ડર" },
+  appleCalendar: { en: "Apple / iPhone", gu: "એપલ / આઇફોન" },
+  allCeremonies: { en: "All ceremonies", gu: "બધા પ્રસંગો" },
+  allCeremoniesLabel: { en: "Download every ceremony for your calendar (.ics)", gu: "બધા પ્રસંગો કેલેન્ડર માટે ડાઉનલોડ કરો (.ics)" },
+  appleCalendarLabel: { en: "Download for Apple Calendar or Outlook (.ics)", gu: "એપલ કેલેન્ડર કે આઉટલુક માટે ડાઉનલોડ કરો (.ics)" },
+
+  // Schedule, during the celebrations
+  upNext: { en: "Up next", gu: "હવે પછી" },
+  happeningNow: { en: "Happening now", gu: "અત્યારે ચાલુ" },
+
+  // RSVP & blessings section
+  tabRsvp: { en: "RSVP", gu: "હાજરી" },
+  tabBlessing: { en: "Blessings", gu: "આશીર્વાદ" },
+  guestsCount: { en: "{n} guests", gu: "{n} વ્યક્તિ" },
+  blessingIdeasLabel: { en: "Tap a blessing to begin", gu: "શરૂઆત માટે એક આશીર્વાદ પસંદ કરો" },
+  blessingIdeas: {
+    en: [
+      "May your married life be filled with love and happiness.",
+      "Wishing you a lifetime of togetherness and joy.",
+      "May the Almighty bless you both forever.",
+    ],
+    gu: [
+      "આપનું દાંપત્યજીવન પ્રેમ અને સુખથી ભરપૂર રહે.",
+      "સદા સાથે રહો, સદા સુખી રહો.",
+      "ભગવાન આપ બંનેને સદાય આશીર્વાદ આપે.",
+    ],
+  },
+  sendBlessing: { en: "Send blessing on WhatsApp", gu: "વોટ્સએપ પર આશીર્વાદ મોકલો" },
+  blessingRequired: { en: "Please write or choose a blessing", gu: "કૃપા કરી આશીર્વાદ લખો કે પસંદ કરો" },
+  thanksYes: { en: "We can't wait to welcome you!", gu: "આપના સ્વાગત માટે અમે આતુર છીએ!" },
+  thanksMaybe: { en: "We hope you can join us!", gu: "આશા છે કે આપ જરૂર પધારશો!" },
+  thanksNo: { en: "You'll be missed. Thank you for letting us know.", gu: "આપની ખોટ સાલશે. જણાવવા બદલ આભાર." },
+  thanksBlessing: { en: "Thank you for your blessings!", gu: "આપના આશીર્વાદ બદલ હૃદયપૂર્વક આભાર!" },
+  pressSend: { en: "WhatsApp is open with your message — tap Send there.", gu: "વોટ્સએપમાં સંદેશ તૈયાર છે — ત્યાં 'મોકલો' દબાવો." },
+  editReply: { en: "Change my reply", gu: "જવાબ બદલો" },
+  writeAnother: { en: "Write another blessing", gu: "બીજા આશીર્વાદ લખો" },
+  directions: { en: "Directions", gu: "રસ્તો જુઓ" },
 
   // Controls
   musicOn: { en: "Play music", gu: "સંગીત ચાલુ કરો" },

@@ -5,6 +5,7 @@ import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { coupleOrder } from "../utils/content.js";
 import { canNativeShare, copyText, nativeShare, siteUrl, whatsappUrl } from "../utils/links.js";
+import { cleanGuestName, personalLink } from "../utils/guest.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
 import Particles from "../components/Particles.jsx";
 import art from "./closingArt.json";
@@ -69,12 +70,26 @@ function imagesReady(root, ms = 1500) {
   return Promise.race([all, new Promise((r) => setTimeout(r, ms))]);
 }
 
+/** The link as a guest reads it: names in their own script, not %E0%AA… (the shared link stays encoded). */
+function readableUrl(url) {
+  try {
+    return decodeURIComponent(url).replace(/\+/g, " ");
+  } catch {
+    return url;
+  }
+}
+
 /**
- * The share sheet shown where the browser has no native share sheet (or it
- * failed): WhatsApp, copy the link, and the native sheet where there is one.
+ * The invitation's share sheet: address the link to a guest by name, then
+ * send it on WhatsApp, copy it, or open the phone's own share sheet.
  */
-function ShareSheet({ open, onClose, message, url, onCopied, onCopyFailed, t }) {
+function ShareSheet({ open, onClose, message: baseMessage, url: baseUrl, onCopied, onCopyFailed, t }) {
   const ref = useRef(null);
+  // "for whom?": a personal link (?to=…) whose kankotri greets the guest by name
+  const [to, setTo] = useState("");
+  const guest = cleanGuestName(to);
+  const url = personalLink(baseUrl, guest);
+  const message = guest ? `${t("dearGuest", { name: guest })},\n\n${baseMessage}` : baseMessage;
   const native = canNativeShare({ text: message, url });
 
   useEffect(() => {
@@ -123,6 +138,19 @@ function ShareSheet({ open, onClose, message, url, onCopied, onCopyFailed, t }) 
           {t("shareSheetTitle")}
         </h3>
         <p className="ty-share__text">{t("shareSheetText")}</p>
+        <label className="ty-share__for">
+          <span className="ty-share__for-label">{t("personalFor")}</span>
+          <input
+            type="text"
+            value={to}
+            maxLength={40}
+            onChange={(e) => setTo(e.target.value)}
+            placeholder={t("personalPlaceholder")}
+            autoComplete="off"
+            enterKeyHint="done"
+          />
+          <span className="ty-share__for-hint">{t("personalHint")}</span>
+        </label>
         <div className="ty-share__actions">
           <button type="button" className="ty-share__opt ty-share__opt--wa" onClick={whatsapp}>
             <MessageCircle size={20} aria-hidden="true" />
@@ -140,7 +168,7 @@ function ShareSheet({ open, onClose, message, url, onCopied, onCopyFailed, t }) 
           )}
         </div>
         <p className="ty-share__url" translate="no">
-          {url}
+          {readableUrl(url)}
         </p>
       </div>
     </dialog>
@@ -173,7 +201,7 @@ export default function Closing() {
   const live = useInView(ref, { rootMargin: "0px" });
 
   const [a, b] = coupleOrder(config);
-  const { wedding, closing, share } = config;
+  const { wedding, closing } = config;
   const date = zonedToDate(wedding.date, wedding.time, wedding.timezone);
   const dateText = formatDate(date, lang, wedding.timezone, { weekday: "long" });
   const names = `${tx(a.name)} ${t("and")} ${tx(b.name)}`;
@@ -251,11 +279,9 @@ export default function Closing() {
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  const onShare = async () => {
-    const res = await nativeShare({ title: share.title, text: message, url });
-    // shared or cancelled: nothing more to do; otherwise offer the sheet
-    if (res === "unsupported" || res === "failed") setSheet(true);
-  };
+  // Always the invitation's own sheet first: it can address the link to a
+  // guest by name, and offers the phone's share sheet under "more options".
+  const onShare = () => setSheet(true);
 
   return (
     <section ref={ref} id="closing" className={`ty${live ? " is-live" : ""}`} aria-labelledby="closing-title">

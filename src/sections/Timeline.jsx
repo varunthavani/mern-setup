@@ -1,10 +1,10 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Clock, MapPin, UserRound } from "lucide-react";
 import { gsap } from "../animations/gsap.js";
 import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useReveal } from "../animations/useReveal.js";
 import { useInView } from "../hooks/useInView.js";
-import { scheduleDays } from "../utils/content.js";
+import { currentCeremony, scheduleDays } from "../utils/content.js";
 import { RITUAL_ART, RITUAL_ART_DIR } from "../utils/ritualArt.js";
 import { formatDate, formatTime, formatWeekday } from "../utils/time.js";
 import CeremonyArt from "../components/art/CeremonyArt.jsx";
@@ -416,6 +416,19 @@ const PETALS = [
 /* ==========================================================================
    Section
    ========================================================================== */
+/**
+ * During the celebrations: the ceremony happening now or next ({ id, now }),
+ * re-checked every minute. Null before and after.
+ */
+function useCurrentCeremony(config) {
+  const [cur, setCur] = useState(() => currentCeremony(config));
+  useEffect(() => {
+    const id = setInterval(() => setCur(currentCeremony(config)), 60_000);
+    return () => clearInterval(id);
+  }, [config]);
+  return cur;
+}
+
 export default function Timeline() {
   const { config, t, tx, lang, reducedMotion } = useApp();
   const ready = useSiteReady();
@@ -423,6 +436,7 @@ export default function Timeline() {
   const live = useInView(ref, { rootMargin: "80px" });
   const tz = config.wedding.timezone;
   const days = useMemo(() => scheduleDays(config), [config]);
+  const current = useCurrentCeremony(config);
   useReveal(ref, [lang]);
 
   // the golden spine draws itself as you scroll
@@ -514,7 +528,7 @@ export default function Timeline() {
                 {day.events.map((c) => {
                   const side = n++ % 2 ? "right" : "left";
                   return (
-                    <li key={c.id} className={`tlx-ev tlx-ev--${side}`}>
+                    <li key={c.id} className={`tlx-ev tlx-ev--${side}${current?.id === c.id ? " is-current" : ""}`}>
                       <span className="tlx-medal" data-reveal="scale">
                         <span className="tlx-medal__glow" aria-hidden="true" />
                         <Medallion id={c.id} />
@@ -535,6 +549,12 @@ export default function Timeline() {
                                 : t("detailsSoon")}
                             </span>
                           </p>
+                          {current?.id === c.id && (
+                            <p className="tlx-card__now">
+                              <span className="tlx-card__now-dot" aria-hidden="true" />
+                              {t(current.now ? "happeningNow" : "upNext")}
+                            </p>
+                          )}
                           <h4 id={`tl-${c.id}`} className="tlx-card__name">
                             {tx(c.name)}
                           </h4>

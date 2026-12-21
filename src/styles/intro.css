@@ -57,6 +57,8 @@
   --title-y: 93;
   --title-size: 5;
   --scroll-y: 98.4;
+  --sub-y: 102.2;
+  --sub-size: 3;
   --scroll-w: 36;
   --cta-y: 110.1;
   --cta-w: 37.4;
@@ -98,6 +100,8 @@
     --title-y: 128.25;
     --title-size: 6.4;
     --scroll-y: 135.8;
+    --sub-y: 140.2;
+    --sub-size: 4;
     --scroll-w: 36;
     --cta-y: 150.2;
     --cta-w: 46.5;
@@ -685,6 +689,40 @@ html[data-lang="en"] .kk-title {
   font-weight: 600;
   font-style: italic;
   font-size: calc(var(--u) * var(--title-size) * 1.08);
+}
+/*
+ * A personal link (?to=…): "પ્રિય {name}" takes the title line, shrinking to
+ * stay on the card for long names (--len = its length in characters), and
+ * the invitation line moves, smaller, into the space above the button.
+ */
+.kk-title--guest,
+html[data-lang="en"] .kk-title--guest {
+  font-size: min(calc(var(--u) * var(--title-size)), calc(var(--u) * 78 / (var(--len) * 0.56)));
+}
+html[data-lang="en"] .kk-title--guest {
+  font-size: min(calc(var(--u) * var(--title-size) * 1.08), calc(var(--u) * 84 / (var(--len) * 0.5)));
+}
+.kk-sub {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * var(--sub-y));
+  translate: 0 -50%;
+  margin: 0;
+  text-align: center;
+  font-family: "Hind Vadodara", "Noto Serif Gujarati", sans-serif;
+  font-weight: 500;
+  font-size: calc(var(--u) * var(--sub-size));
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #fbe7b0;
+  text-shadow: 0 0 calc(var(--u) * 0.2) rgba(40, 30, 6, 0.95), 0 calc(var(--u) * 0.12) calc(var(--u) * 0.4) rgba(30, 36, 10, 0.8);
+}
+html[data-lang="en"] .kk-sub {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * var(--sub-size) * 1.1);
 }
 
 .kk-cta {

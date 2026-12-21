@@ -60,7 +60,7 @@ Everything lives in **`src/config/weddingConfig.js`**:
 | Venues (several allowed) | `venues` |
 | Love story milestones | `story.milestones` |
 | Gallery photos | `gallery.images` |
-| WhatsApp number for RSVP & wishes | `rsvp.whatsappNumber`, `wishes.whatsappNumber` |
+| WhatsApp number for RSVP & blessings | `rsvp.whatsappNumber`, `wishes.whatsappNumber` (empty: the first phone under the venue) |
 | Invitee groups (નિમંત્રક, દર્શનાભિલાષી …) | `invitees` |
 | Music file & volume | `music` |
 | Colour palette | `theme` |
@@ -90,7 +90,10 @@ Run `npm run assets` once. This regenerates the WhatsApp / Open Graph preview im
 * **Scratch card.** HTML canvas with pointer and touch support. Only the green surface inside the gold border can be scratched. It completes automatically once `reveal.revealPercent` is scratched, then the date glows in and rose petals drift out. Keyboard users can focus the heart and press Enter or Space to reveal it.
 * **Countdown** uses `wedding.date`, `wedding.time` and `wedding.timezone`. After the moment passes it shows the celebration message instead of negative numbers.
 * **Calendar.** Google and Outlook links plus downloadable `.ics` files, for the main event or every confirmed event. Times are converted to UTC from the configured timezone.
-* **RSVP & wishes** open WhatsApp with a pre‑written message. Nothing is stored on a server, and the page says so. `rsvp.externalFormUrl` can point to a Google Form or similar.
+* **Personal invitations.** Add `?to=` and a name to the link (e.g. `/?to=Patel%20Parivar`) and the closed kankotri greets that guest ("પ્રિય Patel Parivar" / "Dear Patel Parivar") and fills in their name on the RSVP. The thank-you section's *Share Invitation* sheet has a "કોના માટે?" field that builds this link for you, and the WhatsApp message opens with the guest's name.
+* **RSVP & blessings** ("હાજરી અને આશીર્વાદ", after the venue) open WhatsApp with a pre‑written reply or blessing. Nothing is stored on a server, and the page says so. Replies go to `rsvp.whatsappNumber`; while it is empty they go to the first phone number listed under the venue. After sending, a diya lights up and the guest gets a directions button. `rsvp.externalFormUrl` can point to a Google Form or similar.
+* **Save the date.** The countdown offers Google Calendar, an `.ics` file for Apple Calendar / Outlook, and all ceremonies in one `.ics`, each with the venue's address.
+* **During the wedding** (from the day before the first ceremony) the schedule marks the next ceremony "હવે પછી" and the current one "અત્યારે ચાલુ".
 * **Performance.** The cover artwork is preloaded. The rest of the site loads in the background while the card is closed. The gallery and audio code load on demand. Particles pause off‑screen and are reduced on low‑power devices. Images are WebP with `srcset`.
 
 ## Project structure

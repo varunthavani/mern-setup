@@ -4,6 +4,8 @@ import { useApp, useSiteReady } from "../context/AppContext.jsx";
 import { useInView } from "../hooks/useInView.js";
 import { useCountdown } from "../hooks/useCountdown.js";
 import { formatDate, zonedToDate } from "../utils/time.js";
+import { confirmedCeremonies, coupleNames, toCalendarEvent } from "../utils/content.js";
+import { downloadIcs, googleCalendarUrl } from "../utils/calendar.js";
 import Particles from "../components/Particles.jsx";
 
 const C = "/assets/countdown/";
@@ -202,6 +204,62 @@ function Unit({ value, label, reduced }) {
   );
 }
 
+/** Small line icons for the calendar buttons (gold, like the rest of the card). */
+const CalIcon = ({ kind }) => (
+  <svg className="shubh-cal__icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+    <path d="M3.5 10h17M8 3v4M16 3v4" />
+    {kind === "google" && <path d="M10 14.5h4M12 12.5v4" />}
+    {kind === "apple" && <path d="M12 12.5v5M9.8 15.3l2.2 2.2 2.2-2.2" />}
+    {kind === "all" && <path d="M7.5 14h2M11 14h2M14.5 14h2M7.5 17h2M11 17h2" />}
+  </svg>
+);
+
+/**
+ * "Save the date": the main muhurat in Google Calendar, or as an .ics file
+ * (Apple Calendar on iPhone and Mac, Outlook), or every confirmed ceremony
+ * in one .ics file. Times are written in the wedding's time zone, so each
+ * guest's calendar shows them in local time.
+ */
+function SaveToCalendar() {
+  const { config, t, lang } = useApp();
+  const tz = config.wedding.timezone;
+  const all = useMemo(() => confirmedCeremonies(config), [config]);
+  const mainC = all.find((c) => c.id === config.wedding.mainCeremonyId) || all[all.length - 1];
+  if (!mainC) return null;
+  const main = toCalendarEvent(mainC, config, lang);
+  const names = coupleNames(config, lang);
+  const slug = `${config.couple.groom.name.en}-${config.couple.bride.name.en}`.toLowerCase();
+  return (
+    <div className="shubh-cal" role="group" aria-labelledby="shubh-cal-title">
+      <p id="shubh-cal-title" className="shubh-cal__title">
+        {t("saveToCalendar")}
+      </p>
+      <div className="shubh-cal__row">
+        <a className="shubh-cal__btn" href={googleCalendarUrl(main, tz)} target="_blank" rel="noopener noreferrer">
+          <CalIcon kind="google" />
+          <span>{t("googleCalendar")}</span>
+        </a>
+        <button type="button" className="shubh-cal__btn" onClick={() => downloadIcs([main], tz, `${slug}-wedding.ics`, names)} aria-label={t("appleCalendarLabel")}>
+          <CalIcon kind="apple" />
+          <span>{t("appleCalendar")}</span>
+        </button>
+        {all.length > 1 && (
+          <button
+            type="button"
+            className="shubh-cal__btn"
+            onClick={() => downloadIcs(all.map((c) => toCalendarEvent(c, config, lang)), tz, `${slug}-all-ceremonies.ics`, names)}
+            aria-label={t("allCeremoniesLabel")}
+          >
+            <CalIcon kind="all" />
+            <span>{t("allCeremonies")}</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** A few rose petals resting on the marble ledge (cells of the hero petal sprite). */
 const RESTING_PETALS = [
   { cell: 2, x: "13%", r: -20 },
@@ -243,6 +301,7 @@ export default function Countdown() {
         .fromTo(q(".shubh__rule"), { opacity: 0, scaleX: 0.3 }, { opacity: 1, scaleX: 1, duration: 1 }, 0.4)
         .fromTo(q(".shubh__card, .shubh__done"), { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 1, stagger: 0.12 }, 0.5)
         .fromTo(q(".shubh__date"), { opacity: 0 }, { opacity: 1, duration: 1 }, 1.0)
+        .fromTo(q(".shubh-cal"), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.9, clearProps: "transform" }, 1.2)
         .fromTo(q(".shubh__kalash"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1.2 }, 0.8)
         .fromTo(q(".shubh__kalash-glow"), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 1.6, clearProps: "scale" }, 1.1)
         .fromTo(q(".shubh__flourish"), { opacity: 0, scaleX: 0.4 }, { opacity: 1, scaleX: 1, duration: 1.2 }, 0.9)
@@ -328,6 +387,7 @@ export default function Countdown() {
           </>
         )}
         <p className="shubh__date">{date}</p>
+        {!cd.done && <SaveToCalendar />}
       </div>
 
       {/* ---------- 6 marble ledge, diyas & mangal kalash ---------- */}

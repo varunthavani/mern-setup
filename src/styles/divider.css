@@ -91,6 +91,7 @@
 .dsd[data-from="saptapadi"] { --dsd-top: #fbe9cd; }
 .dsd[data-from="gallery"] { --dsd-top: #fdf3e4; }
 .dsd[data-from="venue"] { --dsd-top: #fdf1de; }
+.dsd[data-from="rsvp"] { --dsd-top: #fdf1de; }
 .dsd[data-from="closing"] { --dsd-top: #f2e6d4; }
 
 .dsd[data-to="blessings"] { --dsd-bot: #fdeed6; }
@@ -104,19 +105,23 @@
 .dsd[data-to="saptapadi"] { --dsd-bot: #fef7ec; }
 .dsd[data-to="gallery"] { --dsd-bot: #fef7ec; }
 .dsd[data-to="venue"] { --dsd-bot: #fdf1de; }
+.dsd[data-to="rsvp"] { --dsd-bot: #fdf1de; }
 .dsd[data-to="closing"] { --dsd-bot: #f0e2cf; }
 
 /* the venue is printed on cream textured paper (.vn.paper in venue.css):
    carry that grain and wash into the band — fully when leaving the venue,
    fading in when arriving at it */
 .dsd[data-from="venue"]::before,
-.dsd[data-to="venue"]::before {
+.dsd[data-to="venue"]::before,
+.dsd[data-from="rsvp"]::before,
+.dsd[data-to="rsvp"]::before {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(rgba(254, 240, 216, 0.5), rgba(254, 240, 216, 0.5)), url("/assets/backgrounds/paper.webp") 0 0 / 512px 512px;
 }
-.dsd[data-to="venue"]::before {
+.dsd[data-to="venue"]:not([data-from="rsvp"])::before,
+.dsd[data-to="rsvp"]:not([data-from="venue"])::before {
   -webkit-mask: linear-gradient(180deg, transparent 15%, #000 100%);
   mask: linear-gradient(180deg, transparent 15%, #000 100%);
 }

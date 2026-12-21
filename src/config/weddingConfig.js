@@ -41,8 +41,8 @@ const weddingConfig = {
       initial: "M",
       // Parent line shown under the name in the couple section.
       parentsLine: {
-        en: "Son of [Groom's Father] & [Groom's Mother]",
-        gu: "[વરના પિતાશ્રી] અને [વરના માતુશ્રી] ના સુપુત્ર",
+        en: "Son of Shri Mukeshbhai & A.Sau. Vilasben",
+        gu: "શ્રી મુકેશભાઈ અને અ.સૌ. વિલાસબેનના સુપુત્ર",
       },
       // Replace with "/assets/couple/groom.webp" once you add a photo.
       photo: null,
@@ -52,8 +52,8 @@ const weddingConfig = {
       fullName: { en: "Chi. Radhika", gu: "ચિ. રાધિકા" },
       initial: "R",
       parentsLine: {
-        en: "Daughter of [Bride's Father] & [Bride's Mother]",
-        gu: "[કન્યાના પિતાશ્રી] અને [કન્યાના માતુશ્રી] ની સુપુત્રી",
+        en: "Daughter of Shri Parshotambhai & A.Sau. Lilaben",
+        gu: "શ્રી પરસોત્તમભાઈ અને અ.સૌ. લીલાબેનની સુપુત્રી",
       },
       photo: null,
     },
@@ -105,6 +105,7 @@ const weddingConfig = {
       "saptapadi",
       "gallery",
       "venue",
+      "rsvp",
       "invitees",
       "closing",
     ],
@@ -215,8 +216,8 @@ const weddingConfig = {
           gu: "[વરના દાદાજી] તથા [વરના દાદીમા]",
         },
         parents: {
-          en: "[Groom's Father] & [Groom's Mother]",
-          gu: "[વરના પિતાશ્રી] તથા [વરના માતુશ્રી]",
+          en: "Shri Mukeshbhai & A.Sau. Vilasben",
+          gu: "શ્રી મુકેશભાઈ તથા અ.સૌ. વિલાસબેન",
         },
         familyName: { en: "[Family name], [Native place]", gu: "[અટક] પરિવાર, [વતન]" },
       },
@@ -228,8 +229,8 @@ const weddingConfig = {
           gu: "[કન્યાના દાદાજી] તથા [કન્યાના દાદીમા]",
         },
         parents: {
-          en: "[Bride's Father] & [Bride's Mother]",
-          gu: "[કન્યાના પિતાશ્રી] તથા [કન્યાના માતુશ્રી]",
+          en: "Shri Parshotambhai & A.Sau. Lilaben",
+          gu: "શ્રી પરસોત્તમભાઈ તથા અ.સૌ. લીલાબેન",
         },
         familyName: { en: "[Family name], [Native place]", gu: "[અટક] પરિવાર, [વતન]" },
       },
@@ -529,17 +530,21 @@ const weddingConfig = {
    * --------------------------------------------------------------------- */
   rsvp: {
     enabled: true,
-    // International format, digits only, no "+" — e.g. "919876543210"
-    whatsappNumber: "910000000000", // SAMPLE — replace before sharing!
-    deadline: "2027-02-08", // SAMPLE — leave "" to hide
+    // The WhatsApp number that receives replies, digits only, e.g.
+    // "919876543210" (a 10-digit Indian mobile number also works).
+    // Leave "" to use the first phone number under "શુભ સ્થળ" (venues.home).
+    whatsappNumber: "",
+    deadline: "2027-02-08", // SAMPLE — leave "" to hide "Kindly respond by …"
     maxGuests: 10,
     // Optional external form (Google Forms etc.). When set, an extra
     // "Open RSVP form" link is shown.
     externalFormUrl: null,
   },
+  // Blessings are sent from the RSVP section's "આશીર્વાદ" tab.
   wishes: {
     enabled: true,
-    whatsappNumber: "910000000000", // SAMPLE
+    // "" sends blessings to the RSVP number above
+    whatsappNumber: "",
   },
 
   /* ------------------------------------------------------------------------

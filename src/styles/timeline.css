@@ -839,3 +839,44 @@ html[data-lang="en"] .tlx-card__desc {
     display: none !important;
   }
 }
+
+/* ---------- during the celebrations: the ceremony happening now / next ---------- */
+.tlx-card__now {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 0 8px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid #c99635;
+  background: #fff7e2;
+  color: #7a1a1f;
+  font-family: var(--gu-sans);
+  font-weight: 700;
+  font-size: clamp(0.72rem, 0.68rem + 0.16vw, 0.84rem);
+  vertical-align: middle;
+}
+.tlx-card__now-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d14a2a;
+  box-shadow: 0 0 0 0 rgba(209, 74, 42, 0.55);
+  animation: tlx-now 2s ease-out infinite;
+}
+@keyframes tlx-now {
+  70% {
+    box-shadow: 0 0 0 7px rgba(209, 74, 42, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(209, 74, 42, 0);
+  }
+}
+.tlx-ev.is-current .tlx-card {
+  filter: drop-shadow(0 0 14px rgba(232, 180, 80, 0.55));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tlx-card__now-dot {
+    animation: none;
+  }
+}
