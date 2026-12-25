@@ -335,6 +335,12 @@ export default function ScratchReveal() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = box.clientWidth;
     const h = box.clientHeight;
+    // not laid out yet (mounted ahead of the reader): the ResizeObserver
+    // below paints it as soon as the heart has a size
+    if (!w || !h) {
+      state.current.width = 0;
+      return;
+    }
     state.current.width = w;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);

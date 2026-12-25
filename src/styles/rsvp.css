@@ -1,153 +1,648 @@
-/* Styles for an optional section that is not in sections.order by default;
-   loaded only with its component (see SECTIONS in MainSite.jsx). */
-
 /* ==========================================================================
-   Shared keyframes
+   હાજરી અને આશીર્વાદ — RSVP & Blessings (src/sections/Rsvp.jsx)
+   A cream kankotri card in the venue section's palette: maroon tabs, gold
+   borders, the green WhatsApp button. Sending lights a diya and lets a few
+   rose petals fall over the card.
    ========================================================================== */
-@keyframes heartbeat {
-  30% {
-    transform: scale(1.05);
-  }
-  60% {
-    transform: scale(0.98);
-  }
-}
-
-/* ==========================================================================
-   RSVP & wishes
-   ========================================================================== */
-.rsvp {
-  background: radial-gradient(ellipse at 50% 0%, #5b6a4c, var(--c-olive) 60%, #2f3828);
-}
-.rsvp__card {
-  max-width: 560px;
-  margin: 0 auto;
-  background: #fffaf0 url("/assets/backgrounds/paper.webp") center / 512px;
-  text-align: left;
-}
-.rsvp__deadline {
+.rsv {
+  --rsv-maroon: #8a1a27;
+  --rsv-maroon-hi: #a3283a;
+  --rsv-green: #0f4b11;
+  --rsv-green-hi: #17621b;
+  --rsv-gold: #c99635;
+  --rsv-gold-soft: #e3c27e;
+  --rsv-ink: #2a2118;
+  --rsv-soft: #6b5a48;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(26px, 4vw, 52px) clamp(14px, 5vw, 40px) clamp(34px, 5vw, 64px);
   text-align: center;
-  font-style: italic;
-  color: var(--c-maroon);
-  margin-bottom: 16px;
+  color: var(--rsv-ink);
 }
-.choices,
-.checks {
+.rsv.paper {
+  background-color: #fdf1de;
+  background-image: radial-gradient(ellipse 70% 55% at 50% 45%, rgba(255, 251, 242, 0.75), transparent 72%),
+    linear-gradient(rgba(254, 240, 216, 0.5), rgba(254, 240, 216, 0.5)), url("/assets/backgrounds/paper.webp");
+  background-size: 100% 100%, 100% 100%, 512px 512px;
+}
+.rsv img {
+  pointer-events: none;
+  user-select: none;
+}
+.rsv:not(.is-live) *,
+.rsv:not(.is-live) *::before,
+.rsv:not(.is-live) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- faint palaces at the foot ---------- */
+.rsv-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.rsv-bg__palace {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: clamp(150px, 26vw, 380px);
+  height: auto;
+  opacity: 0.18;
+  -webkit-mask: linear-gradient(180deg, #000 50%, transparent);
+  mask: linear-gradient(180deg, #000 50%, transparent);
+}
+.rsv-bg__palace.is-flip {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+/* ---------- heading ---------- */
+.rsv-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: clamp(16px, 3vw, 28px);
+  color: var(--rsv-gold);
+}
+.rsv-head__feather {
+  width: clamp(96px, 12vw, 140px);
+  height: auto;
+  margin-bottom: 4px;
+}
+.rsv-head__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.4vw, 16px);
+  max-width: 100%;
+}
+.rsv-head__flourish {
+  flex: 0 1 auto;
+  width: clamp(36px, 10vw, 120px);
+  min-width: 0;
+  height: auto;
+}
+.rsv-head__flourish.is-flip {
+  transform: scaleX(-1);
+}
+.rsv-head__title {
+  margin: 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 1.1rem + 3vw, 3.6rem);
+  line-height: 1.25;
+  color: var(--rsv-maroon);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-lang="en"] .rsv-head__title {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 0.7rem + 2.6vw, 3rem);
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+.rsv-head__rule {
+  width: clamp(120px, 34vw, 170px);
+  height: auto;
+  margin-top: clamp(4px, 0.8vw, 10px);
+}
+.rsv-head__sub {
+  margin: clamp(8px, 1.4vw, 14px) 0 0;
+  font-family: var(--f-gu);
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.3rem);
+  font-weight: 500;
+  color: var(--rsv-soft);
+}
+html[data-lang="en"] .rsv-head__sub {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem);
+}
+
+/* ---------- the card: cream paper inside a double gold border ---------- */
+.rsv-card {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 34px) clamp(16px, 4.4vw, 38px) clamp(18px, 3.4vw, 28px);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffcf5, #fdf3e1);
+  box-shadow: 0 0 0 1.5px var(--rsv-gold), 0 0 0 5px #fff8ea, 0 0 0 6.5px rgba(201, 150, 53, 0.55), 0 24px 50px -22px rgba(90, 55, 15, 0.45);
+  text-align: start;
+}
+.rsv-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px dashed rgba(201, 150, 53, 0.35);
+  border-radius: 12px;
+  pointer-events: none;
+}
+
+/* ---------- tabs ---------- */
+.rsv-tabs {
+  position: relative;
   display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0 auto clamp(16px, 3vw, 24px);
+  padding: 4px;
+  max-width: 380px;
+  border: 1.5px solid var(--rsv-gold-soft);
+  border-radius: 999px;
+  background: #fbefd9;
+}
+.rsv-tab {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--rsv-maroon);
+  font-family: "Hind Vadodara", var(--f-gu);
+  font-weight: 600;
+  font-size: 1.02rem;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+html[data-lang="en"] .rsv-tab {
+  font-family: var(--f-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rsv-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--rsv-maroon-hi), var(--rsv-maroon));
+  color: #fff4dc;
+  box-shadow: 0 4px 10px -4px rgba(120, 20, 30, 0.6), inset 0 1px 0 rgba(255, 220, 170, 0.25);
+}
+.rsv-tab:focus-visible {
+  outline: 2px solid var(--rsv-maroon);
+  outline-offset: 2px;
+}
+
+/* ---------- form ---------- */
+.rsv-form {
+  display: grid;
+  gap: clamp(14px, 2.4vw, 18px);
+}
+.rsv-deadline {
+  margin: 0;
+  text-align: center;
+  font-family: var(--f-gu);
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--rsv-maroon);
+}
+html[data-lang="en"] .rsv-deadline {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.08rem;
+}
+.rsv-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rsv-field__label {
+  padding: 0;
+  font-family: "Hind Vadodara", var(--f-gu);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #6b4a1c;
+}
+html[data-lang="en"] .rsv-field__label {
+  font-family: var(--f-serif);
+  font-size: 1.05rem;
+}
+.rsv-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1.5px solid #dcc08a;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--rsv-ink);
+  font: 500 1.02rem/1.45 "Hind Vadodara", var(--f-serif);
+  resize: vertical;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.rsv-input::placeholder {
+  color: #a8957a;
+}
+.rsv-input:focus {
+  outline: none;
+  border-color: var(--rsv-gold);
+  box-shadow: 0 0 0 3px rgba(201, 150, 53, 0.25);
+}
+.rsv-input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.rsv-error {
+  margin: -8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #b3261e;
+}
+
+/* attendance: three pills */
+.rsv-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-.checks {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-}
-.choice,
-.check {
+.rsv-choice,
+.rsv-chip {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border: 1px solid rgba(181, 138, 69, 0.45);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.6);
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 1.5px solid #dcc08a;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #4a3a28;
+  font-family: "Hind Vadodara", var(--f-gu);
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
-  line-height: 1.3;
+  transition: border-color 0.25s, background 0.25s, color 0.25s, box-shadow 0.25s;
 }
-.check {
-  border-radius: 8px;
-  font-size: 0.95rem;
+html[data-lang="en"] .rsv-choice,
+html[data-lang="en"] .rsv-chip {
+  font-family: var(--f-serif);
+  font-size: 1rem;
 }
-.choice input,
-.check input {
+.rsv-choice input,
+.rsv-chip input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.choice:has(input:focus-visible),
-.check:has(input:focus-visible) {
-  outline: 2px solid var(--c-gold);
+.rsv-choice:has(input:focus-visible),
+.rsv-chip:has(input:focus-visible) {
+  outline: 2px solid var(--rsv-maroon);
   outline-offset: 2px;
 }
-.choice__mark {
+.rsv-choice__mark {
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid #c9a35c;
   border-radius: 50%;
-  border: 1px solid var(--c-gold);
   background: #fff;
   color: #fff;
 }
-.choice.is-checked,
-.check.is-checked {
-  border-color: var(--c-heritage);
-  background: rgba(99, 122, 72, 0.12);
+.rsv-choice.is-on,
+.rsv-chip.is-on {
+  border-color: var(--rsv-maroon);
+  background: #fbeee6;
+  color: var(--rsv-maroon);
+  box-shadow: inset 0 0 0 1px var(--rsv-maroon);
 }
-.choice.is-checked .choice__mark {
-  background: var(--c-heritage);
-  border-color: var(--c-heritage);
+.rsv-choice.is-on .rsv-choice__mark {
+  border-color: var(--rsv-maroon);
+  background: var(--rsv-maroon);
 }
-.check::before {
-  content: "";
-  flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--c-gold);
-  background: #fff center / 12px no-repeat;
+@media (max-width: 420px) {
+  .rsv-choices {
+    grid-template-columns: 1fr;
+  }
+  .rsv-choice {
+    justify-content: flex-start;
+    padding-inline: 14px;
+  }
 }
-.check.is-checked::before {
-  background-color: var(--c-heritage);
-  border-color: var(--c-heritage);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");
-}
-.stepper {
+
+/* number of guests */
+.rsv-stepper {
   display: inline-flex;
   align-items: center;
-  gap: 0;
-  border: 1px solid rgba(181, 138, 69, 0.6);
+  justify-self: start;
+  border: 1.5px solid #dcc08a;
   border-radius: 999px;
-  width: max-content;
+  background: #fff;
   overflow: hidden;
 }
-.stepper button {
-  width: 44px;
-  height: 42px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.7);
+.rsv-stepper button {
   display: grid;
   place-items: center;
-  color: var(--c-heritage);
+  width: 46px;
+  height: 44px;
+  color: var(--rsv-maroon);
+  cursor: pointer;
 }
-.stepper button:disabled {
+.rsv-stepper button:hover:not(:disabled) {
+  background: #fbefd9;
+}
+.rsv-stepper button:disabled {
   opacity: 0.35;
   cursor: default;
 }
-.stepper output {
-  min-width: 48px;
+.rsv-stepper button:focus-visible {
+  outline: 2px solid var(--rsv-maroon);
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+.rsv-stepper output {
+  min-width: 44px;
   text-align: center;
   font-family: var(--f-display);
-  font-size: 1.2rem;
-}
-.rsvp .note,
-.rsvp__card .note {
-  text-align: center;
-}
-.btn--wa {
-  background: linear-gradient(180deg, #4b5a3f, var(--c-heritage));
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--rsv-ink);
 }
 
-.wishes__form {
-  max-width: 520px;
-  margin: 0 auto;
+/* ceremonies */
+.rsv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.envelope {
-  width: 120px;
-  margin: 0 auto 18px;
+.rsv-chip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
 }
-.envelope__heart {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: heartbeat 2.4s ease-in-out infinite;
+
+/* blessing ideas */
+.rsv-ideas {
+  display: grid;
+  gap: 8px;
+}
+.rsv-idea {
+  padding: 10px 14px;
+  border: 1.5px dashed #dcc08a;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #5a3a1a;
+  font: 500 0.98rem/1.45 "Hind Vadodara", var(--f-gu);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.25s, background 0.25s, color 0.25s;
+}
+html[data-lang="en"] .rsv-idea {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.06rem;
+}
+.rsv-idea:hover {
+  border-color: var(--rsv-gold);
+}
+.rsv-idea.is-on {
+  border-style: solid;
+  border-color: var(--rsv-maroon);
+  background: #fbeee6;
+  color: var(--rsv-maroon);
+}
+.rsv-idea:focus-visible {
+  outline: 2px solid var(--rsv-maroon);
+  outline-offset: 2px;
+}
+
+/* send on WhatsApp */
+.rsv-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--rsv-green-hi), var(--rsv-green) 55%, #0b3f0d);
+  box-shadow: 0 8px 18px -8px rgba(15, 75, 17, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1.5px var(--rsv-gold-soft);
+  color: #fff;
+  font-family: "Hind Vadodara", var(--f-gu);
+  font-weight: 600;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.12rem);
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), filter 0.3s;
+}
+html[data-lang="en"] .rsv-send {
+  font-family: var(--f-serif);
+  font-size: clamp(1.06rem, 1rem + 0.3vw, 1.2rem);
+}
+.rsv-send:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+.rsv-send:focus-visible {
+  outline: 2px solid var(--rsv-maroon);
+  outline-offset: 3px;
+}
+.rsv-link {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  color: var(--rsv-maroon);
+  font-family: "Hind Vadodara", var(--f-serif);
+  font-weight: 600;
+  font-size: 0.98rem;
+  text-decoration: underline;
+  text-decoration-color: rgba(138, 26, 39, 0.35);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.rsv-note {
+  margin: clamp(14px, 2.4vw, 18px) 0 0;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #7a6650;
+}
+
+/* ---------- thank-you: the diya lights, petals fall ---------- */
+.rsv-thanks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 4px;
+  text-align: center;
+}
+.rsv-thanks__title {
+  margin: 4px 0 0;
+  font-family: var(--f-gu);
+  font-weight: 700;
+  font-size: clamp(1.3rem, 1.1rem + 1vw, 1.8rem);
+  line-height: 1.35;
+  color: var(--rsv-maroon);
+  outline: none;
+}
+html[data-lang="en"] .rsv-thanks__title {
+  font-family: var(--f-serif);
+  font-weight: 600;
+  font-style: italic;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+}
+.rsv-thanks__note {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--rsv-soft);
+}
+.rsv-directions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 0 20px;
+  border: 1.5px solid #d3a659;
+  border-radius: 999px;
+  background: #fffaf0;
+  color: var(--rsv-green);
+  font-family: "Hind Vadodara", var(--f-serif);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rsv-directions:focus-visible {
+  outline: 2px solid var(--rsv-maroon);
+  outline-offset: 2px;
+}
+
+.rsv-diya {
+  position: relative;
+  width: 92px;
+  aspect-ratio: 240 / 349;
+  margin-top: 6px;
+}
+.rsv-diya__lamp {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgba(110, 70, 15, 0.25));
+}
+.rsv-diya__flame {
+  position: absolute;
+  z-index: 2;
+  left: 41.08%;
+  top: -0.99%;
+  width: 18.5%;
+  height: auto;
+  transform-origin: 50% 96%;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 70, 0.8));
+  animation: rsv-ignite 0.9s 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) both, rsv-flicker 2.3s 1.2s ease-in-out infinite;
+}
+.rsv-diya__glow {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 6%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 205, 100, 0.5), rgba(255, 215, 130, 0.16) 45%, rgba(255, 230, 170, 0));
+  animation: rsv-glow-in 1.4s 0.35s ease-out both;
+}
+@keyframes rsv-ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rsv-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.06, 0.96) rotate(-2deg);
+  }
+  60% {
+    transform: scale(0.96, 1.05) rotate(1.5deg);
+  }
+}
+@keyframes rsv-glow-in {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+.rsv-thanks__petals {
+  position: absolute;
+  inset: -40px -20px auto;
+  height: 360px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.rsv-thanks__petals span {
+  --pet: 22px;
+  position: absolute;
+  top: -30px;
+  width: var(--pet);
+  height: var(--pet);
+  background: url("/assets/hero/petals.webp") calc(var(--cell) * var(--pet) * -1) 0 / calc(var(--pet) * 12) var(--pet) no-repeat;
+  opacity: 0;
+  animation: rsv-petal var(--dur) var(--d) cubic-bezier(0.3, 0.2, 0.6, 1) both;
+}
+@keyframes rsv-petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 360px) rotate(var(--r));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsv-diya__flame,
+  .rsv-diya__glow {
+    animation: none;
+  }
+}
+
+/* plain buttons: no browser chrome (the styles above draw them) */
+.rsv-tab,
+.rsv-stepper button,
+.rsv-link {
+  margin: 0;
+  border: 0;
+  background-color: transparent;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.rsv-tab[aria-selected="false"]:hover {
+  background-color: rgba(138, 26, 39, 0.07);
+}
+
+/* the diya and its glow are decoration: never in the way of the tabs above */
+.rsv-diya,
+.rsv-diya * {
+  pointer-events: none;
 }

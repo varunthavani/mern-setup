@@ -3,6 +3,7 @@ import { ChevronRight, SkipForward } from "lucide-react";
 import { gsap } from "../../animations/gsap.js";
 import { useApp, usePhase } from "../../context/AppContext.jsx";
 import { coupleOrder, pick } from "../../utils/content.js";
+import { guestName } from "../../utils/guest.js";
 import Particles from "../../components/Particles.jsx";
 import { Arrow, Fleuron, LotusDivider, Mandala, ScrollDivider } from "./KankotriArt.jsx";
 import art from "./introArt.json";
@@ -55,6 +56,8 @@ export default function Intro() {
   // The names are always written in the English calligraphy of the card.
   const nameA = pick(a.name, "en");
   const nameB = pick(b.name, "en");
+  const guest = guestName();
+  const dear = guest ? t("dearGuest", { name: guest }) : "";
 
   const finish = useCallback(() => setPhase("done"), [setPhase]);
 
@@ -286,7 +289,17 @@ export default function Intro() {
 
             <div className="kk-invite">
               <LotusDivider className="kk-divider kk-divider--lotus" />
-              <p className="kk-title">{t("heartfeltInvitation")}</p>
+              {guest ? (
+                <>
+                  {/* a personal link (?to=…): the guest's name takes the title line */}
+                  <p className="kk-title kk-title--guest" style={{ "--len": Math.max(12, [...dear].length) }}>
+                    {dear}
+                  </p>
+                  <p className="kk-sub">{t("heartfeltInvitation")}</p>
+                </>
+              ) : (
+                <p className="kk-title">{t("heartfeltInvitation")}</p>
+              )}
               <ScrollDivider className="kk-divider kk-divider--scroll" />
             </div>
 

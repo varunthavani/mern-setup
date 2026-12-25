@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 
 export const SECTIONS = [
   "welcome", "blessings", "couple", "familyTree", "family", "reveal", "countdown",
-  "ceremonies", "timeline", "saptapadi", "gallery", "venue", "invitees", "closing",
+  "ceremonies", "timeline", "saptapadi", "gallery", "venue", "rsvp", "invitees", "closing",
 ];
 
 /** Collects console errors, page errors and failed same-origin requests. */

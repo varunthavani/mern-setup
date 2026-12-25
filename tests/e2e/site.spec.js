@@ -45,9 +45,9 @@ test("language switch updates text, lang attribute and persists", async ({ page 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 
-const MENU = ["welcome", "couple", "familyTree", "family", "ceremonies", "timeline", "saptapadi", "gallery", "venue", "closing"];
+const MENU = ["welcome", "couple", "familyTree", "family", "ceremonies", "timeline", "saptapadi", "gallery", "venue", "rsvp", "closing"];
 
-test("the menu lists the ten sections and jumps to each one", async ({ page }) => {
+test("the menu lists the eleven sections and jumps to each one", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/");
   await waitSiteReady(page);
@@ -275,7 +275,7 @@ test("closing: replay restarts only the thank-you entrance", async ({ page }) =>
   expect(errors).toEqual([]);
 });
 
-test("closing: native share sends the invitation, and a cancel stays quiet", async ({ page }) => {
+test("closing: the phone's share sheet sends the invitation, and a cancel stays quiet", async ({ page }) => {
   await page.addInitScript(() => {
     window.__shared = [];
     window.__cancel = false;
@@ -289,7 +289,11 @@ test("closing: native share sends the invitation, and a cancel stays quiet", asy
     Object.defineProperty(Navigator.prototype, "canShare", { configurable: true, value: () => true });
   });
   const sec = await openClosing(page);
+  const dialog = page.locator("dialog.ty-share");
+  // the invitation's own sheet opens first; "more options" hands over to the phone's
   await sec.locator(".ty-btn--share").click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "અન્ય રીતે શેર કરો" }).click();
   const shared = await page.evaluate(() => window.__shared);
   expect(shared).toHaveLength(1);
   const origin = new URL(page.url()).origin;
@@ -298,10 +302,13 @@ test("closing: native share sends the invitation, and a cancel stays quiet", asy
   expect(shared[0].text).toContain("2027");
   await expect(page.locator("dialog.ty-share")).not.toHaveAttribute("open", "");
 
+  // cancelling the phone's sheet leaves ours open, without a message
   await page.evaluate(() => (window.__cancel = true));
   await sec.locator(".ty-btn--share").click();
-  await expect(page.locator("dialog.ty-share")).not.toHaveAttribute("open", "");
+  await dialog.getByRole("button", { name: "અન્ય રીતે શેર કરો" }).click();
+  await expect(dialog).toBeVisible();
   await expect(page.locator(".ty-toast")).toHaveText("");
+  expect(await page.evaluate(() => window.__shared)).toHaveLength(1);
 });
 
 test("closing: without a share sheet, WhatsApp and copy link work", async ({ page, context, browserName }) => {

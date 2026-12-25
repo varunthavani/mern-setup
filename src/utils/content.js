@@ -72,14 +72,54 @@ export function visibleSections(config) {
 
 /** Calendar payload for a ceremony. */
 export function toCalendarEvent(c, config, lang) {
-  const venue = config.venues[c.venueId];
+  // a ceremony without its own venue takes place at the wedding's main venue
+  const venue = config.venues[c.venueId] || config.venues[config.wedding.mainVenueId];
   return {
     id: c.id,
     title: `${pick(c.name, lang)} · ${coupleNames(config, lang)}`,
     description: pick(c.description, lang),
-    location: venue ? `${pick(venue.name, lang)}, ${pick(venue.address, lang)}` : "",
+    location: venue ? venueAddress(venue, lang) : "",
     date: c.date,
     startTime: c.startTime,
     endTime: c.endTime,
   };
+}
+
+/** A venue's address on one line: "Aparasara Chowk, Suthar Sheri, Village – Sarsai, …". */
+export function venueAddress(venue, lang) {
+  const lines = venue.addressLines ? venue.addressLines.map((l) => pick(l, lang)) : [pick(venue.address, lang)];
+  return lines
+    .map((l) => l.trim().replace(/[,.]$/, ""))
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * The WhatsApp number that receives RSVPs and blessings: `rsvp.whatsappNumber`
+ * (or `wishes.whatsappNumber` for blessings) when set, otherwise the first
+ * phone number printed under the main venue. A 10-digit Indian mobile number
+ * gets its 91 country code.
+ */
+export function replyNumber(config, kind = "rsvp") {
+  const own = kind === "wishes" ? config.wishes?.whatsappNumber || config.rsvp?.whatsappNumber : config.rsvp?.whatsappNumber;
+  const venue = config.venues[config.wedding.mainVenueId];
+  const raw = String(own || venue?.phones?.[0] || "").replace(/\D/g, "");
+  return raw.length === 10 ? `91${raw}` : raw;
+}
+
+/** How long after its start a ceremony still counts as "now". */
+const ONGOING_MS = 3 * 36e5;
+
+/**
+ * During the celebrations (from the day before the first ceremony until the
+ * last one ends): the ceremony happening now or next, as { id, now }.
+ * Otherwise null.
+ */
+export function currentCeremony(config, at = Date.now()) {
+  const list = confirmedCeremonies(config);
+  if (!list.length) return null;
+  const first = list[0].start.getTime();
+  if (at < first - 864e5) return null;
+  const c = list.find((e) => (e.end ? e.end.getTime() : e.start.getTime() + ONGOING_MS) > at);
+  return c ? { id: c.id, now: c.start.getTime() <= at } : null;
 }
